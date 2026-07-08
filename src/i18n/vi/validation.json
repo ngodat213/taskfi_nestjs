@@ -1,0 +1,7 @@
+{
+  "IS_EMAIL": "email phải là một địa chỉ hợp lệ",
+  "IS_NOT_EMPTY": "$property không được để trống",
+  "MIN_LENGTH": "$property phải dài từ $constraint1 ký tự trở lên",
+  "IS_STRING": "$property phải là chuỗi ký tự",
+  "IS_JWT": "$property phải là một chuỗi token hợp lệ"
+}

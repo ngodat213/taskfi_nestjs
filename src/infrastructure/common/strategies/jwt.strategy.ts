@@ -1,8 +1,8 @@
-import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
 import { EnvironmentConfigService } from '@/infrastructure/config/environment-config.service';
 
 interface JwtPayload {
@@ -16,8 +16,7 @@ interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private readonly configService: EnvironmentConfigService,
-    @Inject('ITokenBlacklistRepository')
-    private readonly tokenBlacklistRepository: ITokenBlacklistRepository,
+    private readonly tokenBlacklistRepository: TokenBlacklistRepository,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

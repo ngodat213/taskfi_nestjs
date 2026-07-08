@@ -1,0 +1,22 @@
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { instanceToPlain } from 'class-transformer';
+
+@Injectable()
+export class ResponseSanitizerInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    return next.handle().pipe(
+      map((data: unknown) => {
+        return instanceToPlain(data, {
+          excludeExtraneousValues: false,
+        });
+      }),
+    );
+  }
+}

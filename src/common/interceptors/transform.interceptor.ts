@@ -1,0 +1,43 @@
+import {
+  Injectable,
+  NestInterceptor,
+  ExecutionContext,
+  CallHandler,
+} from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { ApiResponseDto } from '@/common/dto/api-response.dto';
+
+@Injectable()
+export class TransformInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponseDto<T>
+> {
+  intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Observable<ApiResponseDto<T>> {
+    return next.handle().pipe(
+      map((data: unknown) => {
+        if (data instanceof ApiResponseDto) {
+          return data as ApiResponseDto<T>;
+        }
+
+        const res = (data as Record<string, unknown>) ?? {};
+        const message =
+          typeof res.message === 'string'
+            ? res.message
+            : 'Operation successful';
+
+        const resultData =
+          res.data !== undefined ? (res.data as T) : (data as T);
+
+        return new ApiResponseDto<T>({
+          success: true,
+          data: resultData,
+          message,
+        });
+      }),
+    );
+  }
+}

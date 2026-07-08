@@ -1,0 +1,179 @@
+import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IBcryptService } from '@/domain/config/bcrypt.interface';
+import { IJwtService } from '@/domain/config/jwt.interface';
+import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
+import { User } from '@/domain/model/user';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+
+describe('LoginUseCases', () => {
+  let loginUseCases: LoginUseCases;
+  let userRepositoryMock: jest.Mocked<IUserRepository>;
+  let bcryptServiceMock: jest.Mocked<IBcryptService>;
+  let jwtTokenServiceMock: jest.Mocked<IJwtService>;
+  let configServiceMock: jest.Mocked<IEnvironmentConfigService>;
+  let exceptionsServiceMock: jest.Mocked<IException>;
+
+  beforeEach(() => {
+    userRepositoryMock = {
+      insert: jest.fn(),
+      findAll: jest.fn(),
+      findById: jest.fn(),
+      findByEmail: jest.fn(),
+      update: jest.fn(),
+      deleteById: jest.fn(),
+    };
+
+    bcryptServiceMock = {
+      hash: jest.fn(),
+      compare: jest.fn(),
+    };
+
+    jwtTokenServiceMock = {
+      checkToken: jest.fn(),
+      createToken: jest.fn(),
+      decodeToken: jest.fn(),
+    };
+
+    configServiceMock = {
+      getJwtSecret: jest.fn().mockReturnValue('secret'),
+      getJwtExpirationTime: jest.fn().mockReturnValue('1h'),
+      getJwtRefreshSecret: jest.fn().mockReturnValue('refresh_secret'),
+      getJwtRefreshExpirationTime: jest.fn().mockReturnValue('7d'),
+    } as unknown as jest.Mocked<IEnvironmentConfigService>;
+
+    exceptionsServiceMock = {
+      unauthorizedException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'UnauthorizedException');
+        }),
+    } as unknown as jest.Mocked<IException>;
+
+    loginUseCases = new LoginUseCases(
+      userRepositoryMock,
+      bcryptServiceMock,
+      jwtTokenServiceMock,
+      configServiceMock,
+      exceptionsServiceMock,
+    );
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should be defined', () => {
+    expect(loginUseCases).toBeDefined();
+  });
+
+  describe('execute', () => {
+    it('should throw UnauthorizedException if user not found by email', async () => {
+      userRepositoryMock.findByEmail.mockResolvedValue(null);
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'password'),
+      ).rejects.toThrow('auth.error.INVALID_CREDENTIALS');
+      expect(userRepositoryMock.findByEmail).toHaveBeenCalledWith(
+        'test@test.com',
+      );
+      expect(exceptionsServiceMock.unauthorizedException).toHaveBeenCalled();
+    });
+
+    it('should throw UnauthorizedException if email is empty or missing', async () => {
+      await expect(loginUseCases.execute('', 'password')).rejects.toThrow(
+        'auth.error.INVALID_CREDENTIALS',
+      );
+      expect(userRepositoryMock.findByEmail).toHaveBeenCalledWith('');
+    });
+
+    it('should throw UnauthorizedException if user has no password_hash', async () => {
+      const user = new User();
+      user.email = 'test@test.com';
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'password'),
+      ).rejects.toThrow('auth.error.INVALID_CREDENTIALS');
+      expect(exceptionsServiceMock.unauthorizedException).toHaveBeenCalled();
+      expect(bcryptServiceMock.compare).not.toHaveBeenCalled();
+    });
+
+    it('should throw UnauthorizedException if password does not match', async () => {
+      const user = new User();
+      user.email = 'test@test.com';
+      user.password_hash = 'hash123';
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+      bcryptServiceMock.compare.mockResolvedValue(false);
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'wrong_pass'),
+      ).rejects.toThrow('auth.error.INVALID_CREDENTIALS');
+      expect(bcryptServiceMock.compare).toHaveBeenCalledWith(
+        'wrong_pass',
+        'hash123',
+      );
+      expect(exceptionsServiceMock.unauthorizedException).toHaveBeenCalled();
+    });
+
+    it('should throw an error if jwt service fails to create token', async () => {
+      const user = new User();
+      user.id = 'user123';
+      user.email = 'test@test.com';
+      user.password_hash = 'hash123';
+      user.global_role = 'admin';
+
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+      bcryptServiceMock.compare.mockResolvedValue(true);
+      jwtTokenServiceMock.createToken.mockImplementation(() => {
+        throw new Error('JWT Sign Failed');
+      });
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'password'),
+      ).rejects.toThrow('JWT Sign Failed');
+    });
+
+    it('should return token and update last_login_at if credentials are correct', async () => {
+      const user = new User();
+      user.id = 'user123';
+      user.email = 'test@test.com';
+      user.password_hash = 'hash123';
+      user.global_role = 'admin';
+
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+      bcryptServiceMock.compare.mockResolvedValue(true);
+      jwtTokenServiceMock.createToken.mockReturnValueOnce('valid_jwt_token');
+      jwtTokenServiceMock.createToken.mockReturnValueOnce(
+        'valid_refresh_token',
+      );
+
+      const result = await loginUseCases.execute('test@test.com', 'password');
+
+      expect(result).toEqual({
+        token: 'valid_jwt_token',
+        refreshToken: 'valid_refresh_token',
+      });
+      expect(userRepositoryMock.update).toHaveBeenCalledWith(
+        'user123',
+        expect.anything(),
+      );
+
+      const expectedPayload = {
+        userId: 'user123',
+        email: 'test@test.com',
+        roles: ['admin'],
+      };
+      expect(jwtTokenServiceMock.createToken).toHaveBeenCalledWith(
+        expectedPayload,
+        'secret',
+        '1h',
+      );
+      expect(jwtTokenServiceMock.createToken).toHaveBeenCalledWith(
+        expectedPayload,
+        'refresh_secret',
+        '7d',
+      );
+    });
+  });
+});

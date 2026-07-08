@@ -1,0 +1,7 @@
+{
+  "IS_EMAIL": "email must be an email",
+  "IS_NOT_EMPTY": "$property should not be empty",
+  "MIN_LENGTH": "$property must be longer than or equal to $constraint1 characters",
+  "IS_STRING": "$property must be a string",
+  "IS_JWT": "$property must be a jwt string"
+}

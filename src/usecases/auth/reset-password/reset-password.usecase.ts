@@ -1,0 +1,42 @@
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IBcryptService } from '@/domain/config/bcrypt.interface';
+
+export class ResetPasswordUseCases {
+  constructor(
+    private readonly userRepository: IUserRepository,
+    private readonly otpRepository: IOtpRepository,
+    private readonly exceptionsService: IException,
+    private readonly bcryptService: IBcryptService,
+  ) {}
+
+  async execute(
+    email: string,
+    otp: string,
+    newPassword: string,
+  ): Promise<{ status: string; message: string }> {
+    const isValid = await this.otpRepository.verifyAndRemove(
+      email,
+      otp,
+      'forgot_password',
+    );
+    if (!isValid) {
+      this.exceptionsService.badRequestException({
+        message: 'auth.error.INVALID_OTP',
+      });
+    }
+
+    const user = await this.userRepository.findByEmail(email);
+    if (!user) {
+      this.exceptionsService.badRequestException({
+        message: 'auth.error.USER_NOT_FOUND',
+      });
+    }
+
+    const password_hash = await this.bcryptService.hash(newPassword);
+    await this.userRepository.update(user.id as string, { password_hash });
+
+    return { status: 'success', message: 'Password reset successful' };
+  }
+}

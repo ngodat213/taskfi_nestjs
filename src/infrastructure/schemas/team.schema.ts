@@ -27,6 +27,8 @@ export class TeamEntity {
 
   @Prop()
   updatedAt?: Date;
+  @Prop()
+  deletedAt?: Date;
 }
 
 export const TeamSchema = SchemaFactory.createForClass(TeamEntity);

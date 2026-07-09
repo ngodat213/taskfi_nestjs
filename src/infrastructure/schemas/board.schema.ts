@@ -11,8 +11,8 @@ export class Column {
   @Prop({ required: true })
   order_index!: number;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'StatusEntity' }], default: [] })
-  status_ids?: Types.ObjectId[];
+  @Prop({ type: [String], default: [] })
+  statuses?: string[];
 }
 
 @Schema({ timestamps: true, collection: 'boards' })

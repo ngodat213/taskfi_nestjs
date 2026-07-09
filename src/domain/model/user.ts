@@ -23,4 +23,5 @@ export class User {
   last_login_at?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  deletedAt?: Date;
 }

@@ -6,4 +6,5 @@ export class Team {
   leadId?: string;
   createdAt: Date;
   updatedAt: Date;
+  deletedAt?: Date;
 }

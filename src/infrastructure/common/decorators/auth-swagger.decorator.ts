@@ -11,15 +11,22 @@ import {
   ErrorResponseDto,
   UnauthorizedErrorResponseDto,
 } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { PaginationDto } from '@/common/dto/pagination.dto';
+import { getSchemaPath, ApiExtraModels } from '@nestjs/swagger';
 
 interface AuthEndpointOptions {
   summary: string;
-  responseType: Type<unknown>;
+  responseType?:
+    | Type<unknown>
+    | [Type<unknown>]
+    | string
+    | ((...args: unknown[]) => unknown);
   responseDesc: string;
   badRequestType?: Type<unknown>;
   badRequestDesc?: string;
   isProtected?: boolean;
   status?: HttpStatus;
+  isPaginated?: boolean;
 }
 
 export function AuthEndpoint(
@@ -27,17 +34,48 @@ export function AuthEndpoint(
 ): ReturnType<typeof applyDecorators> {
   const decorators = [
     ApiOperation({ summary: options.summary }),
-    ApiResponse({
-      status: options.status ?? HttpStatus.OK,
-      description: options.responseDesc,
-      type: options.responseType,
-    }),
     ApiInternalServerErrorResponse({
       description: 'Internal server error',
       type: ErrorResponseDto,
     }),
     HttpCode(options.status ?? HttpStatus.OK),
   ];
+
+  if (options.isPaginated === true && options.responseType !== undefined) {
+    const rawType = Array.isArray(options.responseType)
+      ? options.responseType[0]
+      : options.responseType;
+    decorators.push(
+      ApiExtraModels(PaginationDto, rawType as (...args: unknown[]) => unknown),
+      ApiResponse({
+        status: options.status ?? HttpStatus.OK,
+        description: options.responseDesc,
+        schema: {
+          allOf: [
+            { $ref: getSchemaPath(PaginationDto) },
+            {
+              properties: {
+                data: {
+                  type: 'array',
+                  items: {
+                    $ref: getSchemaPath(rawType),
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+    );
+  } else {
+    decorators.push(
+      ApiResponse({
+        status: options.status ?? HttpStatus.OK,
+        description: options.responseDesc,
+        type: options.responseType as Type<unknown> | [Type<unknown>] | string,
+      }),
+    );
+  }
 
   if (options.badRequestType !== undefined) {
     decorators.push(

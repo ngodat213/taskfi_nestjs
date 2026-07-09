@@ -23,10 +23,12 @@ describe('AssignUserToTeamUseCase', () => {
     userRepo = {
       insert: jest.fn(),
       findById: jest.fn(),
+      findByIds: jest.fn(),
       findAll: jest.fn(),
       findByEmail: jest.fn(),
       update: jest.fn(),
       deleteById: jest.fn(),
+      removeTeamFromUsers: jest.fn(),
     };
 
     exceptionsService = {

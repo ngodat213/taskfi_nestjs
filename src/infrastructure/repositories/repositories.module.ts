@@ -1,5 +1,25 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import {
+  ProjectEntity,
+  ProjectSchema,
+} from '@/infrastructure/schemas/project.schema';
+import {
+  IssueEntity,
+  IssueSchema,
+} from '@/infrastructure/schemas/issue.schema';
+import {
+  WorkspaceConfigEntity,
+  WorkspaceConfigSchema,
+} from '@/infrastructure/schemas/workspace-config.schema';
+import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
+import { WorkspaceConfigRepositoryImpl } from '@/infrastructure/repositories/workspace-config/workspace-config.repository';
+import { RoleEntity, RoleSchema } from '@/infrastructure/schemas/role.schema';
+import {
+  WorkspaceMemberEntity,
+  WorkspaceMemberSchema,
+} from '@/infrastructure/schemas/workspace-member.schema';
 import { UserEntity, UserSchema } from '@/infrastructure/schemas/user.schema';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
 import {
@@ -21,10 +41,16 @@ import {
 } from '@/infrastructure/schemas/media.schema';
 import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
 import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: UserEntity.name, schema: UserSchema }]),
+    MongooseModule.forFeature([
+      { name: WorkspaceMemberEntity.name, schema: WorkspaceMemberSchema },
+      { name: RoleEntity.name, schema: RoleSchema },
+      { name: UserEntity.name, schema: UserSchema },
+    ]),
     MongooseModule.forFeature([
       { name: TokenBlacklistEntity.name, schema: TokenBlacklistSchema },
     ]),
@@ -35,23 +61,36 @@ import { MediaRepository } from '@/infrastructure/repositories/media/media.repos
     MongooseModule.forFeature([
       { name: TeamEntity.name, schema: TeamSchema },
       { name: MediaEntity.name, schema: MediaSchema },
+      { name: ProjectEntity.name, schema: ProjectSchema },
+      { name: IssueEntity.name, schema: IssueSchema },
+      { name: WorkspaceConfigEntity.name, schema: WorkspaceConfigSchema },
     ]),
   ],
   providers: [
+    RoleRepository,
+    WorkspaceMemberRepository,
     UserRepository,
     TokenBlacklistRepository,
     OtpRepository,
     WorkspaceRepository,
     TeamRepository,
     MediaRepository,
+    ProjectRepository,
+    IssueRepositoryImpl,
+    WorkspaceConfigRepositoryImpl,
   ],
   exports: [
+    RoleRepository,
+    WorkspaceMemberRepository,
     UserRepository,
     TokenBlacklistRepository,
     OtpRepository,
     WorkspaceRepository,
     TeamRepository,
     MediaRepository,
+    ProjectRepository,
+    IssueRepositoryImpl,
+    WorkspaceConfigRepositoryImpl,
   ],
 })
 export class RepositoriesModule {}

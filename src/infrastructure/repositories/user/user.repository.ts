@@ -21,9 +21,11 @@ export class UserRepository implements IUserRepository {
     user.avatar_url = userDoc.avatar_url;
     user.status = userDoc.status;
     user.is_email_verified = userDoc.is_email_verified;
+    user.team_id = userDoc.team_id?.toString();
     user.global_role = userDoc.global_role;
     user.fcm_tokens = userDoc.fcm_tokens;
     user.last_login_at = userDoc.last_login_at;
+    user.deletedAt = userDoc.deletedAt;
     return user;
   }
 
@@ -38,18 +40,29 @@ export class UserRepository implements IUserRepository {
   }
 
   async findAll(): Promise<User[]> {
-    const users = await this.userModel.find().exec();
+    const users = await this.userModel.find({ deletedAt: null }).exec();
     return users.map((u) => this.toDomain(u));
   }
 
   async findById(id: string): Promise<User | null> {
-    const user = await this.userModel.findById(id).exec();
+    const user = await this.userModel
+      .findOne({ _id: id, deletedAt: null })
+      .exec();
     return user ? this.toDomain(user) : null;
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const user = await this.userModel.findOne({ email }).exec();
+    const user = await this.userModel
+      .findOne({ email, deletedAt: null })
+      .exec();
     return user ? this.toDomain(user) : null;
+  }
+
+  async findByIds(ids: string[]): Promise<User[]> {
+    const docs = await this.userModel
+      .find({ _id: { $in: ids }, deletedAt: null })
+      .exec();
+    return docs.map((doc) => this.toDomain(doc));
   }
 
   async update(id: string, userData: Partial<User>): Promise<User | null> {
@@ -59,8 +72,16 @@ export class UserRepository implements IUserRepository {
     return updated ? this.toDomain(updated) : null;
   }
 
+  async removeTeamFromUsers(teamId: string): Promise<void> {
+    await this.userModel
+      .updateMany({ team_id: teamId }, { $unset: { team_id: '' } })
+      .exec();
+  }
+
   async deleteById(id: string): Promise<boolean> {
-    const result = await this.userModel.deleteOne({ _id: id }).exec();
-    return result.deletedCount === 1;
+    const result = await this.userModel
+      .updateOne({ _id: id }, { deletedAt: new Date() })
+      .exec();
+    return result.modifiedCount === 1;
   }
 }

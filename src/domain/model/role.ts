@@ -1,8 +1,10 @@
 export class Role {
-  id?: string;
+  id!: string;
+  workspaceId!: string;
   name!: string;
   description?: string;
-  permissions?: string[];
-  createdAt?: Date;
-  updatedAt?: Date;
+  permissions!: string[];
+  createdAt!: Date;
+  updatedAt!: Date;
+  deletedAt?: Date;
 }

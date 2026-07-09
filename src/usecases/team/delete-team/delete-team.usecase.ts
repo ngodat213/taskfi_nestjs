@@ -1,0 +1,24 @@
+import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { NotFoundException } from '@nestjs/common';
+
+export class DeleteTeamUseCase {
+  constructor(
+    private readonly teamRepository: ITeamRepository,
+    private readonly userRepository: IUserRepository,
+  ) {}
+
+  async execute(teamId: string): Promise<boolean> {
+    const team = await this.teamRepository.findById(teamId);
+    if (!team) {
+      throw new NotFoundException('Team not found');
+    }
+
+    const isDeleted = await this.teamRepository.deleteById(teamId);
+    if (isDeleted) {
+      // Remove team assignment from all users
+      await this.userRepository.removeTeamFromUsers(teamId);
+    }
+    return isDeleted;
+  }
+}

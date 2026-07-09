@@ -47,25 +47,21 @@ export class CreateIssueUseCase {
       project.workspaceId,
     );
     if (!config) {
-      throw new BadRequestException('Workspace config not found');
+      throw new BadRequestException('workspace.error.CONFIG_NOT_FOUND');
     }
 
     // Validate type
     const isValidType =
       config.issueTypes?.some((t) => t.name === data.type) ?? false;
     if (!isValidType) {
-      throw new BadRequestException(
-        `Issue type '${data.type}' is not configured for this workspace`,
-      );
+      throw new BadRequestException('issue.error.TYPE_NOT_CONFIGURED');
     }
 
     // Validate status
     const isValidStatus =
       config.statuses?.some((s) => s.name === data.status) ?? false;
     if (!isValidStatus) {
-      throw new BadRequestException(
-        `Status '${data.status}' is not configured for this workspace`,
-      );
+      throw new BadRequestException('issue.error.STATUS_NOT_CONFIGURED');
     }
 
     const issueCount =

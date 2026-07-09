@@ -19,7 +19,7 @@ export class UpdateIssueUseCase {
   async execute(id: string, updateData: Partial<Issue>): Promise<Issue> {
     const existingIssue = await this.issueRepository.findById(id);
     if (!existingIssue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new NotFoundException('issue.error.NOT_FOUND');
     }
 
     if (updateData.type !== undefined || updateData.status !== undefined) {
@@ -57,7 +57,7 @@ export class UpdateIssueUseCase {
 
     const updated = await this.issueRepository.update(id, updateData);
     if (!updated) {
-      throw new BadRequestException('Failed to update issue');
+      throw new BadRequestException('issue.error.UPDATE_FAILED');
     }
     return updated;
   }

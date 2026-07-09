@@ -11,7 +11,7 @@ export class DeleteTeamUseCase {
   async execute(teamId: string): Promise<boolean> {
     const team = await this.teamRepository.findById(teamId);
     if (!team) {
-      throw new NotFoundException('Team not found');
+      throw new NotFoundException('team.error.NOT_FOUND');
     }
 
     const isDeleted = await this.teamRepository.deleteById(teamId);

@@ -6,6 +6,7 @@
     "NOT_MEMBER": "Bạn không phải là thành viên của không gian làm việc này",
     "FORBIDDEN_UPDATE": "Bạn không có quyền cập nhật không gian làm việc này",
     "FORBIDDEN_INVITE": "Bạn không có quyền mời thành viên",
-    "USER_ALREADY_MEMBER": "Người dùng đã là thành viên của không gian làm việc này"
+    "USER_ALREADY_MEMBER": "Người dùng đã là thành viên của không gian làm việc này",
+    "CONFIG_NOT_FOUND": "Không tìm thấy cấu hình không gian làm việc"
   }
 }

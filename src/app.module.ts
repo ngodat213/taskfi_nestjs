@@ -11,6 +11,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthController } from '@/infrastructure/controllers/auth/auth.controller';
 import { WorkspaceController } from '@/infrastructure/controllers/workspace/workspace.controller';
+import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
 import { TeamController } from '@/infrastructure/controllers/team/team.controller';
 import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
 import { LoggerModule } from '@/infrastructure/logger/logger.module';
@@ -68,6 +69,7 @@ import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strate
   controllers: [
     AuthController,
     WorkspaceController,
+    ProjectController,
     TeamController,
     UploadController,
   ],

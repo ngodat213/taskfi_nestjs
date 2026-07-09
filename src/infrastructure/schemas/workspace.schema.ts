@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument } from 'mongoose';
 
 export type WorkspaceDocument = HydratedDocument<WorkspaceEntity>;
 
@@ -7,9 +7,6 @@ export type WorkspaceDocument = HydratedDocument<WorkspaceEntity>;
 export class WorkspaceEntity {
   @Prop({ required: true })
   name!: string;
-
-  @Prop({ type: Types.ObjectId, ref: 'UserEntity', required: true })
-  owner_id!: Types.ObjectId;
 
   @Prop()
   logo_url?: string;
@@ -19,6 +16,8 @@ export class WorkspaceEntity {
 
   @Prop()
   updatedAt?: Date;
+  @Prop()
+  deletedAt?: Date;
 }
 
 export const WorkspaceSchema = SchemaFactory.createForClass(WorkspaceEntity);

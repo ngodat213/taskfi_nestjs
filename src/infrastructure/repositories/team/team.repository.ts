@@ -21,6 +21,7 @@ export class TeamRepository implements ITeamRepository {
     team.leadId = doc.lead_id?.toString();
     team.createdAt = doc.createdAt as Date;
     team.updatedAt = doc.updatedAt as Date;
+    team.deletedAt = doc.deletedAt;
     return team;
   }
 
@@ -36,13 +37,15 @@ export class TeamRepository implements ITeamRepository {
   }
 
   async findById(id: string): Promise<Team | null> {
-    const doc = await this.teamModel.findById(id).exec();
+    const doc = await this.teamModel
+      .findOne({ _id: id, deletedAt: null })
+      .exec();
     return doc ? this.toDomain(doc) : null;
   }
 
   async findByWorkspaceId(workspaceId: string): Promise<Team[]> {
     const docs = await this.teamModel
-      .find({ workspace_id: workspaceId })
+      .find({ workspace_id: workspaceId, deletedAt: null })
       .exec();
     return docs.map((d) => this.toDomain(d));
   }
@@ -66,7 +69,9 @@ export class TeamRepository implements ITeamRepository {
   }
 
   async deleteById(id: string): Promise<boolean> {
-    const result = await this.teamModel.deleteOne({ _id: id }).exec();
-    return result.deletedCount === 1;
+    const result = await this.teamModel
+      .updateOne({ _id: id }, { deletedAt: new Date() })
+      .exec();
+    return result.modifiedCount === 1;
   }
 }

@@ -19,17 +19,16 @@ export class WorkspaceRepository implements IWorkspaceRepository {
     const workspace = new Workspace();
     workspace.id = doc._id.toString();
     workspace.name = doc.name;
-    workspace.ownerId = doc.owner_id.toString();
     workspace.logoUrl = doc.logo_url;
     workspace.createdAt = doc.createdAt as Date;
     workspace.updatedAt = doc.updatedAt as Date;
+    workspace.deletedAt = doc.deletedAt;
     return workspace;
   }
 
   async insert(workspace: Workspace): Promise<Workspace> {
     const created = new this.workspaceModel({
       name: workspace.name,
-      owner_id: workspace.ownerId,
       logo_url: workspace.logoUrl,
     });
     const saved = await created.save();
@@ -37,13 +36,48 @@ export class WorkspaceRepository implements IWorkspaceRepository {
   }
 
   async findById(id: string): Promise<Workspace | null> {
-    const doc = await this.workspaceModel.findById(id).exec();
+    const doc = await this.workspaceModel
+      .findOne({ _id: id, deletedAt: null })
+      .exec();
     return doc ? this.toDomain(doc) : null;
   }
 
   async findAll(): Promise<Workspace[]> {
-    const docs = await this.workspaceModel.find().exec();
+    const docs = await this.workspaceModel.find({ deletedAt: null }).exec();
     return docs.map((d) => this.toDomain(d));
+  }
+
+  async findByIdsWithPagination(
+    ids: string[],
+    page: number,
+    limit: number,
+    search?: string,
+  ): Promise<{ data: Workspace[]; total: number }> {
+    const query: Record<string, unknown> = {
+      _id: { $in: ids },
+      deletedAt: null,
+    };
+
+    if (search !== undefined && search !== null && search !== '') {
+      query['name'] = { $regex: search, $options: 'i' };
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [workspaces, total] = await Promise.all([
+      this.workspaceModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.workspaceModel.countDocuments(query).exec(),
+    ]);
+
+    return {
+      data: workspaces.map((doc) => this.toDomain(doc)),
+      total,
+    };
   }
 
   async update(workspace: Workspace): Promise<Workspace> {
@@ -52,7 +86,6 @@ export class WorkspaceRepository implements IWorkspaceRepository {
         workspace.id,
         {
           name: workspace.name,
-          owner_id: workspace.ownerId,
           logo_url: workspace.logoUrl,
         },
         { new: true },
@@ -65,7 +98,9 @@ export class WorkspaceRepository implements IWorkspaceRepository {
   }
 
   async deleteById(id: string): Promise<boolean> {
-    const result = await this.workspaceModel.deleteOne({ _id: id }).exec();
-    return result.deletedCount === 1;
+    const result = await this.workspaceModel
+      .updateOne({ _id: id }, { deletedAt: new Date() })
+      .exec();
+    return result.modifiedCount === 1;
   }
 }

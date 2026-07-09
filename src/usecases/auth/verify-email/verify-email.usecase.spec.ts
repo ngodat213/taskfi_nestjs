@@ -15,9 +15,11 @@ describe('VerifyEmailUseCases', () => {
       insert: jest.fn(),
       findAll: jest.fn(),
       findById: jest.fn(),
+      findByIds: jest.fn(),
       findByEmail: jest.fn(),
       update: jest.fn(),
       deleteById: jest.fn(),
+      removeTeamFromUsers: jest.fn(),
     };
 
     otpRepo = {

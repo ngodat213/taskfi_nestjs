@@ -27,6 +27,12 @@ export class ProjectEntity {
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'TeamEntity' }], default: [] })
   team_ids?: Types.ObjectId[];
+
+  @Prop({ default: 0 })
+  issue_count!: number;
+
+  @Prop()
+  deletedAt?: Date;
 }
 
 export const ProjectSchema = SchemaFactory.createForClass(ProjectEntity);

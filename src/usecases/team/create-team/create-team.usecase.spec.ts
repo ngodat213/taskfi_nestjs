@@ -23,6 +23,7 @@ describe('CreateTeamUseCase', () => {
     workspaceRepo = {
       insert: jest.fn(),
       findById: jest.fn(),
+      findByIdsWithPagination: jest.fn(),
       findAll: jest.fn(),
       update: jest.fn(),
       deleteById: jest.fn(),

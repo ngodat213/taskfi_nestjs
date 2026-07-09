@@ -5,4 +5,5 @@ export class Workspace {
   ownerId: string;
   createdAt: Date;
   updatedAt: Date;
+  deletedAt?: Date;
 }

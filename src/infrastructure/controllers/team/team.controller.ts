@@ -4,6 +4,7 @@ import {
   Inject,
   Param,
   Post,
+  Delete,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -11,6 +12,7 @@ import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.de
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
+import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
 import {
   AssignUserDto,
   CreateTeamDto,
@@ -32,6 +34,8 @@ export class TeamController {
     private readonly createTeamUseCase: CreateTeamUseCase,
     @Inject(UsecasesProxyModule.ASSIGN_USER_TO_TEAM_PROXY)
     private readonly assignUserToTeamUseCase: AssignUserToTeamUseCase,
+    @Inject(UsecasesProxyModule.DELETE_TEAM_PROXY)
+    private readonly deleteTeamUseCase: DeleteTeamUseCase,
   ) {}
 
   @AuthEndpoint({
@@ -72,6 +76,19 @@ export class TeamController {
     @Body() dto: AssignUserDto,
   ): Promise<StatusResponseDto> {
     await this.assignUserToTeamUseCase.execute(teamId, dto.userId);
+    return { status: 'success' };
+  }
+
+  @AuthEndpoint({
+    summary: 'Delete a team',
+    responseType: WrappedStatusResponseDto,
+    responseDesc: 'Team deleted successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Delete(':id')
+  async deleteTeam(@Param('id') teamId: string): Promise<StatusResponseDto> {
+    await this.deleteTeamUseCase.execute(teamId);
     return { status: 'success' };
   }
 }

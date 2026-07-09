@@ -67,6 +67,8 @@ export class UserEntity {
 
   @Prop()
   last_login_at?: Date;
+  @Prop()
+  deletedAt?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserEntity);

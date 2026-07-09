@@ -40,8 +40,8 @@ export class IssueEntity {
   @Prop({ required: true, unique: true })
   issue_key!: string; // e.g. TASKFI-123
 
-  @Prop({ type: Types.ObjectId, ref: 'IssueTypeEntity', required: true })
-  issue_type_id!: Types.ObjectId;
+  @Prop({ required: true })
+  type!: string;
 
   @Prop({ type: Types.ObjectId, ref: 'IssueEntity' })
   parent_id?: Types.ObjectId;
@@ -55,8 +55,8 @@ export class IssueEntity {
   @Prop()
   description?: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'StatusEntity', required: true })
-  status_id!: Types.ObjectId;
+  @Prop({ required: true })
+  status!: string;
 
   @Prop({ type: Types.ObjectId, ref: 'UserEntity', required: true })
   reporter_id!: Types.ObjectId;
@@ -64,7 +64,7 @@ export class IssueEntity {
   @Prop({ type: Types.ObjectId, ref: 'UserEntity' })
   assignee_id?: Types.ObjectId;
 
-  @Prop({ enum: ['Highest', 'High', 'Medium', 'Low', 'Lowest'] })
+  @Prop()
   priority?: string;
 
   @Prop()
@@ -90,6 +90,15 @@ export class IssueEntity {
 
   @Prop({ type: [Attachment], default: [] })
   attachments?: Attachment[];
+
+  @Prop()
+  createdAt?: Date;
+
+  @Prop()
+  updatedAt?: Date;
+
+  @Prop()
+  deletedAt?: Date;
 }
 
 export const IssueSchema = SchemaFactory.createForClass(IssueEntity);

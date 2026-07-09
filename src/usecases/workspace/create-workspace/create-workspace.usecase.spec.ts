@@ -1,14 +1,19 @@
 import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Role } from '@/domain/model/role';
 import { Workspace } from '@/domain/model/workspace';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 describe('CreateWorkspaceUseCase', () => {
   let useCase: CreateWorkspaceUseCase;
   let workspaceRepo: jest.Mocked<IWorkspaceRepository>;
   let exceptionsService: jest.Mocked<IException>;
   let mediaRepo: jest.Mocked<IMediaRepository>;
+  let roleRepo: jest.Mocked<IRoleRepository>;
+  let memberRepo: jest.Mocked<IWorkspaceMemberRepository>;
 
   beforeEach(() => {
     workspaceRepo = {
@@ -17,6 +22,7 @@ describe('CreateWorkspaceUseCase', () => {
       findAll: jest.fn(),
       update: jest.fn(),
       deleteById: jest.fn(),
+      findByIdsWithPagination: jest.fn(),
     };
 
     mediaRepo = {
@@ -24,6 +30,26 @@ describe('CreateWorkspaceUseCase', () => {
       updateStatusByUrl: jest.fn(),
       findPendingBeforeDate: jest.fn(),
       deleteById: jest.fn(),
+    };
+
+    roleRepo = {
+      insert: jest.fn(),
+      findById: jest.fn(),
+      findByWorkspaceId: jest.fn(),
+      update: jest.fn(),
+      deleteById: jest.fn(),
+      findByName: jest.fn(),
+      findWithPagination: jest.fn(),
+    };
+
+    memberRepo = {
+      insert: jest.fn(),
+      findByWorkspaceAndUser: jest.fn(),
+      findByUser: jest.fn(),
+      findByRole: jest.fn(),
+      deleteByWorkspaceAndUser: jest.fn(),
+      findByWorkspaceId: jest.fn(),
+      findWithPagination: jest.fn(),
     };
 
     exceptionsService = {
@@ -42,6 +68,8 @@ describe('CreateWorkspaceUseCase', () => {
       workspaceRepo,
       exceptionsService,
       mediaRepo,
+      roleRepo,
+      memberRepo,
     );
   });
 
@@ -66,6 +94,9 @@ describe('CreateWorkspaceUseCase', () => {
     mockWorkspace.logoUrl = 'https://logo.com';
 
     workspaceRepo.insert.mockResolvedValue(mockWorkspace);
+    const newRole = new Role();
+    newRole.id = 'r-1';
+    roleRepo.insert.mockResolvedValue(newRole);
 
     const result = await useCase.execute(
       'My Workspace',
@@ -77,7 +108,6 @@ describe('CreateWorkspaceUseCase', () => {
     expect(workspaceRepo.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'My Workspace',
-        ownerId: 'owner-1',
         logoUrl: 'https://logo.com',
       }),
     );

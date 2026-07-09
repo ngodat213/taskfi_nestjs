@@ -26,12 +26,9 @@ export class ResendSignupOtpUseCases {
     const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
     await this.otpRepository.insert(email, otp, 'signup');
 
-    // TODO: Send email with OTP (Mocked for now)
-    // console.log(`[Mock Email] Resend Signup OTP for ${email} is ${otp}`);
-
     return {
       status: 'success',
-      message: 'A new OTP has been sent to your email',
+      message: 'auth.message.NEW_OTP_SENT',
     };
   }
 }

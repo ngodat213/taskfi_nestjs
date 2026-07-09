@@ -16,7 +16,7 @@ import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudina
 import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
 import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config.service';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 import { JwtTokenService } from '@/infrastructure/services/jwt.service';
 import { BcryptService } from '@/infrastructure/services/bcrypt.service';
 import { ExceptionsService } from '@/infrastructure/exceptions/exceptions.service';
@@ -44,8 +44,13 @@ import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-wo
 import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
 import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
+import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
+import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
+import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
-import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config.module';
+import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
 import { BcryptModule } from '@/infrastructure/services/bcrypt.module';
 import { JwtTokenModule } from '@/infrastructure/services/jwt.module';
 import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinary.module';
@@ -110,6 +115,9 @@ export class UsecasesProxyModule {
   static GET_ISSUE_PROXY = 'GetIssueUseCaseProxy';
   static UPDATE_ISSUE_PROXY = 'UpdateIssueUseCaseProxy';
   static DELETE_ISSUE_PROXY = 'DeleteIssueUseCaseProxy';
+  static ADD_COMMENT_PROXY = 'AddCommentUseCaseProxy';
+  static GET_COMMENTS_PROXY = 'GetCommentsUseCaseProxy';
+  static GET_ACTIVITIES_PROXY = 'GetActivitiesUseCaseProxy';
   static register(): DynamicModule {
     return {
       module: UsecasesProxyModule,
@@ -304,12 +312,19 @@ export class UsecasesProxyModule {
             issueRepo: IssueRepositoryImpl,
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
             projectRepo: ProjectRepository,
+            auditLogRepo: AuditLogRepository,
           ) =>
-            new UpdateIssueUseCase(issueRepo, workspaceConfigRepo, projectRepo),
+            new UpdateIssueUseCase(
+              issueRepo,
+              workspaceConfigRepo,
+              projectRepo,
+              auditLogRepo,
+            ),
           inject: [
             IssueRepositoryImpl,
             WorkspaceConfigRepositoryImpl,
             ProjectRepository,
+            AuditLogRepository,
           ],
         },
         {
@@ -317,6 +332,30 @@ export class UsecasesProxyModule {
           useFactory: (issueRepo: IssueRepositoryImpl) =>
             new DeleteIssueUseCase(issueRepo),
           inject: [IssueRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.ADD_COMMENT_PROXY,
+          useFactory: (
+            commentRepo: CommentRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new AddCommentUseCases(commentRepo, issueRepo),
+          inject: [CommentRepository, IssueRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_COMMENTS_PROXY,
+          useFactory: (
+            commentRepo: CommentRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new GetCommentsUseCases(commentRepo, issueRepo),
+          inject: [CommentRepository, IssueRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_ACTIVITIES_PROXY,
+          useFactory: (
+            auditLogRepo: AuditLogRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new GetActivitiesUseCases(auditLogRepo, issueRepo),
+          inject: [AuditLogRepository, IssueRepositoryImpl],
         },
 
         {
@@ -645,6 +684,9 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_ISSUE_PROXY,
         UsecasesProxyModule.UPDATE_ISSUE_PROXY,
         UsecasesProxyModule.DELETE_ISSUE_PROXY,
+        UsecasesProxyModule.ADD_COMMENT_PROXY,
+        UsecasesProxyModule.GET_COMMENTS_PROXY,
+        UsecasesProxyModule.GET_ACTIVITIES_PROXY,
 
         UsecasesProxyModule.CREATE_ROLE_PROXY,
         UsecasesProxyModule.GET_ROLES_PROXY,

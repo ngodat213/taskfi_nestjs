@@ -18,7 +18,7 @@ export class RefreshTokenUseCases {
   ): Promise<{ token: string; refreshToken: string }> {
     if (!refreshToken) {
       this.exceptionsService.unauthorizedException({
-        message: 'Refresh token is missing',
+        message: 'auth.error.REFRESH_TOKEN_MISSING',
       });
     }
 
@@ -27,7 +27,7 @@ export class RefreshTokenUseCases {
       await this.tokenBlacklistRepository.isBlacklisted(refreshToken);
     if (isBlacklisted) {
       this.exceptionsService.unauthorizedException({
-        message: 'Refresh token has been revoked',
+        message: 'auth.error.REFRESH_TOKEN_REVOKED',
       });
     }
 
@@ -40,7 +40,7 @@ export class RefreshTokenUseCases {
 
       const user = await this.userRepository.findByEmail(payload.email);
       if (!user || user.status !== 'active') {
-        throw new Error('User not found or inactive');
+        throw new Error('auth.error.USER_NOT_FOUND_OR_INACTIVE');
       }
 
       const newPayload = {
@@ -91,7 +91,7 @@ export class RefreshTokenUseCases {
       return { token, refreshToken: newRefreshToken };
     } catch {
       this.exceptionsService.unauthorizedException({
-        message: 'Invalid refresh token',
+        message: 'auth.error.INVALID_REFRESH_TOKEN',
       });
     }
   }

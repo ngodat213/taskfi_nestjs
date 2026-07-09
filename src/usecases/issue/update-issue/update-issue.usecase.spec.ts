@@ -2,6 +2,7 @@ import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.u
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { Issue } from '@/domain/model/issue';
@@ -12,6 +13,7 @@ describe('UpdateIssueUseCase', () => {
   let issueRepoMock: jest.Mocked<IIssueRepository>;
   let workspaceConfigRepoMock: jest.Mocked<IWorkspaceConfigRepository>;
   let projectRepoMock: jest.Mocked<IProjectRepository>;
+  let auditLogRepoMock: jest.Mocked<IAuditLogRepository>;
 
   beforeEach(() => {
     issueRepoMock = {
@@ -38,11 +40,16 @@ describe('UpdateIssueUseCase', () => {
       deleteById: jest.fn(),
       incrementIssueCount: jest.fn(),
     };
+    auditLogRepoMock = {
+      insert: jest.fn(),
+      findByIssueId: jest.fn(),
+    };
 
     useCase = new UpdateIssueUseCase(
       issueRepoMock,
       workspaceConfigRepoMock,
       projectRepoMock,
+      auditLogRepoMock,
     );
   });
 
@@ -85,7 +92,7 @@ describe('UpdateIssueUseCase', () => {
     issueRepoMock.update.mockResolvedValue(updatedIssue);
 
     // Act
-    const result = await useCase.execute(issueId, updateData);
+    const result = await useCase.execute(issueId, updateData, 'user1');
 
     // Assert
     expect(result).toBeDefined();
@@ -125,7 +132,7 @@ describe('UpdateIssueUseCase', () => {
     });
 
     // Act
-    await useCase.execute(issueId, updateData);
+    await useCase.execute(issueId, updateData, 'user1');
 
     // Assert
     expect(projectRepoMock.findById).not.toHaveBeenCalled();
@@ -139,9 +146,9 @@ describe('UpdateIssueUseCase', () => {
     issueRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(issueId, { summary: 'New' })).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      useCase.execute(issueId, { summary: 'New' }, 'user1'),
+    ).rejects.toThrow(NotFoundException);
 
     expect(issueRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(issueRepoMock.update).not.toHaveBeenCalled();
@@ -172,7 +179,7 @@ describe('UpdateIssueUseCase', () => {
     workspaceConfigRepoMock.findByWorkspaceId.mockResolvedValue(config);
 
     // Act & Assert
-    await expect(useCase.execute(issueId, updateData)).rejects.toThrow(
+    await expect(useCase.execute(issueId, updateData, 'user1')).rejects.toThrow(
       BadRequestException,
     );
 
@@ -204,7 +211,7 @@ describe('UpdateIssueUseCase', () => {
     workspaceConfigRepoMock.findByWorkspaceId.mockResolvedValue(config);
 
     // Act & Assert
-    await expect(useCase.execute(issueId, updateData)).rejects.toThrow(
+    await expect(useCase.execute(issueId, updateData, 'user1')).rejects.toThrow(
       BadRequestException,
     );
 
@@ -221,9 +228,9 @@ describe('UpdateIssueUseCase', () => {
     issueRepoMock.update.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(issueId, { summary: 'Test' })).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      useCase.execute(issueId, { summary: 'Test' }, 'user1'),
+    ).rejects.toThrow(BadRequestException);
 
     expect(issueRepoMock.update).toHaveBeenCalledTimes(1);
   });

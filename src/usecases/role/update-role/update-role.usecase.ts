@@ -14,7 +14,7 @@ export class UpdateRoleUseCase {
     roleId: string,
     workspaceId: string,
     userId: string,
-    data: Partial<Pick<Role, 'name' | 'description' | 'permissions'>>,
+    data: Partial<Pick<Role, 'name' | 'description' | 'permissions' | 'scope'>>,
   ): Promise<Role> {
     const member = await this.memberRepository.findByWorkspaceAndUser(
       workspaceId,
@@ -65,6 +65,10 @@ export class UpdateRoleUseCase {
 
     if (data.permissions !== undefined) {
       targetRole.permissions = data.permissions;
+    }
+
+    if (data.scope !== undefined) {
+      targetRole.scope = data.scope;
     }
 
     return await this.roleRepository.update(targetRole);

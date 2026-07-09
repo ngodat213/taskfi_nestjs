@@ -146,7 +146,7 @@ export class ProjectRepository implements IProjectRepository {
       .findByIdAndUpdate(project.id, updateData, { new: true })
       .exec();
     if (!updated) {
-      throw new Error('Project not found');
+      throw new Error('project.error.NOT_FOUND');
     }
     return this.toDomain(updated);
   }
@@ -163,13 +163,13 @@ export class ProjectRepository implements IProjectRepository {
 
   async incrementIssueCount(projectId: string): Promise<number> {
     if (!Types.ObjectId.isValid(projectId)) {
-      throw new Error('Invalid project ID');
+      throw new Error('project.error.INVALID_ID');
     }
     const updated = await this.projectModel
       .findByIdAndUpdate(projectId, { $inc: { issue_count: 1 } }, { new: true })
       .exec();
     if (!updated) {
-      throw new Error('Project not found');
+      throw new Error('project.error.NOT_FOUND');
     }
     return updated.issue_count;
   }

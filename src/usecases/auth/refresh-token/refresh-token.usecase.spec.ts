@@ -68,20 +68,20 @@ describe('RefreshTokenUseCases', () => {
 
   it('should throw unauthorized if token is missing or empty', async () => {
     await expect(useCase.execute('')).rejects.toThrow(
-      'Refresh token is missing',
+      'auth.error.REFRESH_TOKEN_MISSING',
     );
     await expect(
       useCase.execute(undefined as unknown as string),
-    ).rejects.toThrow('Refresh token is missing');
+    ).rejects.toThrow('auth.error.REFRESH_TOKEN_MISSING');
     await expect(useCase.execute(null as unknown as string)).rejects.toThrow(
-      'Refresh token is missing',
+      'auth.error.REFRESH_TOKEN_MISSING',
     );
   });
 
   it('should throw unauthorized if token is blacklisted', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(true);
     await expect(useCase.execute('token')).rejects.toThrow(
-      'Refresh token has been revoked',
+      'auth.error.REFRESH_TOKEN_REVOKED',
     );
     expect(blacklistRepo.isBlacklisted).toHaveBeenCalledWith('token');
     expect(jwtTokenService.checkToken).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe('RefreshTokenUseCases', () => {
     jwtTokenService.checkToken.mockRejectedValue(new Error('jwt malformed'));
 
     await expect(useCase.execute('token')).rejects.toThrow(
-      'Invalid refresh token',
+      'auth.error.INVALID_REFRESH_TOKEN',
     );
     expect(jwtTokenService.checkToken).toHaveBeenCalledWith(
       'token',
@@ -108,7 +108,7 @@ describe('RefreshTokenUseCases', () => {
     userRepo.findByEmail.mockResolvedValue(null);
 
     await expect(useCase.execute('token')).rejects.toThrow(
-      'Invalid refresh token',
+      'auth.error.INVALID_REFRESH_TOKEN',
     );
     expect(userRepo.findByEmail).toHaveBeenCalledWith('test@example.com');
   });
@@ -125,7 +125,7 @@ describe('RefreshTokenUseCases', () => {
     });
 
     await expect(useCase.execute('token')).rejects.toThrow(
-      'Invalid refresh token',
+      'auth.error.INVALID_REFRESH_TOKEN',
     );
   });
 

@@ -14,6 +14,7 @@ import { WorkspaceController } from '@/infrastructure/controllers/workspace/work
 import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
 import { TeamController } from '@/infrastructure/controllers/team/team.controller';
 import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
+import { IssueController } from '@/infrastructure/controllers/issue/issue.controller';
 import { LoggerModule } from '@/infrastructure/logger/logger.module';
 import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
@@ -72,6 +73,7 @@ import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strate
     ProjectController,
     TeamController,
     UploadController,
+    IssueController,
   ],
   providers: [MediaCronService],
 })

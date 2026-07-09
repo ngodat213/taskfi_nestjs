@@ -34,8 +34,7 @@ export class DeleteProjectUseCase {
     const callerRole = await this.roleRepository.findById(callerMember.roleId);
     if (!callerRole || !callerRole.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message:
-          'You do not have permission to delete projects in this workspace',
+        message: 'project.error.FORBIDDEN_DELETE',
       });
     }
 

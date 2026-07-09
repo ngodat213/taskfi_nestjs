@@ -19,7 +19,7 @@ export class SignupUseCases {
     const existingUser = await this.userRepository.findByEmail(data.email);
     if (existingUser) {
       this.exceptionsService.badRequestException({
-        message: 'User with this email already exists',
+        message: 'auth.error.USER_ALREADY_EXISTS',
       });
     }
 

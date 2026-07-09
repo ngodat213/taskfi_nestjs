@@ -71,10 +71,10 @@ describe('SignupUseCases', () => {
       dto.full_name = 'Test';
 
       await expect(signupUseCases.execute(dto)).rejects.toThrow(
-        'User with this email already exists',
+        'auth.error.USER_ALREADY_EXISTS',
       );
       expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
-        message: 'User with this email already exists',
+        message: 'auth.error.USER_ALREADY_EXISTS',
       });
       expect(userRepositoryMock.insert).not.toHaveBeenCalled();
     });

@@ -17,6 +17,7 @@ export class RoleRepository implements IRoleRepository {
     role.id = doc._id.toString();
     role.workspaceId = doc.workspace_id.toString();
     role.name = doc.name;
+    role.scope = doc.scope;
     role.description = doc.description;
     role.permissions = doc.permissions || [];
     role.createdAt = doc.createdAt as Date;
@@ -29,6 +30,7 @@ export class RoleRepository implements IRoleRepository {
     const created = new this.roleModel({
       workspace_id: role.workspaceId,
       name: role.name,
+      scope: role.scope || 'workspace',
       description: role.description,
       permissions: role.permissions,
     });
@@ -105,6 +107,7 @@ export class RoleRepository implements IRoleRepository {
         role.id,
         {
           name: role.name,
+          scope: role.scope,
           description: role.description,
           permissions: role.permissions,
         },
@@ -112,7 +115,7 @@ export class RoleRepository implements IRoleRepository {
       )
       .exec();
     if (!updated) {
-      throw new Error('Role not found');
+      throw new Error('role.error.NOT_FOUND');
     }
     return this.toDomain(updated);
   }

@@ -27,6 +27,10 @@ export class UploadController {
     private readonly uploadImageUseCase: UploadImageUseCase,
   ) {}
 
+  // ===========================================================================
+  // [POST] /uploads/image
+  // Uploads an image file to the server/cloud storage.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Upload an image file',
     responseType: UploadResponseDto,
@@ -53,12 +57,12 @@ export class UploadController {
     @Request() req: RequestWithUser,
   ): Promise<UploadResponseDto> {
     if (file === undefined || file === null) {
-      throw new BadRequestException('File is required');
+      throw new BadRequestException('media.error.FILE_REQUIRED');
     }
 
     // Allow basic image validations here if needed (size, mimetype)
     if (!file.mimetype.startsWith('image/')) {
-      throw new BadRequestException('Only image files are allowed');
+      throw new BadRequestException('media.error.INVALID_FILE_TYPE');
     }
 
     try {

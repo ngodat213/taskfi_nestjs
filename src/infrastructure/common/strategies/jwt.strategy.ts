@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config.service';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 
 interface JwtPayload {
   sub: string;

@@ -18,6 +18,7 @@ export class CreateRoleUseCase {
     description: string,
     permissions: string[],
     userId: string,
+    scope: 'workspace' | 'project' = 'workspace',
   ): Promise<Role> {
     if (!name || name.trim() === '') {
       this.exceptionsService.badRequestException({
@@ -62,6 +63,7 @@ export class CreateRoleUseCase {
     const newRole = new Role();
     newRole.workspaceId = workspaceId;
     newRole.name = name;
+    newRole.scope = scope;
     newRole.description = description;
     newRole.permissions = permissions;
 

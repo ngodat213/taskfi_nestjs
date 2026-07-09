@@ -1,6 +1,7 @@
 {
   "error": {
     "FILE_REQUIRED": "File is required",
-    "UPLOAD_FAILED": "Image upload failed: Upload server down"
+    "UPLOAD_FAILED": "Image upload failed: Upload server down",
+    "INVALID_FILE_TYPE": "Only image files are allowed"
   }
 }

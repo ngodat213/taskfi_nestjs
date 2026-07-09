@@ -1,0 +1,6 @@
+{
+  "error": {
+    "FILE_REQUIRED": "File is required",
+    "UPLOAD_FAILED": "Image upload failed: Upload server down"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "NOT_FOUND": "Không tìm thấy dự án",
+    "KEY_EXISTS": "Dự án với mã này đã tồn tại trong không gian làm việc"
+  }
+}

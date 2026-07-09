@@ -40,7 +40,7 @@ export class CreateIssueUseCase {
   ): Promise<Issue> {
     const project = await this.projectRepository.findById(projectId);
     if (!project) {
-      throw new NotFoundException('Project not found');
+      throw new NotFoundException('project.error.NOT_FOUND');
     }
 
     const config = await this.workspaceConfigRepository.findByWorkspaceId(

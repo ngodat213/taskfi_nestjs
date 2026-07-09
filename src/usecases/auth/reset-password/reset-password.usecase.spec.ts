@@ -142,7 +142,7 @@ describe('ResetPasswordUseCases', () => {
 
     expect(result).toEqual({
       status: 'success',
-      message: 'Password reset successful',
+      message: 'auth.message.PASSWORD_RESET_SUCCESS',
     });
     expect(bcryptService.hash).toHaveBeenCalledWith('newpass');
     expect(userRepo.update).toHaveBeenCalledWith(

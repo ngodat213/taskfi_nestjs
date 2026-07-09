@@ -1,0 +1,14 @@
+{
+  "error": {
+    "NOT_FOUND": "Role not found",
+    "NAME_EXISTS": "Role name already exists in this workspace",
+    "NAME_REQUIRED": "Role name cannot be empty",
+    "FORBIDDEN_CREATE": "You do not have permission to create roles",
+    "FORBIDDEN_UPDATE": "You do not have permission to update roles",
+    "FORBIDDEN_DELETE": "You do not have permission to delete roles",
+    "CANNOT_MODIFY_OWNER": "Cannot modify the Owner role",
+    "CANNOT_DELETE_OWNER": "Cannot delete the Owner role",
+    "ROLE_IN_USE": "Cannot delete role because it is assigned to members",
+    "INVALID_ROLE": "Invalid role for this workspace"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "INVALID_INPUT": "Dữ liệu đầu vào không hợp lệ",
+    "NAME_REQUIRED": "Tên nhóm là bắt buộc",
+    "NOT_FOUND": "Không tìm thấy nhóm",
+    "WORKSPACE_ID_REQUIRED": "Mã không gian làm việc là bắt buộc"
+  }
+}

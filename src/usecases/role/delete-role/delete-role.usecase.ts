@@ -20,32 +20,34 @@ export class DeleteRoleUseCase {
     );
     if (!member) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 
     const userRole = await this.roleRepository.findById(member.roleId);
     if (!userRole || !userRole.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to delete roles',
+        message: 'role.error.FORBIDDEN_DELETE',
       });
     }
 
     const targetRole = await this.roleRepository.findById(roleId);
     if (!targetRole || targetRole.workspaceId !== workspaceId) {
-      this.exceptionsService.notFoundException({ message: 'Role not found' });
+      this.exceptionsService.notFoundException({
+        message: 'role.error.NOT_FOUND',
+      });
     }
 
     if (targetRole.name === 'Owner') {
       this.exceptionsService.forbiddenException({
-        message: 'Cannot delete the Owner role',
+        message: 'role.error.CANNOT_DELETE_OWNER',
       });
     }
 
     const membersWithRole = await this.memberRepository.findByRole(roleId);
     if (membersWithRole.length > 0) {
       this.exceptionsService.badRequestException({
-        message: 'Cannot delete role because it is assigned to members',
+        message: 'role.error.ROLE_IN_USE',
       });
     }
 

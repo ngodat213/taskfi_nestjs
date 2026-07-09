@@ -36,6 +36,9 @@ export class VerifyEmailUseCases {
       status: 'active',
     });
 
-    return { status: 'success', message: 'Email verified successfully' };
+    return {
+      status: 'success',
+      message: 'auth.message.EMAIL_VERIFIED_SUCCESS',
+    };
   }
 }

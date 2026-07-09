@@ -24,7 +24,7 @@ export class CreateProjectUseCase {
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
       this.exceptionsService.notFoundException({
-        message: 'Workspace not found',
+        message: 'workspace.error.NOT_FOUND',
       });
     }
 
@@ -34,7 +34,7 @@ export class CreateProjectUseCase {
     );
     if (!callerMember) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 
@@ -52,7 +52,7 @@ export class CreateProjectUseCase {
     );
     if (existingProject) {
       this.exceptionsService.badRequestException({
-        message: 'A project with this key already exists in the workspace',
+        message: 'project.error.KEY_EXISTS',
       });
     }
 

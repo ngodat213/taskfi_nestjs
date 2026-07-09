@@ -37,6 +37,9 @@ export class ResetPasswordUseCases {
     const password_hash = await this.bcryptService.hash(newPassword);
     await this.userRepository.update(user.id as string, { password_hash });
 
-    return { status: 'success', message: 'Password reset successful' };
+    return {
+      status: 'success',
+      message: 'auth.message.PASSWORD_RESET_SUCCESS',
+    };
   }
 }

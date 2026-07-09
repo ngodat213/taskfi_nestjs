@@ -93,17 +93,17 @@ describe('UploadImageUseCase', () => {
 
     // Mock exceptionsService to actually throw an error to halt execution (simulating real behavior)
     exceptionsServiceMock.badRequestException.mockImplementation(() => {
-      throw new Error('File is required');
+      throw new Error('media.error.FILE_REQUIRED');
     });
 
     // Act & Assert
     await expect(
       useCase.execute(undefined as unknown as IFile, userId),
-    ).rejects.toThrow('File is required');
+    ).rejects.toThrow('media.error.FILE_REQUIRED');
 
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
-      message: 'File is required',
+      message: 'media.error.FILE_REQUIRED',
     });
     expect(uploadServiceMock.uploadImage).not.toHaveBeenCalled();
     expect(mediaRepoMock.create).not.toHaveBeenCalled();
@@ -118,18 +118,18 @@ describe('UploadImageUseCase', () => {
     uploadServiceMock.uploadImage.mockRejectedValue(error);
 
     exceptionsServiceMock.badRequestException.mockImplementation(() => {
-      throw new Error('Image upload failed: Upload server down');
+      throw new Error('media.error.UPLOAD_FAILED');
     });
 
     // Act & Assert
     await expect(useCase.execute(mockFile, userId)).rejects.toThrow(
-      'Image upload failed: Upload server down',
+      'media.error.UPLOAD_FAILED',
     );
 
     expect(uploadServiceMock.uploadImage).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
-      message: 'Image upload failed: Upload server down',
+      message: 'media.error.UPLOAD_FAILED',
     });
     expect(mediaRepoMock.create).not.toHaveBeenCalled();
   });

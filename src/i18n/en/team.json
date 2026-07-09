@@ -1,0 +1,8 @@
+{
+  "error": {
+    "INVALID_INPUT": "Invalid input",
+    "NAME_REQUIRED": "Team name is required",
+    "NOT_FOUND": "Team not found",
+    "WORKSPACE_ID_REQUIRED": "Workspace ID is required"
+  }
+}

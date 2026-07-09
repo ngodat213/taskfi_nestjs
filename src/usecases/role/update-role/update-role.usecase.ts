@@ -22,25 +22,27 @@ export class UpdateRoleUseCase {
     );
     if (!member) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 
     const userRole = await this.roleRepository.findById(member.roleId);
     if (!userRole || !userRole.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to update roles',
+        message: 'role.error.FORBIDDEN_UPDATE',
       });
     }
 
     const targetRole = await this.roleRepository.findById(roleId);
     if (!targetRole || targetRole.workspaceId !== workspaceId) {
-      this.exceptionsService.notFoundException({ message: 'Role not found' });
+      this.exceptionsService.notFoundException({
+        message: 'role.error.NOT_FOUND',
+      });
     }
 
     if (targetRole.name === 'Owner') {
       this.exceptionsService.forbiddenException({
-        message: 'Cannot modify the Owner role',
+        message: 'role.error.CANNOT_MODIFY_OWNER',
       });
     }
 
@@ -51,7 +53,7 @@ export class UpdateRoleUseCase {
       );
       if (existingRole) {
         this.exceptionsService.badRequestException({
-          message: 'Role name already exists',
+          message: 'role.error.NAME_EXISTS',
         });
       }
       targetRole.name = data.name;

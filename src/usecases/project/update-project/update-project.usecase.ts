@@ -23,7 +23,7 @@ export class UpdateProjectUseCase {
     const project = await this.projectRepository.findById(projectId);
     if (!project) {
       this.exceptionsService.notFoundException({
-        message: 'Project not found',
+        message: 'project.error.NOT_FOUND',
       });
       throw new Error();
     }
@@ -34,7 +34,7 @@ export class UpdateProjectUseCase {
     );
     if (!callerMember) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
       throw new Error();
     }

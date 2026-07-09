@@ -1,0 +1,11 @@
+{
+  "error": {
+    "FORBIDDEN_DELETE": "Cannot delete this workspace",
+    "NAME_REQUIRED": "Workspace name is required",
+    "NOT_FOUND": "Workspace not found",
+    "NOT_MEMBER": "You are not a member of this workspace",
+    "FORBIDDEN_UPDATE": "You do not have permission to update this workspace",
+    "FORBIDDEN_INVITE": "You do not have permission to invite members",
+    "USER_ALREADY_MEMBER": "User is already a member of this workspace"
+  }
+}

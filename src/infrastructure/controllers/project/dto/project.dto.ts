@@ -64,12 +64,18 @@ export class GetProjectsQueryDto {
 
 export class ProjectResponseDto {
   @ApiProperty({ example: 'proj-123' })
+  @IsString()
   id!: string;
 
-  @ApiProperty({ example: 'ws-123' })
+  @ApiProperty({ description: 'ID of the workspace this project belongs to' })
+  @IsString()
   workspaceId!: string;
 
-  @ApiProperty({ example: 'TASK' })
+  @ApiProperty({ description: 'ID of the group this project belongs to' })
+  @IsString()
+  groupId!: string;
+
+  @ApiProperty({ description: 'Short key for the project', example: 'TASKFI' })
   key!: string;
 
   @ApiProperty({ example: 'Task Management System' })

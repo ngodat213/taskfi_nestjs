@@ -9,6 +9,9 @@ import { IProjectRepository } from '@/domain/repositories/projectRepository.inte
 import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
 import { Issue } from '@/domain/model/issue';
 import { AuditLog } from '@/domain/model/audit-log';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { Notification } from '@/domain/model/notification';
 
 @Injectable()
 export class UpdateIssueUseCase {
@@ -17,6 +20,8 @@ export class UpdateIssueUseCase {
     private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
     private readonly projectRepository: IProjectRepository,
     private readonly auditLogRepository: IAuditLogRepository,
+    private readonly projectMemberRepository: IProjectMemberRepository,
+    private readonly notificationRepository: INotificationRepository,
   ) {}
 
   async execute(
@@ -61,6 +66,20 @@ export class UpdateIssueUseCase {
       }
     }
 
+    if (
+      updateData.assigneeId !== undefined &&
+      updateData.assigneeId !== null &&
+      updateData.assigneeId !== ''
+    ) {
+      const isMember = await this.projectMemberRepository.findByProjectAndUser(
+        existingIssue.projectId,
+        updateData.assigneeId,
+      );
+      if (!isMember) {
+        throw new BadRequestException('issue.error.ASSIGNEE_NOT_IN_PROJECT');
+      }
+    }
+
     const updated = await this.issueRepository.update(id, updateData);
     if (!updated) {
       throw new BadRequestException('issue.error.UPDATE_FAILED');
@@ -98,6 +117,51 @@ export class UpdateIssueUseCase {
         }
 
         await this.auditLogRepository.insert(log);
+      }
+    }
+
+    // Handle Notifications
+    if (
+      updateData.assigneeId !== null &&
+      updateData.assigneeId !== existingIssue.assigneeId
+    ) {
+      const notification = new Notification();
+      notification.userId = updateData.assigneeId as string;
+      notification.type = 'ISSUE_ASSIGNED';
+      notification.title = 'Task Assigned';
+      notification.message = `You have been assigned to task: ${existingIssue.summary}`;
+      notification.referenceId = existingIssue.id;
+      notification.isRead = false;
+      await this.notificationRepository.insert(notification);
+    }
+
+    if (
+      updateData.status !== null &&
+      updateData.status !== existingIssue.status
+    ) {
+      const usersToNotify = new Set<string>();
+      if (
+        existingIssue.reporterId !== null &&
+        existingIssue.reporterId !== userId
+      ) {
+        usersToNotify.add(existingIssue.reporterId);
+      }
+      if (
+        existingIssue.assigneeId !== null &&
+        existingIssue.assigneeId !== userId
+      ) {
+        usersToNotify.add(existingIssue.assigneeId as string);
+      }
+
+      for (const targetUserId of usersToNotify) {
+        const notification = new Notification();
+        notification.userId = targetUserId;
+        notification.type = 'ISSUE_STATUS_UPDATED';
+        notification.title = 'Task Status Updated';
+        notification.message = `Task '${existingIssue.summary}' status changed to ${updateData.status}`;
+        notification.referenceId = existingIssue.id;
+        notification.isRead = false;
+        await this.notificationRepository.insert(notification);
       }
     }
 

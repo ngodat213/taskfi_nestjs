@@ -31,6 +31,8 @@ import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects
 import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
 import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
 import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
+import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { Sprint } from '@/domain/model/sprint';
 
 @ApiTags('Project')
 @Controller()
@@ -47,12 +49,15 @@ export class ProjectController {
     private readonly updateProjectUseCase: UpdateProjectUseCase,
     @Inject(UsecasesProxyModule.DELETE_PROJECT_PROXY)
     private readonly deleteProjectUseCase: DeleteProjectUseCase,
+    @Inject(UsecasesProxyModule.START_SPRINT_PROXY)
+    private readonly startSprintUseCase: StartSprintUseCase,
   ) {}
 
   private mapToDto(project: Project): ProjectResponseDto {
     return {
       id: project.id ?? '',
       workspaceId: project.workspaceId,
+      groupId: project.groupId,
       key: project.key,
       name: project.name,
       projectType: project.projectType,
@@ -63,8 +68,8 @@ export class ProjectController {
   }
 
   // ===========================================================================
-  // [POST] /workspaces/:workspaceId/projects
-  // Creates a new project within a specific workspace.
+  // [POST] /groups/:groupId/projects
+  // Creates a new project within a specific group.
   // ===========================================================================
   @AuthEndpoint({
     summary: 'Create a new project in a workspace',
@@ -73,15 +78,15 @@ export class ProjectController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
-  @Post('workspaces/:workspaceId/projects')
+  @Post('groups/:groupId/projects')
   async createProject(
-    @Param('workspaceId') workspaceId: string,
+    @Param('groupId') groupId: string,
     @Body() dto: CreateProjectDto,
     @Request() req: RequestWithUser,
   ): Promise<ProjectResponseDto> {
     const project = await this.createProjectUseCase.execute(
       req.user.id,
-      workspaceId,
+      groupId,
       dto.key,
       dto.name,
       dto.projectType,
@@ -90,20 +95,20 @@ export class ProjectController {
   }
 
   // ===========================================================================
-  // [GET] /workspaces/:workspaceId/projects
-  // Retrieves a paginated list of all projects within a specific workspace.
+  // [GET] /groups/:groupId/projects
+  // Retrieves a paginated list of all projects within a specific group.
   // ===========================================================================
   @AuthEndpoint({
-    summary: 'Get all projects in a workspace',
+    summary: 'Get all projects in a group',
     responseType: ProjectResponseDto,
     responseDesc: 'List of projects retrieved successfully',
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
     isPaginated: true,
   })
-  @Get('workspaces/:workspaceId/projects')
+  @Get('groups/:groupId/projects')
   async getProjects(
-    @Param('workspaceId') workspaceId: string,
+    @Param('groupId') groupId: string,
     @Query() query: GetProjectsQueryDto,
     @Request() req: RequestWithUser,
   ): Promise<PaginationDto<ProjectResponseDto>> {
@@ -112,7 +117,7 @@ export class ProjectController {
 
     const paginatedProjects = await this.getProjectsUseCase.execute(
       req.user.id,
-      workspaceId,
+      groupId,
       page,
       limit,
       query.search,
@@ -187,5 +192,19 @@ export class ProjectController {
     @Request() req: RequestWithUser,
   ): Promise<void> {
     await this.deleteProjectUseCase.execute(req.user.id, id);
+  }
+
+  @Post(':projectId/boards/:boardId/sprints/:sprintId/start')
+  @AuthEndpoint({
+    summary: 'Start a sprint',
+    responseDesc: 'Sprint started successfully',
+    isProtected: true,
+  })
+  async startSprint(
+    @Param('projectId') projectId: string,
+    @Param('boardId') boardId: string,
+    @Param('sprintId') sprintId: string,
+  ): Promise<Sprint> {
+    return this.startSprintUseCase.execute(boardId, sprintId);
   }
 }

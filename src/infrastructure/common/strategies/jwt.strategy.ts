@@ -6,7 +6,8 @@ import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-bl
 import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 
 interface JwtPayload {
-  sub: string;
+  sub?: string;
+  userId?: string;
   email: string;
   exp?: number;
   iat?: number;
@@ -35,12 +36,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     exp?: number;
     token?: string;
   }> {
+    const userId =
+      payload.sub !== undefined && payload.sub !== null && payload.sub !== ''
+        ? payload.sub
+        : payload.userId;
+
     if (
       payload === null ||
       payload === undefined ||
-      payload.sub === null ||
-      payload.sub === undefined ||
-      payload.sub === ''
+      userId === null ||
+      userId === undefined ||
+      userId === ''
     ) {
       throw new UnauthorizedException('auth.error.INVALID_TOKEN');
     }
@@ -59,7 +65,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     return {
-      id: payload.sub,
+      id: userId,
       email: payload.email,
       exp: payload.exp,
       token,

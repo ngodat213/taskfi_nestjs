@@ -3,8 +3,9 @@ import { Project } from '@/domain/model/project';
 export interface IProjectRepository {
   insert(project: Project): Promise<Project>;
   findByWorkspaceId(workspaceId: string): Promise<Project[]>;
+  findByGroupId(groupId: string): Promise<Project[]>;
   findWithPagination(
-    workspaceId: string,
+    groupId: string,
     page: number,
     limit: number,
     search?: string,

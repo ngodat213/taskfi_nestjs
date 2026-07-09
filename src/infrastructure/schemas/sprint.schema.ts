@@ -27,6 +27,12 @@ export class SprintEntity {
 
   @Prop({ enum: ['future', 'active', 'closed'], default: 'future' })
   state?: string;
+
+  @Prop()
+  createdAt?: Date;
+
+  @Prop()
+  updatedAt?: Date;
 }
 
 export const SprintSchema = SchemaFactory.createForClass(SprintEntity);

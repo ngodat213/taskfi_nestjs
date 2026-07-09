@@ -255,9 +255,9 @@ export class IssueController {
   @Delete('projects/:projectId/issues/:issueId')
   async deleteIssue(
     @Param('issueId') issueId: string,
-    @Request() _req: RequestWithUser,
+    @Request() req: RequestWithUser,
   ): Promise<void> {
-    await this.deleteIssueUseCase.execute(issueId);
+    await this.deleteIssueUseCase.execute(issueId, req.user.id);
   }
 
   // --- COMMENTS & ACTIVITIES ---

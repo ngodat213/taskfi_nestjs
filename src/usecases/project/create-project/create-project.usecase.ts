@@ -3,6 +3,7 @@ import { IProjectRepository } from '@/domain/repositories/projectRepository.inte
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { Project } from '@/domain/model/project';
 
 export class CreateProjectUseCase {
@@ -11,23 +12,32 @@ export class CreateProjectUseCase {
     private readonly workspaceRepository: IWorkspaceRepository,
     private readonly memberRepository: IWorkspaceMemberRepository,
     private readonly roleRepository: IRoleRepository,
+    private readonly groupRepository: IGroupRepository,
     private readonly exceptionsService: IException,
   ) {}
 
   async execute(
     userId: string,
-    workspaceId: string,
+    groupId: string,
     key: string,
     name: string,
     projectType?: string,
   ): Promise<Project> {
+    const group = await this.groupRepository.findById(groupId);
+    if (!group) {
+      this.exceptionsService.notFoundException({
+        message: 'group.error.NOT_FOUND',
+      });
+    }
+
+    const workspaceId = group.workspaceId;
+
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
       this.exceptionsService.notFoundException({
         message: 'workspace.error.NOT_FOUND',
       });
     }
-
     const callerMember = await this.memberRepository.findByWorkspaceAndUser(
       workspaceId,
       userId,
@@ -57,6 +67,7 @@ export class CreateProjectUseCase {
 
     const project = new Project();
     project.workspaceId = workspaceId;
+    project.groupId = groupId;
     project.key = key.toUpperCase();
     project.name = name;
     project.projectType = projectType;

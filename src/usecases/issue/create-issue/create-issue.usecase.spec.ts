@@ -8,6 +8,9 @@ import { IProjectRepository } from '@/domain/repositories/projectRepository.inte
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { Issue } from '@/domain/model/issue';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 describe('CreateIssueUseCase', () => {
@@ -15,6 +18,9 @@ describe('CreateIssueUseCase', () => {
   let issueRepoMock: jest.Mocked<IIssueRepository>;
   let workspaceConfigRepoMock: jest.Mocked<IWorkspaceConfigRepository>;
   let projectRepoMock: jest.Mocked<IProjectRepository>;
+  let auditLogRepoMock: jest.Mocked<IAuditLogRepository>;
+  let projectMemberRepoMock: jest.Mocked<IProjectMemberRepository>;
+  let notificationRepoMock: jest.Mocked<INotificationRepository>;
 
   beforeEach(() => {
     issueRepoMock = {
@@ -33,6 +39,7 @@ describe('CreateIssueUseCase', () => {
 
     projectRepoMock = {
       insert: jest.fn(),
+      findByGroupId: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
       findById: jest.fn(),
@@ -42,10 +49,32 @@ describe('CreateIssueUseCase', () => {
       incrementIssueCount: jest.fn(),
     };
 
+    auditLogRepoMock = {
+      insert: jest.fn(),
+      findByIssueId: jest.fn(),
+    };
+
+    projectMemberRepoMock = {
+      findByProjectAndUser: jest.fn(),
+      insert: jest.fn(),
+      findByProjectId: jest.fn(),
+      findById: jest.fn(),
+      deleteById: jest.fn(),
+      updateRole: jest.fn(),
+      deleteByProjectId: jest.fn(),
+    };
+
+    notificationRepoMock = {
+      insert: jest.fn(),
+    } as unknown as jest.Mocked<INotificationRepository>;
+
     useCase = new CreateIssueUseCase(
       issueRepoMock,
       workspaceConfigRepoMock,
       projectRepoMock,
+      auditLogRepoMock,
+      projectMemberRepoMock,
+      notificationRepoMock,
     );
   });
 
@@ -110,6 +139,12 @@ describe('CreateIssueUseCase', () => {
     expect(insertCall.summary).toBe(data.summary);
     expect(insertCall.type).toBe(data.type);
     expect(insertCall.status).toBe(data.status);
+
+    expect(auditLogRepoMock.insert).toHaveBeenCalledTimes(1);
+    const auditCall = auditLogRepoMock.insert.mock.calls[0][0];
+    expect(auditCall.issueId).toBe('issue1');
+    expect(auditCall.userId).toBe(userId);
+    expect(auditCall.fieldChanged).toBe('issue.created');
   });
 
   it('should throw NotFoundException when project is not found', async () => {

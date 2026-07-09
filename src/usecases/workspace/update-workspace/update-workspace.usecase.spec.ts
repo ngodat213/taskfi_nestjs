@@ -22,7 +22,7 @@ describe('UpdateWorkspaceUseCase', () => {
 
     exceptionsServiceMock = {
       notFoundException: jest.fn().mockImplementation(() => {
-        throw new Error('Workspace not found');
+        throw new Error('workspace.error.NOT_FOUND');
       }),
       forbiddenException: jest.fn().mockImplementation(() => {
         throw new Error('Forbidden');
@@ -69,7 +69,7 @@ describe('UpdateWorkspaceUseCase', () => {
   it('should throw if workspace not found', async () => {
     workspaceRepoMock.findById.mockResolvedValue(null);
     await expect(useCase.execute('user-1', 'ws-1', {})).rejects.toThrow(
-      'Workspace not found',
+      'workspace.error.NOT_FOUND',
     );
   });
 

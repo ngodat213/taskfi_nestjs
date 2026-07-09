@@ -9,7 +9,7 @@ export class GetIssueUseCase {
   async execute(id: string): Promise<Issue> {
     const issue = await this.issueRepository.findById(id);
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new NotFoundException('issue.error.NOT_FOUND');
     }
     return issue;
   }

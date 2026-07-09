@@ -6,7 +6,7 @@ import {
 } from 'cloudinary';
 import * as streamifier from 'streamifier';
 import { UploadConstants } from '@/domain/constants/upload.constants';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config.service';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 import {
   IFile,
   IUploadResponse,

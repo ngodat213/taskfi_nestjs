@@ -3,7 +3,9 @@ import { IProjectRepository } from '@/domain/repositories/projectRepository.inte
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { Project } from '@/domain/model/project';
+import { Group } from '@/domain/model/group';
 import { Workspace } from '@/domain/model/workspace';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
 
@@ -12,11 +14,13 @@ describe('GetProjectsUseCase', () => {
   let projectRepoMock: jest.Mocked<IProjectRepository>;
   let workspaceRepoMock: jest.Mocked<IWorkspaceRepository>;
   let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
+  let groupRepoMock: jest.Mocked<IGroupRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
 
   beforeEach(() => {
     projectRepoMock = {
       insert: jest.fn(),
+      findByGroupId: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
       findById: jest.fn(),
@@ -45,6 +49,14 @@ describe('GetProjectsUseCase', () => {
       findWithPagination: jest.fn(),
     };
 
+    groupRepoMock = {
+      insert: jest.fn(),
+      findById: jest.fn(),
+      findByWorkspaceId: jest.fn(),
+      update: jest.fn(),
+      deleteById: jest.fn(),
+    };
+
     exceptionsServiceMock = {
       badRequestException: jest.fn().mockImplementation(() => {
         throw new Error('Bad Request');
@@ -61,6 +73,7 @@ describe('GetProjectsUseCase', () => {
       projectRepoMock,
       workspaceRepoMock,
       memberRepoMock,
+      groupRepoMock,
       exceptionsServiceMock,
     );
   });
@@ -88,6 +101,11 @@ describe('GetProjectsUseCase', () => {
     const project2 = new Project();
     project2.id = 'p2';
 
+    const group = new Group();
+    group.id = 'group1';
+    group.workspaceId = workspaceId;
+
+    groupRepoMock.findById.mockResolvedValue(group);
     workspaceRepoMock.findById.mockResolvedValue(workspace);
     memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
     projectRepoMock.findWithPagination.mockResolvedValue({
@@ -96,7 +114,7 @@ describe('GetProjectsUseCase', () => {
     });
 
     // Act
-    const result = await useCase.execute(userId, workspaceId, page, limit);
+    const result = await useCase.execute(userId, 'group1', page, limit);
 
     // Assert
     expect(result).toBeDefined();
@@ -119,7 +137,7 @@ describe('GetProjectsUseCase', () => {
     );
     expect(projectRepoMock.findWithPagination).toHaveBeenCalledTimes(1);
     expect(projectRepoMock.findWithPagination).toHaveBeenCalledWith(
-      workspaceId,
+      'group1',
       page,
       limit,
       search,
@@ -131,10 +149,15 @@ describe('GetProjectsUseCase', () => {
     const userId = 'u1';
     const workspaceId = 'ws1';
 
+    const group = new Group();
+    group.id = 'group1';
+    group.workspaceId = workspaceId;
+
+    groupRepoMock.findById.mockResolvedValue(group);
     workspaceRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(userId, workspaceId)).rejects.toThrow(
+    await expect(useCase.execute(userId, 'group1')).rejects.toThrow(
       'Not Found',
     );
 
@@ -153,11 +176,16 @@ describe('GetProjectsUseCase', () => {
     const workspace = new Workspace();
     workspace.id = workspaceId;
 
+    const group = new Group();
+    group.id = 'group1';
+    group.workspaceId = workspaceId;
+
+    groupRepoMock.findById.mockResolvedValue(group);
     workspaceRepoMock.findById.mockResolvedValue(workspace);
     memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(userId, workspaceId)).rejects.toThrow(
+    await expect(useCase.execute(userId, 'group1')).rejects.toThrow(
       'Forbidden',
     );
 

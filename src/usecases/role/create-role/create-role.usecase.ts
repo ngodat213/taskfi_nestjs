@@ -18,17 +18,18 @@ export class CreateRoleUseCase {
     description: string,
     permissions: string[],
     userId: string,
+    scope: 'workspace' | 'project' = 'workspace',
   ): Promise<Role> {
     if (!name || name.trim() === '') {
       this.exceptionsService.badRequestException({
-        message: 'Role name cannot be empty',
+        message: 'role.error.NAME_REQUIRED',
       });
     }
 
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
       this.exceptionsService.notFoundException({
-        message: 'Workspace not found',
+        message: 'workspace.error.NOT_FOUND',
       });
     }
 
@@ -38,14 +39,14 @@ export class CreateRoleUseCase {
     );
     if (!member) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 
     const userRole = await this.roleRepository.findById(member.roleId);
     if (!userRole || !userRole.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to create roles',
+        message: 'role.error.FORBIDDEN_CREATE',
       });
     }
 
@@ -55,13 +56,14 @@ export class CreateRoleUseCase {
     );
     if (existingRole) {
       this.exceptionsService.badRequestException({
-        message: 'Role name already exists in this workspace',
+        message: 'role.error.NAME_EXISTS',
       });
     }
 
     const newRole = new Role();
     newRole.workspaceId = workspaceId;
     newRole.name = name;
+    newRole.scope = scope;
     newRole.description = description;
     newRole.permissions = permissions;
 

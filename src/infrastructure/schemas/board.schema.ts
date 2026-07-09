@@ -32,7 +32,7 @@ export class BoardEntity {
   type?: string;
 
   @Prop()
-  filter_query?: string; // JQL
+  filter_query?: string;
 
   @Prop({ type: [Column], default: [] })
   columns?: Column[];

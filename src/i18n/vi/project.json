@@ -1,0 +1,10 @@
+{
+  "error": {
+    "NOT_FOUND": "Không tìm thấy dự án",
+    "KEY_EXISTS": "Dự án với mã này đã tồn tại trong không gian làm việc",
+    "FORBIDDEN_CREATE": "Bạn không có quyền tạo dự án trong không gian làm việc này",
+    "FORBIDDEN_UPDATE": "Bạn không có quyền cập nhật dự án này",
+    "FORBIDDEN_DELETE": "Bạn không có quyền xóa dự án này",
+    "INVALID_ID": "ID dự án không hợp lệ"
+  }
+}

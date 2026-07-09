@@ -92,7 +92,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
       )
       .exec();
     if (!updated) {
-      throw new Error('Workspace not found');
+      throw new Error('workspace.error.NOT_FOUND');
     }
     return this.toDomain(updated);
   }

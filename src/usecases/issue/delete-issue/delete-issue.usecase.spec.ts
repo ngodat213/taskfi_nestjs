@@ -1,11 +1,13 @@
 import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { Issue } from '@/domain/model/issue';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
 import { NotFoundException } from '@nestjs/common';
 
 describe('DeleteIssueUseCase', () => {
   let useCase: DeleteIssueUseCase;
   let issueRepoMock: jest.Mocked<IIssueRepository>;
+  let auditLogRepoMock: jest.Mocked<IAuditLogRepository>;
 
   beforeEach(() => {
     issueRepoMock = {
@@ -17,7 +19,12 @@ describe('DeleteIssueUseCase', () => {
       delete: jest.fn(),
     };
 
-    useCase = new DeleteIssueUseCase(issueRepoMock);
+    auditLogRepoMock = {
+      insert: jest.fn(),
+      findByIssueId: jest.fn(),
+    };
+
+    useCase = new DeleteIssueUseCase(issueRepoMock, auditLogRepoMock);
   });
 
   afterEach(() => {
@@ -34,7 +41,7 @@ describe('DeleteIssueUseCase', () => {
     issueRepoMock.findById.mockResolvedValue(issue);
 
     // Act
-    await useCase.execute(issueId);
+    await useCase.execute(issueId, 'user1');
 
     // Assert
     expect(issueRepoMock.findById).toHaveBeenCalledTimes(1);
@@ -42,6 +49,12 @@ describe('DeleteIssueUseCase', () => {
 
     expect(issueRepoMock.delete).toHaveBeenCalledTimes(1);
     expect(issueRepoMock.delete).toHaveBeenCalledWith(issueId);
+
+    expect(auditLogRepoMock.insert).toHaveBeenCalledTimes(1);
+    const auditCall = auditLogRepoMock.insert.mock.calls[0][0];
+    expect(auditCall.issueId).toBe(issueId);
+    expect(auditCall.userId).toBe('user1');
+    expect(auditCall.fieldChanged).toBe('issue.deleted');
   });
 
   it('should throw NotFoundException when issue is not found', async () => {
@@ -51,7 +64,9 @@ describe('DeleteIssueUseCase', () => {
     issueRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(issueId)).rejects.toThrow(NotFoundException);
+    await expect(useCase.execute(issueId, 'user1')).rejects.toThrow(
+      NotFoundException,
+    );
 
     expect(issueRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(issueRepoMock.delete).not.toHaveBeenCalled();

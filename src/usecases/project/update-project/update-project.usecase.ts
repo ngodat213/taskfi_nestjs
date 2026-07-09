@@ -23,7 +23,7 @@ export class UpdateProjectUseCase {
     const project = await this.projectRepository.findById(projectId);
     if (!project) {
       this.exceptionsService.notFoundException({
-        message: 'Project not found',
+        message: 'project.error.NOT_FOUND',
       });
       throw new Error();
     }
@@ -34,7 +34,7 @@ export class UpdateProjectUseCase {
     );
     if (!callerMember) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
       throw new Error();
     }
@@ -42,8 +42,7 @@ export class UpdateProjectUseCase {
     const callerRole = await this.roleRepository.findById(callerMember.roleId);
     if (!callerRole || !callerRole.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message:
-          'You do not have permission to update projects in this workspace',
+        message: 'project.error.FORBIDDEN_UPDATE',
       });
     }
 

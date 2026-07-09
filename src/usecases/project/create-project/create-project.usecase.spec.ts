@@ -3,9 +3,11 @@ import { IProjectRepository } from '@/domain/repositories/projectRepository.inte
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Project } from '@/domain/model/project';
 import { Workspace } from '@/domain/model/workspace';
+import { Group } from '@/domain/model/group';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
 import { Role } from '@/domain/model/role';
 
@@ -15,11 +17,13 @@ describe('CreateProjectUseCase', () => {
   let workspaceRepoMock: jest.Mocked<IWorkspaceRepository>;
   let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
   let roleRepoMock: jest.Mocked<IRoleRepository>;
+  let groupRepoMock: jest.Mocked<IGroupRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
 
   beforeEach(() => {
     projectRepoMock = {
       insert: jest.fn(),
+      findByGroupId: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
       findById: jest.fn(),
@@ -58,6 +62,14 @@ describe('CreateProjectUseCase', () => {
       findByName: jest.fn(),
     };
 
+    groupRepoMock = {
+      insert: jest.fn(),
+      findById: jest.fn(),
+      findByWorkspaceId: jest.fn(),
+      update: jest.fn(),
+      deleteById: jest.fn(),
+    };
+
     exceptionsServiceMock = {
       badRequestException: jest.fn().mockImplementation(() => {
         throw new Error('Bad Request');
@@ -75,6 +87,7 @@ describe('CreateProjectUseCase', () => {
       workspaceRepoMock,
       memberRepoMock,
       roleRepoMock,
+      groupRepoMock,
       exceptionsServiceMock,
     );
   });
@@ -87,12 +100,17 @@ describe('CreateProjectUseCase', () => {
     // Arrange
     const userId = 'user1';
     const workspaceId = 'ws1';
+    const groupId = 'group1';
     const key = 'TASK';
     const name = 'Task Project';
     const projectType = 'SOFTWARE';
 
     const workspace = new Workspace();
     workspace.id = workspaceId;
+
+    const group = new Group();
+    group.id = groupId;
+    group.workspaceId = workspaceId;
 
     const member = new WorkspaceMember();
     member.roleId = 'role1';
@@ -101,6 +119,7 @@ describe('CreateProjectUseCase', () => {
     role.permissions = ['workspace:update']; // Actually it should probably be project:create but we mock what the existing test mocked
 
     workspaceRepoMock.findById.mockResolvedValue(workspace);
+    groupRepoMock.findById.mockResolvedValue(group);
     memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
     roleRepoMock.findById.mockResolvedValue(role);
     projectRepoMock.findByKey.mockResolvedValue(null);
@@ -115,7 +134,7 @@ describe('CreateProjectUseCase', () => {
     // Act
     const result = await useCase.execute(
       userId,
-      workspaceId,
+      groupId,
       key,
       name,
       projectType,
@@ -140,12 +159,20 @@ describe('CreateProjectUseCase', () => {
   });
 
   it('should throw NotFoundException when workspace is not found', async () => {
-    // Arrange
+    const userId = 'user1';
+    const workspaceId = 'ws1';
+    const groupId = 'group1';
+    const key = 'TASK';
+
+    groupRepoMock.findById.mockResolvedValue({
+      id: groupId,
+      workspaceId,
+    } as Group);
     workspaceRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
     await expect(
-      useCase.execute('u1', 'ws1', 'KEY', 'Name', 'SOFTWARE'),
+      useCase.execute(userId, groupId, key, 'Test', 'SOFTWARE'),
     ).rejects.toThrow('Not Found');
     expect(workspaceRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.notFoundException).toHaveBeenCalledTimes(1);
@@ -153,43 +180,48 @@ describe('CreateProjectUseCase', () => {
 
   it('should throw ForbiddenException when user is not a member of the workspace', async () => {
     // Arrange
-    const workspace = new Workspace();
-    workspace.id = 'ws1';
+    const userId = 'user1';
+    const workspaceId = 'ws1';
+    const groupId = 'group1';
+    const key = 'TASK';
 
-    workspaceRepoMock.findById.mockResolvedValue(workspace);
+    workspaceRepoMock.findById.mockResolvedValue(new Workspace());
+    groupRepoMock.findById.mockResolvedValue({
+      id: groupId,
+      workspaceId,
+    } as Group);
     memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(null);
 
     // Act & Assert
     await expect(
-      useCase.execute('u1', 'ws1', 'KEY', 'Name', 'SOFTWARE'),
+      useCase.execute(userId, groupId, key, 'Test', 'SOFTWARE'),
     ).rejects.toThrow('Forbidden');
     expect(memberRepoMock.findByWorkspaceAndUser).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.forbiddenException).toHaveBeenCalledTimes(1);
   });
 
   it('should throw BadRequestException when project key already exists in the workspace', async () => {
-    // Arrange
-    const workspace = new Workspace();
-    workspace.id = 'ws1';
+    const userId = 'user1';
+    const workspaceId = 'ws1';
+    const groupId = 'group1';
+    const key = 'TASK';
 
+    workspaceRepoMock.findById.mockResolvedValue(new Workspace());
+    groupRepoMock.findById.mockResolvedValue({
+      id: groupId,
+      workspaceId,
+    } as Group);
     const member = new WorkspaceMember();
     member.roleId = 'role1';
-
+    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
     const role = new Role();
     role.permissions = ['workspace:update'];
-
-    const existingProject = new Project();
-    existingProject.id = 'existing_proj';
-    existingProject.key = 'KEY';
-
-    workspaceRepoMock.findById.mockResolvedValue(workspace);
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
     roleRepoMock.findById.mockResolvedValue(role);
-    projectRepoMock.findByKey.mockResolvedValue(existingProject);
+    projectRepoMock.findByKey.mockResolvedValue(new Project());
 
     // Act & Assert
     await expect(
-      useCase.execute('u1', 'ws1', 'KEY', 'Name', 'SOFTWARE'),
+      useCase.execute(userId, groupId, key, 'Test', 'SOFTWARE'),
     ).rejects.toThrow('Bad Request');
     expect(projectRepoMock.findByKey).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledTimes(1);

@@ -63,7 +63,7 @@ export class TeamRepository implements ITeamRepository {
       )
       .exec();
     if (!updated) {
-      throw new Error('Team not found');
+      throw new Error('team.error.NOT_FOUND');
     }
     return this.toDomain(updated);
   }

@@ -13,7 +13,7 @@ export class UploadImageUseCase {
   async execute(file: IFile, userId: string): Promise<Media> {
     if (file === undefined || file === null) {
       this.exceptionsService.badRequestException({
-        message: 'File is required',
+        message: 'media.error.FILE_REQUIRED',
       });
     }
 
@@ -29,9 +29,7 @@ export class UploadImageUseCase {
       return await this.mediaRepository.create(media);
     } catch (error: unknown) {
       this.exceptionsService.badRequestException({
-        message:
-          'Image upload failed: ' +
-          (error instanceof Error ? error.message : String(error)),
+        message: 'media.error.UPLOAD_FAILED',
       });
       throw error; // unreachable due to exceptionsService throwing
     }

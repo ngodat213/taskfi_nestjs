@@ -14,7 +14,7 @@ export class GetProjectUseCase {
     const project = await this.projectRepository.findById(projectId);
     if (!project) {
       this.exceptionsService.notFoundException({
-        message: 'Project not found',
+        message: 'project.error.NOT_FOUND',
       });
       throw new Error();
     }
@@ -25,7 +25,7 @@ export class GetProjectUseCase {
     );
     if (!callerMember) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of the workspace for this project',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 

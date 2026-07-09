@@ -59,6 +59,10 @@ export class WorkspaceController {
     private readonly deleteWorkspaceUseCase: DeleteWorkspaceUseCase,
   ) {}
 
+  // ===========================================================================
+  // [POST] /workspaces
+  // Creates a new workspace for the current user.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Create a new workspace',
     responseType: WorkspaceResponseDto,
@@ -85,6 +89,10 @@ export class WorkspaceController {
     };
   }
 
+  // ===========================================================================
+  // [GET] /workspaces
+  // Retrieves a paginated list of all workspaces the current user belongs to.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Get all workspaces for current user',
     responseType: WorkspaceResponseDto,
@@ -119,6 +127,10 @@ export class WorkspaceController {
     });
   }
 
+  // ===========================================================================
+  // [DELETE] /workspaces/:id
+  // Deletes a specific workspace.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Delete a workspace',
     responseType: String, // Or any default type if Void is not supported
@@ -134,6 +146,10 @@ export class WorkspaceController {
     await this.deleteWorkspaceUseCase.execute(id, req.user.id);
   }
 
+  // ===========================================================================
+  // [PUT] /workspaces/:id
+  // Updates the details (e.g., name, logo) of a specific workspace.
+  // ===========================================================================
   @Put(':id')
   @AuthEndpoint({
     summary: 'Update a workspace',
@@ -163,6 +179,10 @@ export class WorkspaceController {
     };
   }
 
+  // ===========================================================================
+  // [POST] /workspaces/:id/members/invite
+  // Invites a new user to join the workspace with a specific role.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Invite a new member to the workspace',
     responseType: WorkspaceMemberResponseDto,
@@ -190,15 +210,17 @@ export class WorkspaceController {
       workspaceId: member.workspaceId,
       userId: member.userId,
       roleId: member.roleId,
-      username: 'Pending', // Optional: could fetch actual user info, but usually return default for invite
+      username: 'Pending',
       email: dto.email,
-      roleName: 'Pending', // Optional: could fetch role name
+      roleName: 'Pending',
       createdAt: member.createdAt ?? new Date(),
     };
   }
 
-  // ==================== ROLE CRUD ====================
-
+  // ===========================================================================
+  // [POST] /workspaces/:id/roles
+  // Creates a new custom role within the workspace.
+  // ===========================================================================
   @Post(':id/roles')
   @AuthEndpoint({
     summary: 'Create a role in the workspace',
@@ -220,6 +242,7 @@ export class WorkspaceController {
       dto.description ?? '',
       dto.permissions,
       req.user.id,
+      dto.scope,
     );
     return {
       id: role.id,
@@ -227,11 +250,16 @@ export class WorkspaceController {
       name: role.name,
       description: role.description,
       permissions: role.permissions,
+      scope: role.scope,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
     };
   }
 
+  // ===========================================================================
+  // [GET] /workspaces/:id/roles
+  // Retrieves a paginated list of all roles within the workspace.
+  // ===========================================================================
   @Get(':id/roles')
   @AuthEndpoint({
     summary: 'Get all roles in the workspace',
@@ -266,12 +294,17 @@ export class WorkspaceController {
         name: role.name,
         description: role.description,
         permissions: role.permissions,
+        scope: role.scope,
         createdAt: role.createdAt,
         updatedAt: role.updatedAt,
       })),
     });
   }
 
+  // ===========================================================================
+  // [PUT] /workspaces/:id/roles/:roleId
+  // Updates an existing custom role's permissions or details.
+  // ===========================================================================
   @Put(':id/roles/:roleId')
   @AuthEndpoint({
     summary: 'Update a role in the workspace',
@@ -300,11 +333,16 @@ export class WorkspaceController {
       name: role.name,
       description: role.description,
       permissions: role.permissions,
+      scope: role.scope,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
     };
   }
 
+  // ===========================================================================
+  // [DELETE] /workspaces/:id/roles/:roleId
+  // Deletes a custom role from the workspace.
+  // ===========================================================================
   @Delete(':id/roles/:roleId')
   @AuthEndpoint({
     summary: 'Delete a role from the workspace',
@@ -323,8 +361,10 @@ export class WorkspaceController {
     await deleteRoleUseCase.execute(roleId, workspaceId, req.user.id);
   }
 
-  // ==================== MEMBERS ====================
-
+  // ===========================================================================
+  // [GET] /workspaces/:id/members
+  // Retrieves a paginated list of all members in the workspace.
+  // ===========================================================================
   @Get(':id/members')
   @AuthEndpoint({
     summary: 'Get all members in the workspace',

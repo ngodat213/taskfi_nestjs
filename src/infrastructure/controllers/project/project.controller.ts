@@ -24,28 +24,15 @@ import {
   ProjectResponseDto,
   GetProjectsQueryDto,
 } from '@/infrastructure/controllers/project/dto/project.dto';
-import {
-  CreateIssueDto,
-  UpdateIssueDto,
-  IssueResponseDto,
-  GetIssuesQueryDto,
-  GetIssueStatsQueryDto,
-  IssueStatsResponseDto,
-} from '@/infrastructure/controllers/project/dto/issue.dto';
+import { Project } from '@/domain/model/project';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
 import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
 import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
 import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
 import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
-import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
-import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
-import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
-import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
-import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
-import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
-import { Project } from '@/domain/model/project';
-import { Issue } from '@/domain/model/issue';
+import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { Sprint } from '@/domain/model/sprint';
 
 @ApiTags('Project')
 @Controller()
@@ -62,24 +49,15 @@ export class ProjectController {
     private readonly updateProjectUseCase: UpdateProjectUseCase,
     @Inject(UsecasesProxyModule.DELETE_PROJECT_PROXY)
     private readonly deleteProjectUseCase: DeleteProjectUseCase,
-    @Inject(UsecasesProxyModule.CREATE_ISSUE_PROXY)
-    private readonly createIssueUseCase: CreateIssueUseCase,
-    @Inject(UsecasesProxyModule.GET_ISSUES_PROXY)
-    private readonly getIssuesUseCase: GetIssuesUseCase,
-    @Inject(UsecasesProxyModule.GET_ISSUE_STATS_PROXY)
-    private readonly getIssueStatsUseCase: GetIssueStatsUseCase,
-    @Inject(UsecasesProxyModule.GET_ISSUE_PROXY)
-    private readonly getIssueUseCase: GetIssueUseCase,
-    @Inject(UsecasesProxyModule.UPDATE_ISSUE_PROXY)
-    private readonly updateIssueUseCase: UpdateIssueUseCase,
-    @Inject(UsecasesProxyModule.DELETE_ISSUE_PROXY)
-    private readonly deleteIssueUseCase: DeleteIssueUseCase,
+    @Inject(UsecasesProxyModule.START_SPRINT_PROXY)
+    private readonly startSprintUseCase: StartSprintUseCase,
   ) {}
 
   private mapToDto(project: Project): ProjectResponseDto {
     return {
       id: project.id ?? '',
       workspaceId: project.workspaceId,
+      groupId: project.groupId,
       key: project.key,
       name: project.name,
       projectType: project.projectType,
@@ -89,32 +67,10 @@ export class ProjectController {
     };
   }
 
-  private mapIssueToDto(issue: Issue): IssueResponseDto {
-    return {
-      id: issue.id ?? '',
-      projectId: issue.projectId,
-      issueKey: issue.issueKey,
-      type: issue.type,
-      status: issue.status,
-      summary: issue.summary,
-      description: issue.description,
-      reporterId: issue.reporterId,
-      assigneeId: issue.assigneeId,
-      priority: issue.priority,
-      parentId: issue.parentId,
-      sprintId: issue.sprintId,
-      storyPoints: issue.storyPoints,
-      originalEstimateSeconds: issue.originalEstimateSeconds,
-      remainingEstimateSeconds: issue.remainingEstimateSeconds,
-      timeSpentSeconds: issue.timeSpentSeconds,
-      dueDate: issue.dueDate,
-      links: issue.links,
-      attachments: issue.attachments,
-      createdAt: issue.createdAt!,
-      updatedAt: issue.updatedAt ?? new Date(),
-    };
-  }
-
+  // ===========================================================================
+  // [POST] /groups/:groupId/projects
+  // Creates a new project within a specific group.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Create a new project in a workspace',
     responseType: ProjectResponseDto,
@@ -122,15 +78,15 @@ export class ProjectController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
-  @Post('workspaces/:workspaceId/projects')
+  @Post('groups/:groupId/projects')
   async createProject(
-    @Param('workspaceId') workspaceId: string,
+    @Param('groupId') groupId: string,
     @Body() dto: CreateProjectDto,
     @Request() req: RequestWithUser,
   ): Promise<ProjectResponseDto> {
     const project = await this.createProjectUseCase.execute(
       req.user.id,
-      workspaceId,
+      groupId,
       dto.key,
       dto.name,
       dto.projectType,
@@ -138,17 +94,21 @@ export class ProjectController {
     return this.mapToDto(project);
   }
 
+  // ===========================================================================
+  // [GET] /groups/:groupId/projects
+  // Retrieves a paginated list of all projects within a specific group.
+  // ===========================================================================
   @AuthEndpoint({
-    summary: 'Get all projects in a workspace',
+    summary: 'Get all projects in a group',
     responseType: ProjectResponseDto,
     responseDesc: 'List of projects retrieved successfully',
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
     isPaginated: true,
   })
-  @Get('workspaces/:workspaceId/projects')
+  @Get('groups/:groupId/projects')
   async getProjects(
-    @Param('workspaceId') workspaceId: string,
+    @Param('groupId') groupId: string,
     @Query() query: GetProjectsQueryDto,
     @Request() req: RequestWithUser,
   ): Promise<PaginationDto<ProjectResponseDto>> {
@@ -157,7 +117,7 @@ export class ProjectController {
 
     const paginatedProjects = await this.getProjectsUseCase.execute(
       req.user.id,
-      workspaceId,
+      groupId,
       page,
       limit,
       query.search,
@@ -169,6 +129,10 @@ export class ProjectController {
     });
   }
 
+  // ===========================================================================
+  // [GET] /projects/:id
+  // Retrieves detailed information about a specific project by its ID.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Get a project by ID',
     responseType: ProjectResponseDto,
@@ -185,6 +149,10 @@ export class ProjectController {
     return this.mapToDto(project);
   }
 
+  // ===========================================================================
+  // [PUT] /projects/:id
+  // Updates the details (e.g., name, projectType, leadId) of a specific project.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Update a project by ID',
     responseType: ProjectResponseDto,
@@ -208,6 +176,10 @@ export class ProjectController {
     return this.mapToDto(project);
   }
 
+  // ===========================================================================
+  // [DELETE] /projects/:id
+  // Deletes a specific project by its ID.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Delete a project by ID',
     responseDesc: 'Project deleted successfully',
@@ -222,137 +194,17 @@ export class ProjectController {
     await this.deleteProjectUseCase.execute(req.user.id, id);
   }
 
-  // --- ISSUE ENDPOINTS ---
-
+  @Post(':projectId/boards/:boardId/sprints/:sprintId/start')
   @AuthEndpoint({
-    summary: 'Create a new issue in a project',
-    responseType: IssueResponseDto,
-    responseDesc: 'Issue created successfully',
-    badRequestType: FcmErrorResponseDto,
+    summary: 'Start a sprint',
+    responseDesc: 'Sprint started successfully',
     isProtected: true,
   })
-  @Post('projects/:projectId/issues')
-  async createIssue(
+  async startSprint(
     @Param('projectId') projectId: string,
-    @Body() dto: CreateIssueDto,
-    @Request() req: RequestWithUser,
-  ): Promise<IssueResponseDto> {
-    const issue = await this.createIssueUseCase.execute(
-      req.user.id,
-      projectId,
-      dto,
-    );
-    return this.mapIssueToDto(issue);
-  }
-
-  @AuthEndpoint({
-    summary: 'Get all issues in a project',
-    responseType: IssueResponseDto,
-    responseDesc: 'List of issues retrieved successfully',
-    badRequestType: FcmErrorResponseDto,
-    isProtected: true,
-    isPaginated: true,
-  })
-  @Get('projects/:projectId/issues')
-  async getIssues(
-    @Param('projectId') projectId: string,
-    @Query() query: GetIssuesQueryDto,
-    @Request() _req: RequestWithUser,
-  ): Promise<PaginationDto<IssueResponseDto>> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const filters = {
-      search: query.search,
-      teamId: query.teamId,
-      assigneeId: query.assigneeId,
-      reporterId: query.reporterId,
-      type: query.type,
-      status: query.status,
-      priority: query.priority,
-    };
-
-    const paginatedIssues = await this.getIssuesUseCase.execute(
-      projectId,
-      page,
-      limit,
-      filters,
-    );
-
-    return new PaginationDto<IssueResponseDto>({
-      ...paginatedIssues,
-      data: paginatedIssues.data.map((i) => this.mapIssueToDto(i)),
-    });
-  }
-
-  @AuthEndpoint({
-    summary: 'Get issue statistics',
-    responseType: IssueStatsResponseDto,
-    responseDesc: 'Issue statistics retrieved successfully',
-    badRequestType: FcmErrorResponseDto,
-    isProtected: true,
-  })
-  @Get('projects/:projectId/issues/statistics')
-  async getIssueStats(
-    @Param('projectId') projectId: string,
-    @Query() query: GetIssueStatsQueryDto,
-  ): Promise<IssueStatsResponseDto> {
-    const filters = {
-      search: query.search,
-      teamId: query.teamId,
-      assigneeId: query.assigneeId,
-      reporterId: query.reporterId,
-      type: query.type,
-      status: query.status,
-      priority: query.priority,
-    };
-
-    return this.getIssueStatsUseCase.execute(projectId, filters);
-  }
-
-  @AuthEndpoint({
-    summary: 'Get an issue by ID',
-    responseType: IssueResponseDto,
-    responseDesc: 'Issue retrieved successfully',
-    badRequestType: FcmErrorResponseDto,
-    isProtected: true,
-  })
-  @Get('projects/:projectId/issues/:issueId')
-  async getIssue(
-    @Param('issueId') issueId: string,
-    @Request() _req: RequestWithUser,
-  ): Promise<IssueResponseDto> {
-    const issue = await this.getIssueUseCase.execute(issueId);
-    return this.mapIssueToDto(issue);
-  }
-
-  @AuthEndpoint({
-    summary: 'Update an issue by ID',
-    responseType: IssueResponseDto,
-    responseDesc: 'Issue updated successfully',
-    badRequestType: FcmErrorResponseDto,
-    isProtected: true,
-  })
-  @Put('projects/:projectId/issues/:issueId')
-  async updateIssue(
-    @Param('issueId') issueId: string,
-    @Body() dto: UpdateIssueDto,
-    @Request() _req: RequestWithUser,
-  ): Promise<IssueResponseDto> {
-    const updated = await this.updateIssueUseCase.execute(issueId, dto);
-    return this.mapIssueToDto(updated);
-  }
-
-  @AuthEndpoint({
-    summary: 'Delete an issue by ID',
-    responseDesc: 'Issue deleted successfully',
-    badRequestType: FcmErrorResponseDto,
-    isProtected: true,
-  })
-  @Delete('projects/:projectId/issues/:issueId')
-  async deleteIssue(
-    @Param('issueId') issueId: string,
-    @Request() _req: RequestWithUser,
-  ): Promise<void> {
-    await this.deleteIssueUseCase.execute(issueId);
+    @Param('boardId') boardId: string,
+    @Param('sprintId') sprintId: string,
+  ): Promise<Sprint> {
+    return this.startSprintUseCase.execute(boardId, sprintId);
   }
 }

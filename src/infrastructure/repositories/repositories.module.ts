@@ -1,6 +1,17 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import {
+  CommentEntity,
+  CommentSchema,
+} from '@/infrastructure/schemas/comment.schema';
+import {
+  AuditLogEntity,
+  AuditLogSchema,
+} from '@/infrastructure/schemas/audit-log.schema';
+import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
+import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
+import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
+import {
   ProjectEntity,
   ProjectSchema,
 } from '@/infrastructure/schemas/project.schema';
@@ -12,6 +23,10 @@ import {
   WorkspaceConfigEntity,
   WorkspaceConfigSchema,
 } from '@/infrastructure/schemas/workspace-config.schema';
+import {
+  GroupEntity,
+  GroupSchema,
+} from '@/infrastructure/schemas/group.schema';
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
 import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
 import { WorkspaceConfigRepositoryImpl } from '@/infrastructure/repositories/workspace-config/workspace-config.repository';
@@ -20,6 +35,10 @@ import {
   WorkspaceMemberEntity,
   WorkspaceMemberSchema,
 } from '@/infrastructure/schemas/workspace-member.schema';
+import {
+  ProjectMemberEntity,
+  ProjectMemberSchema,
+} from '@/infrastructure/schemas/project-member.schema';
 import { UserEntity, UserSchema } from '@/infrastructure/schemas/user.schema';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
 import {
@@ -39,36 +58,49 @@ import {
   MediaEntity,
   MediaSchema,
 } from '@/infrastructure/schemas/media.schema';
+import {
+  SprintEntity,
+  SprintSchema,
+} from '@/infrastructure/schemas/sprint.schema';
+import {
+  NotificationEntity,
+  NotificationSchema,
+} from '@/infrastructure/schemas/notification.schema';
+import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
+import { NotificationRepository } from '@/infrastructure/repositories/notification/notification.repository';
 import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
 import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: WorkspaceMemberEntity.name, schema: WorkspaceMemberSchema },
-      { name: RoleEntity.name, schema: RoleSchema },
       { name: UserEntity.name, schema: UserSchema },
-    ]),
-    MongooseModule.forFeature([
-      { name: TokenBlacklistEntity.name, schema: TokenBlacklistSchema },
-    ]),
-    MongooseModule.forFeature([{ name: OtpEntity.name, schema: OtpSchema }]),
-    MongooseModule.forFeature([
+      { name: WorkspaceMemberEntity.name, schema: WorkspaceMemberSchema },
+      { name: ProjectMemberEntity.name, schema: ProjectMemberSchema },
+      { name: RoleEntity.name, schema: RoleSchema },
       { name: WorkspaceEntity.name, schema: WorkspaceSchema },
-    ]),
-    MongooseModule.forFeature([
+      { name: OtpEntity.name, schema: OtpSchema },
+      { name: TokenBlacklistEntity.name, schema: TokenBlacklistSchema },
       { name: TeamEntity.name, schema: TeamSchema },
       { name: MediaEntity.name, schema: MediaSchema },
+      { name: SprintEntity.name, schema: SprintSchema },
       { name: ProjectEntity.name, schema: ProjectSchema },
       { name: IssueEntity.name, schema: IssueSchema },
       { name: WorkspaceConfigEntity.name, schema: WorkspaceConfigSchema },
+      { name: GroupEntity.name, schema: GroupSchema },
+      { name: GroupEntity.name, schema: GroupSchema },
+      { name: CommentEntity.name, schema: CommentSchema },
+      { name: AuditLogEntity.name, schema: AuditLogSchema },
+      { name: NotificationEntity.name, schema: NotificationSchema },
     ]),
   ],
   providers: [
     RoleRepository,
     WorkspaceMemberRepository,
+    ProjectMemberRepository,
     UserRepository,
     TokenBlacklistRepository,
     OtpRepository,
@@ -78,10 +110,17 @@ import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspa
     ProjectRepository,
     IssueRepositoryImpl,
     WorkspaceConfigRepositoryImpl,
+    CommentRepository,
+    AuditLogRepository,
+    AuditLogRepository,
+    GroupRepository,
+    SprintRepository,
+    NotificationRepository,
   ],
   exports: [
     RoleRepository,
     WorkspaceMemberRepository,
+    ProjectMemberRepository,
     UserRepository,
     TokenBlacklistRepository,
     OtpRepository,
@@ -91,6 +130,12 @@ import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspa
     ProjectRepository,
     IssueRepositoryImpl,
     WorkspaceConfigRepositoryImpl,
+    CommentRepository,
+    AuditLogRepository,
+    AuditLogRepository,
+    GroupRepository,
+    SprintRepository,
+    NotificationRepository,
   ],
 })
 export class RepositoriesModule {}

@@ -16,6 +16,13 @@ export class RoleEntity {
   @Prop({ required: true })
   name!: string;
 
+  @Prop({
+    required: true,
+    enum: ['workspace', 'project'],
+    default: 'workspace',
+  })
+  scope!: 'workspace' | 'project';
+
   @Prop()
   description?: string;
 

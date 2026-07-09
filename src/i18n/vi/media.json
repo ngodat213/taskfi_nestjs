@@ -1,0 +1,7 @@
+{
+  "error": {
+    "FILE_REQUIRED": "Tệp là bắt buộc",
+    "UPLOAD_FAILED": "Tải ảnh thất bại: Máy chủ tải lên ngoại tuyến",
+    "INVALID_FILE_TYPE": "Chỉ cho phép tải lên các tệp hình ảnh"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "NOT_FOUND": "Project not found",
+    "KEY_EXISTS": "A project with this key already exists in the workspace",
+    "FORBIDDEN_CREATE": "You do not have permission to create projects in this workspace",
+    "FORBIDDEN_UPDATE": "You do not have permission to update this project",
+    "FORBIDDEN_DELETE": "You do not have permission to delete this project",
+    "INVALID_ID": "Invalid project ID"
+  }
+}

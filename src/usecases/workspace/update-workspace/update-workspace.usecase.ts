@@ -22,7 +22,7 @@ export class UpdateWorkspaceUseCase {
 
     if (!workspace) {
       this.exceptionsService.notFoundException({
-        message: 'Workspace not found',
+        message: 'workspace.error.NOT_FOUND',
       });
     }
 
@@ -32,14 +32,14 @@ export class UpdateWorkspaceUseCase {
     );
     if (!member) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to update this workspace',
+        message: 'workspace.error.FORBIDDEN_UPDATE',
       });
     }
 
     const role = await this.roleRepository.findById(member.roleId);
     if (!role || !role.permissions.includes('workspace:update')) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to update this workspace',
+        message: 'workspace.error.FORBIDDEN_UPDATE',
       });
     }
 

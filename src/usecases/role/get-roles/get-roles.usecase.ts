@@ -23,7 +23,7 @@ export class GetRolesUseCase {
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
       this.exceptionsService.notFoundException({
-        message: 'Workspace not found',
+        message: 'workspace.error.NOT_FOUND',
       });
     }
 
@@ -33,7 +33,7 @@ export class GetRolesUseCase {
     );
     if (!member) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 

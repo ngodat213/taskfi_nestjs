@@ -24,6 +24,15 @@ export class CreateRoleDto {
   @IsArray()
   @IsString({ each: true })
   permissions!: string[];
+
+  @ApiProperty({
+    example: 'workspace',
+    enum: ['workspace', 'project'],
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  scope?: 'workspace' | 'project';
 }
 
 export class UpdateRoleDto {
@@ -82,6 +91,9 @@ export class RoleResponseDto {
 
   @ApiProperty({ example: ['workspace:update', 'task:create'] })
   permissions!: string[];
+
+  @ApiProperty({ example: 'workspace', enum: ['workspace', 'project'] })
+  scope!: 'workspace' | 'project';
 
   @ApiProperty()
   createdAt!: Date;

@@ -23,7 +23,7 @@ export class InviteWorkspaceMemberUseCase {
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
       this.exceptionsService.notFoundException({
-        message: 'Workspace not found',
+        message: 'workspace.error.NOT_FOUND',
       });
     }
 
@@ -33,28 +33,28 @@ export class InviteWorkspaceMemberUseCase {
     );
     if (!callerMember) {
       this.exceptionsService.forbiddenException({
-        message: 'You are not a member of this workspace',
+        message: 'workspace.error.NOT_MEMBER',
       });
     }
 
     const callerRole = await this.roleRepository.findById(callerMember.roleId);
     if (!callerRole || !callerRole.permissions.includes('workspace:invite')) {
       this.exceptionsService.forbiddenException({
-        message: 'You do not have permission to invite members',
+        message: 'workspace.error.FORBIDDEN_INVITE',
       });
     }
 
     const role = await this.roleRepository.findById(roleId);
     if (!role || role.workspaceId !== workspaceId) {
       this.exceptionsService.badRequestException({
-        message: 'Invalid role for this workspace',
+        message: 'role.error.INVALID_ROLE',
       });
     }
 
     const invitedUser = await this.userRepository.findByEmail(email);
     if (!invitedUser) {
       this.exceptionsService.badRequestException({
-        message: 'User not found with this email',
+        message: 'user.error.NOT_FOUND',
       });
     }
 
@@ -64,7 +64,7 @@ export class InviteWorkspaceMemberUseCase {
     );
     if (existingMember) {
       this.exceptionsService.badRequestException({
-        message: 'User is already a member of this workspace',
+        message: 'workspace.error.USER_ALREADY_MEMBER',
       });
     }
 

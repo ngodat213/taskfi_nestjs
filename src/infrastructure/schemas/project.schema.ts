@@ -13,6 +13,14 @@ export class ProjectEntity {
   })
   workspace_id!: Types.ObjectId;
 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'Group',
+    required: true,
+    index: true,
+  })
+  group_id!: Types.ObjectId;
+
   @Prop({ required: true, unique: true })
   key!: string; // e.g. TASKFI
 

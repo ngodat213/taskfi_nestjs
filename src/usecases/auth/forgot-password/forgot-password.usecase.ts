@@ -12,7 +12,7 @@ export class ForgotPasswordUseCases {
     if (!user) {
       return {
         status: 'success',
-        message: 'If email exists, an OTP has been sent.',
+        message: 'auth.message.OTP_SENT',
       };
     }
 
@@ -21,7 +21,7 @@ export class ForgotPasswordUseCases {
 
     return {
       status: 'success',
-      message: 'If email exists, an OTP has been sent.',
+      message: 'auth.message.OTP_SENT',
     };
   }
 }

@@ -100,7 +100,7 @@ describe('ResendSignupOtpUseCases', () => {
 
     expect(result).toEqual({
       status: 'success',
-      message: 'A new OTP has been sent to your email',
+      message: 'auth.message.NEW_OTP_SENT',
     });
     expect(otpRepo.insert).toHaveBeenCalledWith(
       'test@example.com',

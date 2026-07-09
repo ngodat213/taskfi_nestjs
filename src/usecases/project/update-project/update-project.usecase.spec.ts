@@ -17,6 +17,7 @@ describe('UpdateProjectUseCase', () => {
   beforeEach(() => {
     projectRepoMock = {
       insert: jest.fn(),
+      findByGroupId: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
       findById: jest.fn(),

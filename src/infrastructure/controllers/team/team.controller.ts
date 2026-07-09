@@ -38,6 +38,10 @@ export class TeamController {
     private readonly deleteTeamUseCase: DeleteTeamUseCase,
   ) {}
 
+  // ===========================================================================
+  // [POST] /teams
+  // Creates a new team within a workspace.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Create a new team',
     responseType: TeamResponseDto,
@@ -63,6 +67,10 @@ export class TeamController {
     };
   }
 
+  // ===========================================================================
+  // [POST] /teams/:id/assign
+  // Assigns a user to a specific team.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Assign a user to a team',
     responseType: WrappedStatusResponseDto,
@@ -79,6 +87,10 @@ export class TeamController {
     return { status: 'success' };
   }
 
+  // ===========================================================================
+  // [DELETE] /teams/:id
+  // Deletes a specific team.
+  // ===========================================================================
   @AuthEndpoint({
     summary: 'Delete a team',
     responseType: WrappedStatusResponseDto,

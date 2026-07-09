@@ -1,0 +1,14 @@
+{
+  "error": {
+    "NOT_FOUND": "Không tìm thấy vai trò",
+    "NAME_EXISTS": "Tên vai trò đã tồn tại trong không gian làm việc này",
+    "NAME_REQUIRED": "Tên vai trò không được để trống",
+    "FORBIDDEN_CREATE": "Bạn không có quyền tạo vai trò",
+    "FORBIDDEN_UPDATE": "Bạn không có quyền cập nhật vai trò",
+    "FORBIDDEN_DELETE": "Bạn không có quyền xóa vai trò",
+    "CANNOT_MODIFY_OWNER": "Không thể chỉnh sửa vai trò Owner",
+    "CANNOT_DELETE_OWNER": "Không thể xóa vai trò Owner",
+    "ROLE_IN_USE": "Không thể xóa vai trò vì đã được gán cho thành viên",
+    "INVALID_ROLE": "Vai trò không hợp lệ cho không gian làm việc này"
+  }
+}

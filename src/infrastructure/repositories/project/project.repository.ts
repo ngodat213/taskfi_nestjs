@@ -19,6 +19,7 @@ export class ProjectRepository implements IProjectRepository {
     const project = new Project();
     project.id = entity._id.toString();
     project.workspaceId = entity.workspace_id.toString();
+    project.groupId = entity.group_id.toString();
     project.key = entity.key;
     project.name = entity.name;
     project.projectType = entity.project_type;
@@ -39,6 +40,7 @@ export class ProjectRepository implements IProjectRepository {
   async insert(project: Project): Promise<Project> {
     const createdProject = new this.projectModel({
       workspace_id: new Types.ObjectId(project.workspaceId),
+      group_id: new Types.ObjectId(project.groupId),
       key: project.key,
       name: project.name,
       project_type: project.projectType,
@@ -62,20 +64,27 @@ export class ProjectRepository implements IProjectRepository {
     return projects.map((p) => this.toDomain(p));
   }
 
+  async findByGroupId(groupId: string): Promise<Project[]> {
+    const projects = await this.projectModel
+      .find({ group_id: new Types.ObjectId(groupId), deletedAt: null })
+      .exec();
+    return projects.map((p) => this.toDomain(p));
+  }
+
   async findWithPagination(
-    workspaceId: string,
+    groupId: string,
     page: number,
     limit: number,
     search?: string,
   ): Promise<{ data: Project[]; total: number }> {
     interface ProjectQuery {
-      workspace_id: Types.ObjectId;
+      group_id: Types.ObjectId;
       deletedAt: null;
       $or?: Array<{ [key: string]: { $regex: string; $options: string } }>;
     }
 
     const query: ProjectQuery = {
-      workspace_id: new Types.ObjectId(workspaceId),
+      group_id: new Types.ObjectId(groupId),
       deletedAt: null,
     };
 
@@ -146,7 +155,7 @@ export class ProjectRepository implements IProjectRepository {
       .findByIdAndUpdate(project.id, updateData, { new: true })
       .exec();
     if (!updated) {
-      throw new Error('Project not found');
+      throw new Error('project.error.NOT_FOUND');
     }
     return this.toDomain(updated);
   }
@@ -163,13 +172,13 @@ export class ProjectRepository implements IProjectRepository {
 
   async incrementIssueCount(projectId: string): Promise<number> {
     if (!Types.ObjectId.isValid(projectId)) {
-      throw new Error('Invalid project ID');
+      throw new Error('project.error.INVALID_ID');
     }
     const updated = await this.projectModel
       .findByIdAndUpdate(projectId, { $inc: { issue_count: 1 } }, { new: true })
       .exec();
     if (!updated) {
-      throw new Error('Project not found');
+      throw new Error('project.error.NOT_FOUND');
     }
     return updated.issue_count;
   }

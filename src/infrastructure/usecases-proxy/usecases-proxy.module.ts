@@ -11,12 +11,13 @@ import { WorkspaceRepository } from '@/infrastructure/repositories/workspace/wor
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
 import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudinary.service';
 import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
 import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config.service';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 import { JwtTokenService } from '@/infrastructure/services/jwt.service';
 import { BcryptService } from '@/infrastructure/services/bcrypt.service';
 import { ExceptionsService } from '@/infrastructure/exceptions/exceptions.service';
@@ -44,8 +45,24 @@ import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-wo
 import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
 import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
+import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
+import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
+import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
+import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
+import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
+import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
+import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
+import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
+import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
+import { GetNotificationsUseCase } from '@/usecases/notification/get-notifications/get-notifications.usecase';
+import { MarkNotificationReadUseCase } from '@/usecases/notification/mark-notification-read/mark-notification-read.usecase';
+import { NotificationRepository } from '@/infrastructure/repositories/notification/notification.repository';
+import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
-import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config.module';
+import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
 import { BcryptModule } from '@/infrastructure/services/bcrypt.module';
 import { JwtTokenModule } from '@/infrastructure/services/jwt.module';
 import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinary.module';
@@ -104,12 +121,23 @@ export class UsecasesProxyModule {
   static GET_PROJECT_PROXY = 'GetProjectUseCaseProxy';
   static UPDATE_PROJECT_PROXY = 'UpdateProjectUseCaseProxy';
   static DELETE_PROJECT_PROXY = 'DeleteProjectUseCaseProxy';
+  static CREATE_GROUP_PROXY = 'CreateGroupUseCaseProxy';
+  static GET_GROUPS_PROXY = 'GetGroupsUseCaseProxy';
+  static GET_GROUP_PROXY = 'GetGroupUseCaseProxy';
+  static UPDATE_GROUP_PROXY = 'UpdateGroupUseCaseProxy';
+  static DELETE_GROUP_PROXY = 'DeleteGroupUseCaseProxy';
+  static START_SPRINT_PROXY = 'StartSprintUseCaseProxy';
+  static GET_NOTIFICATIONS_PROXY = 'GetNotificationsUseCaseProxy';
+  static MARK_NOTIFICATION_READ_PROXY = 'MarkNotificationReadUseCaseProxy';
   static CREATE_ISSUE_PROXY = 'CreateIssueUseCaseProxy';
   static GET_ISSUES_PROXY = 'GetIssuesUseCaseProxy';
   static GET_ISSUE_STATS_PROXY = 'GetIssueStatsUseCaseProxy';
   static GET_ISSUE_PROXY = 'GetIssueUseCaseProxy';
   static UPDATE_ISSUE_PROXY = 'UpdateIssueUseCaseProxy';
   static DELETE_ISSUE_PROXY = 'DeleteIssueUseCaseProxy';
+  static ADD_COMMENT_PROXY = 'AddCommentUseCaseProxy';
+  static GET_COMMENTS_PROXY = 'GetCommentsUseCaseProxy';
+  static GET_ACTIVITIES_PROXY = 'GetActivitiesUseCaseProxy';
   static register(): DynamicModule {
     return {
       module: UsecasesProxyModule,
@@ -168,6 +196,7 @@ export class UsecasesProxyModule {
             workspaceRepo: WorkspaceRepository,
             memberRepo: WorkspaceMemberRepository,
             roleRepo: RoleRepository,
+            groupRepo: GroupRepository,
             exceptions: ExceptionsService,
           ) =>
             new CreateProjectUseCase(
@@ -175,6 +204,7 @@ export class UsecasesProxyModule {
               workspaceRepo,
               memberRepo,
               roleRepo,
+              groupRepo,
               exceptions,
             ),
           inject: [
@@ -182,6 +212,7 @@ export class UsecasesProxyModule {
             WorkspaceRepository,
             WorkspaceMemberRepository,
             RoleRepository,
+            GroupRepository,
             ExceptionsService,
           ],
         },
@@ -192,18 +223,21 @@ export class UsecasesProxyModule {
             projectRepo: ProjectRepository,
             workspaceRepo: WorkspaceRepository,
             memberRepo: WorkspaceMemberRepository,
+            groupRepo: GroupRepository,
             exceptions: ExceptionsService,
           ) =>
             new GetProjectsUseCase(
               projectRepo,
               workspaceRepo,
               memberRepo,
+              groupRepo,
               exceptions,
             ),
           inject: [
             ProjectRepository,
             WorkspaceRepository,
             WorkspaceMemberRepository,
+            GroupRepository,
             ExceptionsService,
           ],
         },
@@ -272,12 +306,25 @@ export class UsecasesProxyModule {
             issueRepo: IssueRepositoryImpl,
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
             projectRepo: ProjectRepository,
+            auditLogRepo: AuditLogRepository,
+            projectMemberRepo: ProjectMemberRepository,
+            notificationRepo: NotificationRepository,
           ) =>
-            new CreateIssueUseCase(issueRepo, workspaceConfigRepo, projectRepo),
+            new CreateIssueUseCase(
+              issueRepo,
+              workspaceConfigRepo,
+              projectRepo,
+              auditLogRepo,
+              projectMemberRepo,
+              notificationRepo,
+            ),
           inject: [
             IssueRepositoryImpl,
             WorkspaceConfigRepositoryImpl,
             ProjectRepository,
+            AuditLogRepository,
+            ProjectMemberRepository,
+            NotificationRepository,
           ],
         },
         {
@@ -304,19 +351,58 @@ export class UsecasesProxyModule {
             issueRepo: IssueRepositoryImpl,
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
             projectRepo: ProjectRepository,
+            auditLogRepo: AuditLogRepository,
+            projectMemberRepo: ProjectMemberRepository,
+            notificationRepo: NotificationRepository,
           ) =>
-            new UpdateIssueUseCase(issueRepo, workspaceConfigRepo, projectRepo),
+            new UpdateIssueUseCase(
+              issueRepo,
+              workspaceConfigRepo,
+              projectRepo,
+              auditLogRepo,
+              projectMemberRepo,
+              notificationRepo,
+            ),
           inject: [
             IssueRepositoryImpl,
             WorkspaceConfigRepositoryImpl,
             ProjectRepository,
+            AuditLogRepository,
+            ProjectMemberRepository,
+            NotificationRepository,
           ],
         },
         {
           provide: UsecasesProxyModule.DELETE_ISSUE_PROXY,
-          useFactory: (issueRepo: IssueRepositoryImpl) =>
-            new DeleteIssueUseCase(issueRepo),
-          inject: [IssueRepositoryImpl],
+          useFactory: (
+            issueRepo: IssueRepositoryImpl,
+            auditLogRepo: AuditLogRepository,
+          ) => new DeleteIssueUseCase(issueRepo, auditLogRepo),
+          inject: [IssueRepositoryImpl, AuditLogRepository],
+        },
+        {
+          provide: UsecasesProxyModule.ADD_COMMENT_PROXY,
+          useFactory: (
+            commentRepo: CommentRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new AddCommentUseCases(commentRepo, issueRepo),
+          inject: [CommentRepository, IssueRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_COMMENTS_PROXY,
+          useFactory: (
+            commentRepo: CommentRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new GetCommentsUseCases(commentRepo, issueRepo),
+          inject: [CommentRepository, IssueRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_ACTIVITIES_PROXY,
+          useFactory: (
+            auditLogRepo: AuditLogRepository,
+            issueRepo: IssueRepositoryImpl,
+          ) => new GetActivitiesUseCases(auditLogRepo, issueRepo),
+          inject: [AuditLogRepository, IssueRepositoryImpl],
         },
 
         {
@@ -630,6 +716,54 @@ export class UsecasesProxyModule {
             WorkspaceMemberRepository,
           ],
         },
+        {
+          inject: [SprintRepository],
+          provide: UsecasesProxyModule.START_SPRINT_PROXY,
+          useFactory: (sprintRepository: SprintRepository) =>
+            new StartSprintUseCase(sprintRepository),
+        },
+        {
+          inject: [NotificationRepository],
+          provide: UsecasesProxyModule.GET_NOTIFICATIONS_PROXY,
+          useFactory: (notificationRepo: NotificationRepository) =>
+            new GetNotificationsUseCase(notificationRepo),
+        },
+        {
+          inject: [NotificationRepository],
+          provide: UsecasesProxyModule.MARK_NOTIFICATION_READ_PROXY,
+          useFactory: (notificationRepo: NotificationRepository) =>
+            new MarkNotificationReadUseCase(notificationRepo),
+        },
+        {
+          inject: [GroupRepository],
+          provide: UsecasesProxyModule.CREATE_GROUP_PROXY,
+          useFactory: (groupRepo: GroupRepository) =>
+            new CreateGroupUseCase(groupRepo),
+        },
+        {
+          inject: [GroupRepository],
+          provide: UsecasesProxyModule.GET_GROUPS_PROXY,
+          useFactory: (groupRepo: GroupRepository) =>
+            new GetGroupsUseCase(groupRepo),
+        },
+        {
+          inject: [GroupRepository],
+          provide: UsecasesProxyModule.GET_GROUP_PROXY,
+          useFactory: (groupRepo: GroupRepository) =>
+            new GetGroupUseCase(groupRepo),
+        },
+        {
+          inject: [GroupRepository],
+          provide: UsecasesProxyModule.UPDATE_GROUP_PROXY,
+          useFactory: (groupRepo: GroupRepository) =>
+            new UpdateGroupUseCase(groupRepo),
+        },
+        {
+          inject: [GroupRepository],
+          provide: UsecasesProxyModule.DELETE_GROUP_PROXY,
+          useFactory: (groupRepo: GroupRepository) =>
+            new DeleteGroupUseCase(groupRepo),
+        },
       ],
       exports: [
         UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY,
@@ -639,12 +773,23 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_PROJECT_PROXY,
         UsecasesProxyModule.UPDATE_PROJECT_PROXY,
         UsecasesProxyModule.DELETE_PROJECT_PROXY,
+        UsecasesProxyModule.CREATE_GROUP_PROXY,
+        UsecasesProxyModule.GET_GROUPS_PROXY,
+        UsecasesProxyModule.GET_GROUP_PROXY,
+        UsecasesProxyModule.UPDATE_GROUP_PROXY,
+        UsecasesProxyModule.DELETE_GROUP_PROXY,
+        UsecasesProxyModule.START_SPRINT_PROXY,
+        UsecasesProxyModule.GET_NOTIFICATIONS_PROXY,
+        UsecasesProxyModule.MARK_NOTIFICATION_READ_PROXY,
         UsecasesProxyModule.CREATE_ISSUE_PROXY,
         UsecasesProxyModule.GET_ISSUES_PROXY,
         UsecasesProxyModule.GET_ISSUE_STATS_PROXY,
         UsecasesProxyModule.GET_ISSUE_PROXY,
         UsecasesProxyModule.UPDATE_ISSUE_PROXY,
         UsecasesProxyModule.DELETE_ISSUE_PROXY,
+        UsecasesProxyModule.ADD_COMMENT_PROXY,
+        UsecasesProxyModule.GET_COMMENTS_PROXY,
+        UsecasesProxyModule.GET_ACTIVITIES_PROXY,
 
         UsecasesProxyModule.CREATE_ROLE_PROXY,
         UsecasesProxyModule.GET_ROLES_PROXY,

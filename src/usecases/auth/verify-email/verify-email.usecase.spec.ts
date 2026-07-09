@@ -120,7 +120,7 @@ describe('VerifyEmailUseCases', () => {
 
     expect(result).toEqual({
       status: 'success',
-      message: 'Email verified successfully',
+      message: 'auth.message.EMAIL_VERIFIED_SUCCESS',
     });
     expect(userRepo.update).toHaveBeenCalledWith(
       'user1',

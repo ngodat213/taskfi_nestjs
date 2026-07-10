@@ -5,6 +5,8 @@ import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
 import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
 import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
 import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
+import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
+import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
 
 import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
 import { WorkspaceRepository } from '@/infrastructure/repositories/workspace/workspace.repository';
@@ -109,6 +111,8 @@ export class UsecasesProxyModule {
   static DELETE_WORKSPACE_PROXY = 'DeleteWorkspaceUseCaseProxy';
   static UPDATE_WORKSPACE_PROXY = 'UpdateWorkspaceUseCaseProxy';
   static GET_WORKSPACES_PROXY = 'GetWorkspacesUseCaseProxy';
+  static GET_WORKSPACE_CONFIG_PROXY = 'GetWorkspaceConfigUseCaseProxy';
+  static UPDATE_WORKSPACE_CONFIG_PROXY = 'UpdateWorkspaceConfigUseCaseProxy';
   static CREATE_TEAM_PROXY = 'CreateTeamUseCaseProxy';
   static ASSIGN_USER_TO_TEAM_PROXY = 'AssignUserToTeamUseCaseProxy';
   static DELETE_TEAM_PROXY = 'DeleteTeamUseCaseProxy';
@@ -546,6 +550,45 @@ export class UsecasesProxyModule {
           inject: [WorkspaceRepository, WorkspaceMemberRepository],
         },
         {
+          provide: UsecasesProxyModule.GET_WORKSPACE_CONFIG_PROXY,
+          useFactory: (
+            workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
+            memberRepo: WorkspaceMemberRepository,
+            exceptionsService: ExceptionsService,
+          ) =>
+            new GetWorkspaceConfigUseCase(
+              workspaceConfigRepo,
+              memberRepo,
+              exceptionsService,
+            ),
+          inject: [
+            WorkspaceConfigRepositoryImpl,
+            WorkspaceMemberRepository,
+            ExceptionsService,
+          ],
+        },
+        {
+          provide: UsecasesProxyModule.UPDATE_WORKSPACE_CONFIG_PROXY,
+          useFactory: (
+            workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
+            memberRepo: WorkspaceMemberRepository,
+            roleRepo: RoleRepository,
+            exceptionsService: ExceptionsService,
+          ) =>
+            new UpdateWorkspaceConfigUseCase(
+              workspaceConfigRepo,
+              memberRepo,
+              roleRepo,
+              exceptionsService,
+            ),
+          inject: [
+            WorkspaceConfigRepositoryImpl,
+            WorkspaceMemberRepository,
+            RoleRepository,
+            ExceptionsService,
+          ],
+        },
+        {
           provide: UsecasesProxyModule.CREATE_TEAM_PROXY,
           useFactory: (
             teamRepo: TeamRepository,
@@ -826,6 +869,8 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.DELETE_WORKSPACE_PROXY,
         UsecasesProxyModule.UPDATE_WORKSPACE_PROXY,
         UsecasesProxyModule.GET_WORKSPACES_PROXY,
+        UsecasesProxyModule.GET_WORKSPACE_CONFIG_PROXY,
+        UsecasesProxyModule.UPDATE_WORKSPACE_CONFIG_PROXY,
         UsecasesProxyModule.CREATE_TEAM_PROXY,
         UsecasesProxyModule.ASSIGN_USER_TO_TEAM_PROXY,
         UsecasesProxyModule.DELETE_TEAM_PROXY,

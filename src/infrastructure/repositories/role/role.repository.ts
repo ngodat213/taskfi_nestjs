@@ -111,7 +111,7 @@ export class RoleRepository implements IRoleRepository {
           description: role.description,
           permissions: role.permissions,
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
     if (!updated) {

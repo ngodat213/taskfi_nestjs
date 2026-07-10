@@ -152,7 +152,7 @@ export class ProjectRepository implements IProjectRepository {
     }
 
     const updated = await this.projectModel
-      .findByIdAndUpdate(project.id, updateData, { new: true })
+      .findByIdAndUpdate(project.id, updateData, { returnDocument: 'after' })
       .exec();
     if (!updated) {
       throw new Error('project.error.NOT_FOUND');
@@ -175,7 +175,11 @@ export class ProjectRepository implements IProjectRepository {
       throw new Error('project.error.INVALID_ID');
     }
     const updated = await this.projectModel
-      .findByIdAndUpdate(projectId, { $inc: { issue_count: 1 } }, { new: true })
+      .findByIdAndUpdate(
+        projectId,
+        { $inc: { issue_count: 1 } },
+        { returnDocument: 'after' },
+      )
       .exec();
     if (!updated) {
       throw new Error('project.error.NOT_FOUND');

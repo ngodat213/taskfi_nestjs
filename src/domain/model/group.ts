@@ -3,6 +3,7 @@ export class Group {
   workspaceId!: string;
   name!: string;
   description?: string;
+  logoUrl?: string;
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date;

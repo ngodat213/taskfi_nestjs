@@ -2,7 +2,7 @@ import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/workspace-member.dto';
+import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-member-response.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 
 export class GetWorkspaceMembersUseCase {

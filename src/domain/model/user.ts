@@ -20,6 +20,9 @@ export class User {
   preferences?: Record<string, unknown>;
   global_role?: string;
   fcm_tokens?: string[];
+  phone?: string;
+  location?: string;
+  tags?: string[];
   last_login_at?: Date;
   createdAt?: Date;
   updatedAt?: Date;

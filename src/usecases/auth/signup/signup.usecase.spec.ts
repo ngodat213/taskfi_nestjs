@@ -2,7 +2,7 @@ import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
 import { User } from '@/domain/model/user';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 

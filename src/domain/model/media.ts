@@ -1,9 +1,16 @@
 export class Media {
   id!: string;
-  url!: string;
   publicId!: string;
+  url!: string;
+  resourceType!: string;
+  format!: string;
+  width!: number;
+  height!: number;
+  bytes!: number;
+  duration?: number;
+  folder?: string;
+  uploadedBy!: string;
   status!: 'PENDING' | 'USED';
-  userId!: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -157,7 +157,7 @@ export class IssueRepositoryImpl implements IIssueRepository {
       .findOneAndUpdate(
         { _id: id, deletedAt: null },
         { $set: updateData },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
 

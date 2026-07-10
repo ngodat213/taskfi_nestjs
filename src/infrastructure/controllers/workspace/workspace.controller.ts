@@ -10,11 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import {
-  WorkspaceMemberResponseDto,
-  InviteWorkspaceMemberDto,
-  GetMembersQueryDto,
-} from '@/infrastructure/controllers/workspace/dto/workspace-member.dto';
+import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-member-response.dto';
+import { InviteWorkspaceMemberDto } from '@/infrastructure/controllers/workspace/dto/request/invite-workspace-member.dto';
+import { GetMembersQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-members-query.dto';
 import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
 import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
 
@@ -23,7 +21,7 @@ import {
   UpdateRoleDto,
   RoleResponseDto,
   GetRolesQueryDto,
-} from '@/infrastructure/controllers/workspace/dto/role.dto';
+} from '@/infrastructure/controllers/workspace/dto/request/role.dto';
 import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
 import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
 import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
@@ -36,14 +34,12 @@ import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/de
 import { Param, Delete, Put } from '@nestjs/common';
 import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
 import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
-import {
-  CreateWorkspaceDto,
-  UpdateWorkspaceDto,
-  WorkspaceResponseDto,
-  GetWorkspacesQueryDto,
-} from '@/infrastructure/controllers/workspace/dto/workspace.dto';
+import { CreateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/create-workspace.dto';
+import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/update-workspace.dto';
+import { WorkspaceResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-response.dto';
+import { GetWorkspacesQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-workspaces-query.dto';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 
 @ApiTags('Workspace')
@@ -81,11 +77,12 @@ export class WorkspaceController {
       dto.logoUrl,
     );
     return {
-      id: workspace.id,
+      id: workspace.id ?? '',
       name: workspace.name,
+      ownerId: workspace.ownerId,
       logoUrl: workspace.logoUrl,
-      createdAt: workspace.createdAt,
-      updatedAt: workspace.updatedAt,
+      createdAt: workspace.createdAt ?? new Date(),
+      updatedAt: workspace.updatedAt ?? new Date(),
     };
   }
 
@@ -118,11 +115,12 @@ export class WorkspaceController {
     return new PaginationDto<WorkspaceResponseDto>({
       ...paginatedWorkspaces,
       data: paginatedWorkspaces.data.map((w) => ({
-        id: w.id,
+        id: w.id ?? '',
         name: w.name,
+        ownerId: w.ownerId,
         logoUrl: w.logoUrl,
-        createdAt: w.createdAt,
-        updatedAt: w.updatedAt,
+        createdAt: w.createdAt ?? new Date(),
+        updatedAt: w.updatedAt ?? new Date(),
       })),
     });
   }
@@ -171,11 +169,12 @@ export class WorkspaceController {
       dto,
     );
     return {
-      id: workspace.id,
+      id: workspace.id ?? '',
       name: workspace.name,
+      ownerId: workspace.ownerId,
       logoUrl: workspace.logoUrl,
-      createdAt: workspace.createdAt,
-      updatedAt: workspace.updatedAt,
+      createdAt: workspace.createdAt ?? new Date(),
+      updatedAt: workspace.updatedAt ?? new Date(),
     };
   }
 

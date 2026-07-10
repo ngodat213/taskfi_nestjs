@@ -5,18 +5,21 @@ import {
   UseInterceptors,
   UseGuards,
   BadRequestException,
+  Delete,
+  Query,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
+import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { Request, Inject } from '@nestjs/common';
-import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/upload.dto';
+import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { IFile } from '@/domain/services/upload.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 
 @ApiTags('Uploads')
 @Controller('uploads')
@@ -25,6 +28,8 @@ export class UploadController {
   constructor(
     @Inject(UsecasesProxyModule.UPLOAD_IMAGE_PROXY)
     private readonly uploadImageUseCase: UploadImageUseCase,
+    @Inject(UsecasesProxyModule.DELETE_IMAGE_PROXY)
+    private readonly deleteImageUseCase: DeleteImageUseCase,
   ) {}
 
   // ===========================================================================
@@ -70,10 +75,46 @@ export class UploadController {
       return {
         url: response.url,
         publicId: response.publicId,
+        resourceType: response.resourceType,
+        format: response.format,
+        width: response.width,
+        height: response.height,
+        bytes: response.bytes,
+        duration: response.duration,
+        folder: response.folder,
       };
     } catch (error: unknown) {
       throw new BadRequestException(
         'Image upload failed: ' +
+          (error instanceof Error ? error.message : String(error)),
+      );
+    }
+  }
+
+  // ===========================================================================
+  // [DELETE] /uploads/image
+  // Deletes an image from the server/cloud storage.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Delete an image file',
+    responseDesc: 'Image deleted successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Delete('image')
+  async deleteImage(
+    @Query('publicId') publicId: string,
+    @Request() req: RequestWithUser,
+  ): Promise<void> {
+    if (!publicId) {
+      throw new BadRequestException('media.error.PUBLIC_ID_REQUIRED');
+    }
+
+    try {
+      await this.deleteImageUseCase.execute(publicId, req.user.id);
+    } catch (error: unknown) {
+      throw new BadRequestException(
+        'Image deletion failed: ' +
           (error instanceof Error ? error.message : String(error)),
       );
     }

@@ -25,6 +25,7 @@ import { DynamicModule, Module } from '@nestjs/common';
 
 import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
 import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
+import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
 import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
 import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
 import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
@@ -102,6 +103,7 @@ export class UsecasesProxyModule {
   static REGISTER_FCM_PROXY = 'RegisterFcmProxy';
   static DELETE_ACCOUNT_PROXY = 'DeleteAccountProxy';
   static UPLOAD_IMAGE_PROXY = 'UploadImageUseCaseProxy';
+  static DELETE_IMAGE_PROXY = 'DeleteImageUseCaseProxy';
   static CLEANUP_ORPHANED_MEDIA_PROXY = 'CleanupOrphanedMediaUseCaseProxy';
   static CREATE_WORKSPACE_PROXY = 'CreateWorkspaceUseCaseProxy';
   static DELETE_WORKSPACE_PROXY = 'DeleteWorkspaceUseCaseProxy';
@@ -494,6 +496,16 @@ export class UsecasesProxyModule {
           inject: [CloudinaryService, MediaRepository, ExceptionsService],
         },
         {
+          provide: UsecasesProxyModule.DELETE_IMAGE_PROXY,
+          useFactory: (
+            uploadService: CloudinaryService,
+            mediaRepo: MediaRepository,
+            exceptionsService: ExceptionsService,
+          ) =>
+            new DeleteImageUseCase(uploadService, mediaRepo, exceptionsService),
+          inject: [CloudinaryService, MediaRepository, ExceptionsService],
+        },
+        {
           provide: UsecasesProxyModule.CLEANUP_ORPHANED_MEDIA_PROXY,
           useFactory: (
             uploadService: CloudinaryService,
@@ -808,6 +820,7 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.REGISTER_FCM_PROXY,
         UsecasesProxyModule.DELETE_ACCOUNT_PROXY,
         UsecasesProxyModule.UPLOAD_IMAGE_PROXY,
+        UsecasesProxyModule.DELETE_IMAGE_PROXY,
         UsecasesProxyModule.CLEANUP_ORPHANED_MEDIA_PROXY,
         UsecasesProxyModule.CREATE_WORKSPACE_PROXY,
         UsecasesProxyModule.DELETE_WORKSPACE_PROXY,

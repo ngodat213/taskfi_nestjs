@@ -13,17 +13,13 @@ import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
 import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
-import {
-  AssignUserDto,
-  CreateTeamDto,
-  TeamResponseDto,
-} from '@/infrastructure/controllers/team/dto/team.dto';
-import {
-  StatusResponseDto,
-  WrappedStatusResponseDto,
-  FcmErrorResponseDto,
-} from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { AssignUserDto } from '@/infrastructure/controllers/team/dto/request/assign-user.dto';
+import { CreateTeamDto } from '@/infrastructure/controllers/team/dto/request/create-team.dto';
+import { TeamResponseDto } from '@/infrastructure/controllers/team/dto/response/team-response.dto';
+import { StatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-response.dto';
+import { WrappedStatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-response.dto';
 
 @ApiTags('Team')
 @Controller('teams')

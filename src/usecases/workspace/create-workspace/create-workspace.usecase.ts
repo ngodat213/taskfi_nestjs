@@ -20,6 +20,7 @@ export class CreateWorkspaceUseCase {
     name: string,
     ownerId: string,
     logoUrl?: string,
+    description?: string,
   ): Promise<Workspace> {
     if (!name || name.trim() === '') {
       this.exceptionsService.badRequestException({
@@ -29,13 +30,15 @@ export class CreateWorkspaceUseCase {
 
     const workspace = new Workspace();
     workspace.name = name.trim();
+    workspace.ownerId = ownerId;
+    workspace.description = description;
     workspace.logoUrl = logoUrl;
 
     const createdWorkspace = await this.workspaceRepository.insert(workspace);
 
     // Create Owner Role
     const ownerRole = new Role();
-    ownerRole.workspaceId = createdWorkspace.id;
+    ownerRole.workspaceId = createdWorkspace.id as string;
     ownerRole.name = 'Owner';
     ownerRole.description = 'System generated owner role';
     ownerRole.permissions = ['workspace:update', 'workspace:delete'];
@@ -43,7 +46,7 @@ export class CreateWorkspaceUseCase {
 
     // Assign Creator to Workspace with Owner Role
     const member = new WorkspaceMember();
-    member.workspaceId = createdWorkspace.id;
+    member.workspaceId = createdWorkspace.id as string;
     member.userId = ownerId;
     member.roleId = createdRole.id;
     await this.workspaceMemberRepository.insert(member);

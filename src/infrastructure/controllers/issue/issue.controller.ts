@@ -16,16 +16,14 @@ import { ApiTags } from '@nestjs/swagger';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import {
-  CreateIssueDto,
-  UpdateIssueDto,
-  IssueResponseDto,
-  GetIssuesQueryDto,
-  GetIssueStatsQueryDto,
-  IssueStatsResponseDto,
-} from '@/infrastructure/controllers/project/dto/issue.dto';
+import { CreateIssueDto } from '@/infrastructure/controllers/issue/dto/request/create-issue.dto';
+import { UpdateIssueDto } from '@/infrastructure/controllers/issue/dto/request/update-issue.dto';
+import { IssueResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-response.dto';
+import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
+import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
+import { IssueStatsResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-stats-response.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
 import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';

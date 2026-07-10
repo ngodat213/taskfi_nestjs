@@ -1,21 +1,43 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
+import { UserEntity } from '@/infrastructure/schemas/user.schema';
 
-export type MediaDocument = HydratedDocument<MediaEntity>;
+export type MediaAssetDocument = MediaAsset & Document;
 
-@Schema({ timestamps: true, collection: 'medias' })
-export class MediaEntity {
+@Schema({ timestamps: true, collection: 'media_assets' })
+export class MediaAsset {
   @Prop({ required: true, unique: true, index: true })
-  url!: string;
+  publicId: string;
 
   @Prop({ required: true })
-  public_id!: string;
+  url: string;
+
+  @Prop({ required: true })
+  resourceType: string;
+
+  @Prop({ required: true })
+  format: string;
+
+  @Prop({ required: true })
+  width: number;
+
+  @Prop({ required: true })
+  height: number;
+
+  @Prop({ required: true })
+  bytes: number;
+
+  @Prop({ required: false })
+  duration?: number;
+
+  @Prop({ required: false })
+  folder?: string;
+
+  @Prop({ type: Types.ObjectId, ref: UserEntity.name, required: true })
+  uploadedBy: Types.ObjectId;
 
   @Prop({ required: true, enum: ['PENDING', 'USED'], default: 'PENDING' })
-  status!: 'PENDING' | 'USED';
-
-  @Prop({ type: Types.ObjectId, ref: 'UserEntity', required: true })
-  user_id!: Types.ObjectId;
+  status: 'PENDING' | 'USED';
 
   @Prop()
   createdAt?: Date;
@@ -24,4 +46,4 @@ export class MediaEntity {
   updatedAt?: Date;
 }
 
-export const MediaSchema = SchemaFactory.createForClass(MediaEntity);
+export const MediaAssetSchema = SchemaFactory.createForClass(MediaAsset);

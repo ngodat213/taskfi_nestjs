@@ -16,14 +16,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import {
-  CreateProjectDto,
-  UpdateProjectDto,
-  ProjectResponseDto,
-  GetProjectsQueryDto,
-} from '@/infrastructure/controllers/project/dto/project.dto';
 import { Project } from '@/domain/model/project';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
@@ -33,6 +27,10 @@ import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-p
 import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
 import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
 import { Sprint } from '@/domain/model/sprint';
+import { CreateProjectDto } from "@/infrastructure/controllers/project/dto/request/create-project.dto";
+import { UpdateProjectDto } from "@/infrastructure/controllers/project/dto/request/update-project.dto";
+import { ProjectResponseDto } from "@/infrastructure/controllers/project/dto/response/project-response.dto";
+import { GetProjectsQueryDto } from "@/infrastructure/controllers/project/dto/request/get-projects-query.dto";
 
 @ApiTags('Project')
 @Controller()

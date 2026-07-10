@@ -69,7 +69,7 @@ export class PermissionsGuard implements CanActivate {
 
     // Determine if user has all required permissions
     const hasPermission = requiredPermissions.every((perm) =>
-      userPermissions!.includes(perm),
+      userPermissions.includes(perm),
     );
 
     if (!hasPermission) {
@@ -92,7 +92,9 @@ export class PermissionsGuard implements CanActivate {
           resourceId,
           userId,
         );
-      if (!member) return [];
+      if (!member) {
+        return [];
+      }
 
       const role = await this.roleRepository.findById(member.roleId);
       return role?.permissions || [];
@@ -100,7 +102,9 @@ export class PermissionsGuard implements CanActivate {
 
     if (scope === ResourceScope.PROJECT) {
       const project = await this.projectRepository.findById(resourceId);
-      if (!project) return [];
+      if (!project) {
+        return [];
+      }
 
       let combinedPermissions: string[] = [];
 

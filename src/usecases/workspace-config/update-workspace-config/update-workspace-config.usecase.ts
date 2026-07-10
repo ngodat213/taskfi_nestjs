@@ -1,6 +1,4 @@
 import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
@@ -8,8 +6,6 @@ import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace
 export class UpdateWorkspaceConfigUseCase {
   constructor(
     private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
-    private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
-    private readonly roleRepository: IRoleRepository,
     private readonly exceptionsService: IException,
   ) {}
 

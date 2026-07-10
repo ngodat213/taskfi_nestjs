@@ -2,19 +2,14 @@ import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/update-workspace.dto';
 import { Workspace } from '@/domain/model/workspace';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 export class UpdateWorkspaceUseCase {
   constructor(
     private readonly workspaceRepository: IWorkspaceRepository,
     private readonly exceptionsService: IException,
-    private readonly roleRepository: IRoleRepository,
-    private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
   ) {}
 
   async execute(
-    userId: string,
     workspaceId: string,
     data: UpdateWorkspaceDto,
   ): Promise<Workspace> {

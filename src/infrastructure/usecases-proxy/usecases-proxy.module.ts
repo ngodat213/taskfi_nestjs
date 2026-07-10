@@ -266,44 +266,18 @@ export class UsecasesProxyModule {
           provide: UsecasesProxyModule.UPDATE_PROJECT_PROXY,
           useFactory: (
             projectRepo: ProjectRepository,
-            memberRepo: WorkspaceMemberRepository,
-            roleRepo: RoleRepository,
             exceptions: ExceptionsService,
-          ) =>
-            new UpdateProjectUseCase(
-              projectRepo,
-              memberRepo,
-              roleRepo,
-              exceptions,
-            ),
-          inject: [
-            ProjectRepository,
-            WorkspaceMemberRepository,
-            RoleRepository,
-            ExceptionsService,
-          ],
+          ) => new UpdateProjectUseCase(projectRepo, exceptions),
+          inject: [ProjectRepository, ExceptionsService],
         },
 
         {
           provide: UsecasesProxyModule.DELETE_PROJECT_PROXY,
           useFactory: (
             projectRepo: ProjectRepository,
-            memberRepo: WorkspaceMemberRepository,
-            roleRepo: RoleRepository,
             exceptions: ExceptionsService,
-          ) =>
-            new DeleteProjectUseCase(
-              projectRepo,
-              memberRepo,
-              roleRepo,
-              exceptions,
-            ),
-          inject: [
-            ProjectRepository,
-            WorkspaceMemberRepository,
-            RoleRepository,
-            ExceptionsService,
-          ],
+          ) => new DeleteProjectUseCase(projectRepo, exceptions),
+          inject: [ProjectRepository, ExceptionsService],
         },
 
         {
@@ -473,21 +447,8 @@ export class UsecasesProxyModule {
           useFactory: (
             workspaceRepo: WorkspaceRepository,
             exceptionsService: ExceptionsService,
-            roleRepo: RoleRepository,
-            memberRepo: WorkspaceMemberRepository,
-          ) =>
-            new DeleteWorkspaceUseCase(
-              workspaceRepo,
-              exceptionsService,
-              roleRepo,
-              memberRepo,
-            ),
-          inject: [
-            WorkspaceRepository,
-            ExceptionsService,
-            RoleRepository,
-            WorkspaceMemberRepository,
-          ],
+          ) => new DeleteWorkspaceUseCase(workspaceRepo, exceptionsService),
+          inject: [WorkspaceRepository, ExceptionsService],
         },
         {
           provide: UsecasesProxyModule.UPLOAD_IMAGE_PROXY,
@@ -571,22 +532,13 @@ export class UsecasesProxyModule {
           provide: UsecasesProxyModule.UPDATE_WORKSPACE_CONFIG_PROXY,
           useFactory: (
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
-            memberRepo: WorkspaceMemberRepository,
-            roleRepo: RoleRepository,
             exceptionsService: ExceptionsService,
           ) =>
             new UpdateWorkspaceConfigUseCase(
               workspaceConfigRepo,
-              memberRepo,
-              roleRepo,
               exceptionsService,
             ),
-          inject: [
-            WorkspaceConfigRepositoryImpl,
-            WorkspaceMemberRepository,
-            RoleRepository,
-            ExceptionsService,
-          ],
+          inject: [WorkspaceConfigRepositoryImpl, ExceptionsService],
         },
         {
           provide: UsecasesProxyModule.CREATE_TEAM_PROXY,
@@ -755,21 +707,8 @@ export class UsecasesProxyModule {
           useFactory: (
             workspaceRepo: WorkspaceRepository,
             exceptionsService: ExceptionsService,
-            roleRepo: RoleRepository,
-            memberRepo: WorkspaceMemberRepository,
-          ) =>
-            new UpdateWorkspaceUseCase(
-              workspaceRepo,
-              exceptionsService,
-              roleRepo,
-              memberRepo,
-            ),
-          inject: [
-            WorkspaceRepository,
-            ExceptionsService,
-            RoleRepository,
-            WorkspaceMemberRepository,
-          ],
+          ) => new UpdateWorkspaceUseCase(workspaceRepo, exceptionsService),
+          inject: [WorkspaceRepository, ExceptionsService],
         },
         {
           inject: [SprintRepository],

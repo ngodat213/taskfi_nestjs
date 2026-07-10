@@ -3,7 +3,6 @@ import { IRoleRepository } from '@/domain/repositories/roleRepository.interface'
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
 
 describe('DeleteRoleUseCase', () => {
   let useCase: DeleteRoleUseCase;

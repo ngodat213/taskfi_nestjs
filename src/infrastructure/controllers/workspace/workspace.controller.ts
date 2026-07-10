@@ -41,10 +41,15 @@ import { GetWorkspacesQueryDto } from '@/infrastructure/controllers/workspace/dt
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 
 @ApiTags('Workspace')
 @Controller('workspaces')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class WorkspaceController {
   constructor(
     @Inject(UsecasesProxyModule.CREATE_WORKSPACE_PROXY)
@@ -137,6 +142,11 @@ export class WorkspaceController {
     isProtected: true,
   })
   @Delete(':id')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:delete'],
+  })
   async deleteWorkspace(
     @Param('id') id: string,
     @Request() req: RequestWithUser,
@@ -149,6 +159,11 @@ export class WorkspaceController {
   // Updates the details (e.g., name, logo) of a specific workspace.
   // ===========================================================================
   @Put(':id')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
   @AuthEndpoint({
     summary: 'Update a workspace',
     responseType: WorkspaceResponseDto,
@@ -190,6 +205,11 @@ export class WorkspaceController {
     isProtected: true,
   })
   @Post(':id/members/invite')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:invite'],
+  })
   async inviteMember(
     @Param('id') id: string,
     @Body() dto: InviteWorkspaceMemberDto,
@@ -221,6 +241,11 @@ export class WorkspaceController {
   // Creates a new custom role within the workspace.
   // ===========================================================================
   @Post(':id/roles')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
   @AuthEndpoint({
     summary: 'Create a role in the workspace',
     responseType: RoleResponseDto,
@@ -305,6 +330,11 @@ export class WorkspaceController {
   // Updates an existing custom role's permissions or details.
   // ===========================================================================
   @Put(':id/roles/:roleId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
   @AuthEndpoint({
     summary: 'Update a role in the workspace',
     responseType: RoleResponseDto,
@@ -343,6 +373,11 @@ export class WorkspaceController {
   // Deletes a custom role from the workspace.
   // ===========================================================================
   @Delete(':id/roles/:roleId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
   @AuthEndpoint({
     summary: 'Delete a role from the workspace',
     responseType: String,
@@ -357,7 +392,7 @@ export class WorkspaceController {
     @Inject(UsecasesProxyModule.DELETE_ROLE_PROXY)
     deleteRoleUseCase: DeleteRoleUseCase,
   ): Promise<void> {
-    await deleteRoleUseCase.execute(roleId, workspaceId, req.user.id);
+    await deleteRoleUseCase.execute(roleId, workspaceId);
   }
 
   // ===========================================================================

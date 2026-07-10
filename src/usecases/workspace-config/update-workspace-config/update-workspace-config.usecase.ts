@@ -18,24 +18,6 @@ export class UpdateWorkspaceConfigUseCase {
     workspaceId: string,
     data: UpdateWorkspaceConfigDto,
   ): Promise<WorkspaceConfig> {
-    const member = await this.workspaceMemberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      userId,
-    );
-
-    if (!member) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_UPDATE',
-      });
-    }
-
-    const role = await this.roleRepository.findById(member.roleId);
-    if (!role || !role.permissions.includes('workspace:update')) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_UPDATE',
-      });
-    }
-
     const configData: Partial<WorkspaceConfig> = {};
     if (data.statuses !== undefined) {
       configData.statuses = data.statuses;

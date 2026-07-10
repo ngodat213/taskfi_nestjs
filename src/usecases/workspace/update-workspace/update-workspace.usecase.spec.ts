@@ -72,27 +72,4 @@ describe('UpdateWorkspaceUseCase', () => {
       'workspace.error.NOT_FOUND',
     );
   });
-
-  it('should throw if not a member', async () => {
-    workspaceRepoMock.findById.mockResolvedValue(new Workspace());
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(null);
-    await expect(useCase.execute('user-1', 'ws-1', {})).rejects.toThrow(
-      'Forbidden',
-    );
-  });
-
-  it('should throw if role lacks permission', async () => {
-    workspaceRepoMock.findById.mockResolvedValue(new Workspace());
-    const mockMember = new WorkspaceMember();
-    mockMember.roleId = 'role-1';
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(mockMember);
-
-    const mockRole = new Role();
-    mockRole.permissions = []; // no update permission
-    roleRepoMock.findById.mockResolvedValue(mockRole);
-
-    await expect(useCase.execute('user-1', 'ws-1', {})).rejects.toThrow(
-      'Forbidden',
-    );
-  });
 });

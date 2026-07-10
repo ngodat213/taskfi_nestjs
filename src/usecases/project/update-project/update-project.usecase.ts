@@ -28,24 +28,6 @@ export class UpdateProjectUseCase {
       throw new Error();
     }
 
-    const callerMember = await this.memberRepository.findByWorkspaceAndUser(
-      project.workspaceId,
-      userId,
-    );
-    if (!callerMember) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.NOT_MEMBER',
-      });
-      throw new Error();
-    }
-
-    const callerRole = await this.roleRepository.findById(callerMember.roleId);
-    if (!callerRole || !callerRole.permissions.includes('workspace:update')) {
-      this.exceptionsService.forbiddenException({
-        message: 'project.error.FORBIDDEN_UPDATE',
-      });
-    }
-
     if (name !== undefined && name !== null && name !== '') {
       project.name = name;
     }

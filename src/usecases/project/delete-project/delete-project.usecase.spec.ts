@@ -100,15 +100,6 @@ describe('DeleteProjectUseCase', () => {
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(projectRepoMock.findById).toHaveBeenCalledWith(projectId);
 
-    expect(memberRepoMock.findByWorkspaceAndUser).toHaveBeenCalledTimes(1);
-    expect(memberRepoMock.findByWorkspaceAndUser).toHaveBeenCalledWith(
-      workspaceId,
-      userId,
-    );
-
-    expect(roleRepoMock.findById).toHaveBeenCalledTimes(1);
-    expect(roleRepoMock.findById).toHaveBeenCalledWith(roleId);
-
     expect(projectRepoMock.deleteById).toHaveBeenCalledTimes(1);
     expect(projectRepoMock.deleteById).toHaveBeenCalledWith(projectId);
   });
@@ -126,41 +117,7 @@ describe('DeleteProjectUseCase', () => {
     );
 
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
-    expect(memberRepoMock.findByWorkspaceAndUser).not.toHaveBeenCalled();
     expect(projectRepoMock.deleteById).not.toHaveBeenCalled();
     expect(exceptionsServiceMock.notFoundException).toHaveBeenCalledTimes(1);
-  });
-
-  it('should throw ForbiddenException when user lacks permission to delete project', async () => {
-    // Arrange
-    const userId = 'u1';
-    const projectId = 'p1';
-    const workspaceId = 'ws1';
-    const roleId = 'r1';
-
-    const project = new Project();
-    project.id = projectId;
-    project.workspaceId = workspaceId;
-
-    const member = new WorkspaceMember();
-    member.roleId = roleId;
-
-    const role = new Role();
-    role.permissions = ['workspace:read'];
-
-    projectRepoMock.findById.mockResolvedValue(project);
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
-    roleRepoMock.findById.mockResolvedValue(role);
-
-    // Act & Assert
-    await expect(useCase.execute(userId, projectId)).rejects.toThrow(
-      'Forbidden',
-    );
-
-    expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
-    expect(memberRepoMock.findByWorkspaceAndUser).toHaveBeenCalledTimes(1);
-    expect(roleRepoMock.findById).toHaveBeenCalledTimes(1);
-    expect(projectRepoMock.deleteById).not.toHaveBeenCalled();
-    expect(exceptionsServiceMock.forbiddenException).toHaveBeenCalledTimes(1);
   });
 });

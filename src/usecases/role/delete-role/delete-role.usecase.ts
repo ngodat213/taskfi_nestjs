@@ -9,28 +9,7 @@ export class DeleteRoleUseCase {
     private readonly exceptionsService: IException,
   ) {}
 
-  async execute(
-    roleId: string,
-    workspaceId: string,
-    userId: string,
-  ): Promise<void> {
-    const member = await this.memberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      userId,
-    );
-    if (!member) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.NOT_MEMBER',
-      });
-    }
-
-    const userRole = await this.roleRepository.findById(member.roleId);
-    if (!userRole || !userRole.permissions.includes('workspace:update')) {
-      this.exceptionsService.forbiddenException({
-        message: 'role.error.FORBIDDEN_DELETE',
-      });
-    }
-
+  async execute(roleId: string, workspaceId: string): Promise<void> {
     const targetRole = await this.roleRepository.findById(roleId);
     if (!targetRole || targetRole.workspaceId !== workspaceId) {
       this.exceptionsService.notFoundException({

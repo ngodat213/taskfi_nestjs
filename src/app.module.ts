@@ -25,6 +25,7 @@ import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinar
 import { MediaCronService } from '@/infrastructure/cron/media-cron.service';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
+import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strate
     CloudinaryModule,
     UsecasesProxyModule.register(),
     ScheduleModule.forRoot(),
+    RedisCacheModule,
     JwtStrategyModule,
     ConfigModule.forRoot({
       isGlobal: true,

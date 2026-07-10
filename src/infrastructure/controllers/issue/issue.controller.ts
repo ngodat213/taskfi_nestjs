@@ -47,9 +47,15 @@ export class AddCommentDto {
   body!: string;
 }
 
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
+
 @ApiTags('Issue')
 @Controller()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class IssueController {
   constructor(
     @Inject(UsecasesProxyModule.CREATE_ISSUE_PROXY)
@@ -110,6 +116,11 @@ export class IssueController {
     isProtected: true,
   })
   @Post('projects/:projectId/issues')
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'projectId',
+    permissions: ['task:create'],
+  })
   async createIssue(
     @Param('projectId') projectId: string,
     @Body() dto: CreateIssueDto,
@@ -227,6 +238,11 @@ export class IssueController {
     isProtected: true,
   })
   @Put('projects/:projectId/issues/:issueId')
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'projectId',
+    permissions: ['task:update'],
+  })
   async updateIssue(
     @Param('issueId') issueId: string,
     @Body() dto: UpdateIssueDto,
@@ -251,6 +267,11 @@ export class IssueController {
     isProtected: true,
   })
   @Delete('projects/:projectId/issues/:issueId')
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'projectId',
+    permissions: ['task:delete'],
+  })
   async deleteIssue(
     @Param('issueId') issueId: string,
     @Request() req: RequestWithUser,

@@ -20,23 +20,6 @@ export class DeleteWorkspaceUseCase {
       });
     }
 
-    const member = await this.workspaceMemberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      userId,
-    );
-    if (!member) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_DELETE',
-      });
-    }
-
-    const role = await this.roleRepository.findById(member.roleId);
-    if (!role || !role.permissions.includes('workspace:delete')) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_DELETE',
-      });
-    }
-
     await this.workspaceRepository.deleteById(workspaceId);
   }
 }

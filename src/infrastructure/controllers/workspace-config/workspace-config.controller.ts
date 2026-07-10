@@ -18,10 +18,15 @@ import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update
 import { WorkspaceConfigResponseDto } from './dto/response/workspace-config-response.dto';
 import { UpdateWorkspaceConfigDto } from './dto/request/update-workspace-config.dto';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 
 @ApiTags('Workspace Config')
 @Controller('workspaces')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class WorkspaceConfigController {
   constructor(
     @Inject(UsecasesProxyModule.GET_WORKSPACE_CONFIG_PROXY)
@@ -45,7 +50,7 @@ export class WorkspaceConfigController {
       req.user.id,
       workspaceId,
     );
-    
+
     return {
       workspaceId: config.workspaceId,
       statuses: config.statuses ?? [],
@@ -56,6 +61,11 @@ export class WorkspaceConfigController {
   }
 
   @Put(':id/config')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
   @AuthEndpoint({
     summary: 'Update workspace configuration',
     responseType: WorkspaceConfigResponseDto,

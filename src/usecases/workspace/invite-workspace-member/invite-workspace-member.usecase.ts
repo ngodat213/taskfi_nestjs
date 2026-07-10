@@ -27,23 +27,6 @@ export class InviteWorkspaceMemberUseCase {
       });
     }
 
-    const callerMember = await this.memberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      inviterId,
-    );
-    if (!callerMember) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.NOT_MEMBER',
-      });
-    }
-
-    const callerRole = await this.roleRepository.findById(callerMember.roleId);
-    if (!callerRole || !callerRole.permissions.includes('workspace:invite')) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_INVITE',
-      });
-    }
-
     const role = await this.roleRepository.findById(roleId);
     if (!role || role.workspaceId !== workspaceId) {
       this.exceptionsService.badRequestException({

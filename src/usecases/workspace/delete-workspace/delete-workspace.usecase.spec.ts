@@ -4,8 +4,6 @@ import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Workspace } from '@/domain/model/workspace';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { Role } from '@/domain/model/role';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
 
 describe('DeleteWorkspaceUseCase', () => {
   let useCase: DeleteWorkspaceUseCase;
@@ -73,28 +71,11 @@ describe('DeleteWorkspaceUseCase', () => {
     );
   });
 
-  it('should throw forbidden if user is not the owner', async () => {
-    const ws = new Workspace();
-    ws.id = 'ws-1';
-    ws.ownerId = 'owner-2';
-    workspaceRepo.findById.mockResolvedValue(ws);
-
-    await expect(useCase.execute('ws-1', 'user-1')).rejects.toThrow(
-      'workspace.error.FORBIDDEN_DELETE',
-    );
-  });
-
   it('should delete workspace if user is owner', async () => {
     const ws = new Workspace();
     ws.id = 'ws-1';
     ws.ownerId = 'user-1';
     workspaceRepo.findById.mockResolvedValue(ws);
-    memberRepo.findByWorkspaceAndUser.mockResolvedValue({
-      roleId: 'role-1',
-    } as WorkspaceMember);
-    roleRepo.findById.mockResolvedValue({
-      permissions: ['workspace:delete'],
-    } as Role);
 
     await useCase.execute('ws-1', 'user-1');
     expect(workspaceRepo.deleteById).toHaveBeenCalledWith('ws-1');

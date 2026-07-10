@@ -26,23 +26,6 @@ export class UpdateWorkspaceUseCase {
       });
     }
 
-    const member = await this.workspaceMemberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      userId,
-    );
-    if (!member) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_UPDATE',
-      });
-    }
-
-    const role = await this.roleRepository.findById(member.roleId);
-    if (!role || !role.permissions.includes('workspace:update')) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.FORBIDDEN_UPDATE',
-      });
-    }
-
     if (data.name !== undefined) {
       workspace.name = data.name;
     }

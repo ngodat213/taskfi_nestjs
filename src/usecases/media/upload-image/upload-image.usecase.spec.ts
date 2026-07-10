@@ -21,6 +21,7 @@ describe('UploadImageUseCase', () => {
       findPendingBeforeDate: jest.fn(),
       updateStatusByUrl: jest.fn(),
       deleteById: jest.fn(),
+      findByPublicId: jest.fn(),
     };
 
     exceptionsServiceMock = {
@@ -64,7 +65,7 @@ describe('UploadImageUseCase', () => {
     savedMedia.url = uploadResponse.url;
     savedMedia.publicId = uploadResponse.publicId;
     savedMedia.status = 'PENDING';
-    savedMedia.userId = userId;
+    savedMedia.uploadedBy = userId;
 
     mediaRepoMock.create.mockResolvedValue(savedMedia);
 
@@ -84,7 +85,7 @@ describe('UploadImageUseCase', () => {
     expect(createdMedia.url).toBe(uploadResponse.url);
     expect(createdMedia.publicId).toBe(uploadResponse.publicId);
     expect(createdMedia.status).toBe('PENDING');
-    expect(createdMedia.userId).toBe(userId);
+    expect(createdMedia.uploadedBy).toBe(userId);
   });
 
   it('should throw BadRequestException if file is undefined', async () => {

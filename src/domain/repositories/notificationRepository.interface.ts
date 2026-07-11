@@ -1,5 +1,5 @@
-import { Notification } from '@/domain/model/notification';
 import { PageOptionsDto } from '@/common/dto/page-options.dto';
+import { Notification } from '@/domain/model/notification';
 
 export interface INotificationRepository {
   insert(notification: Notification): Promise<Notification>;

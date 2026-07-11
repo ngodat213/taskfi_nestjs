@@ -1,5 +1,5 @@
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 
 export class LogoutUseCases {
   constructor(

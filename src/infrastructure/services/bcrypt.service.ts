@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { IBcryptService } from '@/domain/config/bcrypt.interface';
 import * as bcrypt from 'bcrypt';
+
+import { Injectable } from '@nestjs/common';
+
+import { IBcryptService } from '@/domain/config/bcrypt.interface';
 
 @Injectable()
 export class BcryptService implements IBcryptService {

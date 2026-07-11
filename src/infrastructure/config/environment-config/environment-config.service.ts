@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
 
 @Injectable()

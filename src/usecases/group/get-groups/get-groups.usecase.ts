@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import { Group } from '@/domain/model/group';
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 

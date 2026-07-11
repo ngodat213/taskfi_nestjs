@@ -3,6 +3,7 @@
     "NOT_FOUND": "Issue not found",
     "TYPE_NOT_CONFIGURED": "Issue type is not configured for this workspace",
     "STATUS_NOT_CONFIGURED": "Status is not configured for this workspace",
-    "UPDATE_FAILED": "Failed to update issue"
+    "UPDATE_FAILED": "Failed to update issue",
+    "ASSIGNEE_NOT_IN_PROJECT": "Assignee is not a member of the project"
   }
 }

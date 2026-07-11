@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+
 import { Issue } from '@/domain/model/issue';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 
 @Injectable()
 export class GetIssueUseCase {

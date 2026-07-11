@@ -1,7 +1,7 @@
-import { IUploadService, IFile } from '@/domain/services/upload.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
-import { Media } from '@/domain/model/media';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Media } from '@/domain/model/media';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IFile, IUploadService } from '@/domain/services/upload.interface';
 
 export class UploadImageUseCase {
   constructor(

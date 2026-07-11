@@ -9,6 +9,7 @@
     "CANNOT_MODIFY_OWNER": "Không thể chỉnh sửa vai trò Owner",
     "CANNOT_DELETE_OWNER": "Không thể xóa vai trò Owner",
     "ROLE_IN_USE": "Không thể xóa vai trò vì đã được gán cho thành viên",
-    "INVALID_ROLE": "Vai trò không hợp lệ cho không gian làm việc này"
+    "INVALID_ROLE": "Vai trò không hợp lệ cho không gian làm việc này",
+    "INVALID_PROJECT_ROLE": "Vai trò trong dự án không hợp lệ"
   }
 }

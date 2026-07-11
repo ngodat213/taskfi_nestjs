@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { Department } from '@/domain/model/department';
 
 export class DepartmentResponseDto {

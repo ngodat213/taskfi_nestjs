@@ -1,11 +1,13 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+
 import { Workspace } from '@/domain/model/workspace';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import {
-  WorkspaceEntity,
   WorkspaceDocument,
+  WorkspaceEntity,
 } from '@/infrastructure/schemas/workspace.schema';
 
 @Injectable()

@@ -1,6 +1,6 @@
-import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { Group } from '@/domain/model/group';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
 
 describe('UpdateGroupUseCase', () => {
   let useCase: UpdateGroupUseCase;

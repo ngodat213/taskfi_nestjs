@@ -1,8 +1,8 @@
-import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { Workspace } from '@/domain/model/workspace';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
 
 describe('GetWorkspacesUseCase', () => {
   let useCase: GetWorkspacesUseCase;

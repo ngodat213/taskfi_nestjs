@@ -1,9 +1,9 @@
-import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
 
 describe('UpdateRoleUseCase', () => {
   let useCase: UpdateRoleUseCase;

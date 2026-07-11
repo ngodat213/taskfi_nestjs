@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 
-import { IUploadService } from '@/domain/services/upload.interface';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IUploadService } from '@/domain/services/upload.interface';
 
 export class CleanupOrphanedMediaUseCase {
   private readonly logger = new Logger(CleanupOrphanedMediaUseCase.name);

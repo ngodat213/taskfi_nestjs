@@ -1,8 +1,10 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+
 import { Issue } from '@/domain/model/issue';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { IssueEntity } from '@/infrastructure/schemas/issue.schema';
 
 @Injectable()

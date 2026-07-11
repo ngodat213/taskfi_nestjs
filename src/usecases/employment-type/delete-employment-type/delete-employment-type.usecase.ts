@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
 
 @Injectable()

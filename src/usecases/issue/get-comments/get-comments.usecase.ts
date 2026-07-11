@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { Comment } from '@/domain/model/comment';
 import { ICommentRepository } from '@/domain/repositories/commentRepository.interface';
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { Comment } from '@/domain/model/comment';
 
 @Injectable()
 export class GetCommentsUseCases {

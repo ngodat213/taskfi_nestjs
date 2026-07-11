@@ -22,6 +22,9 @@ export class PaginationDto<T> {
   @ApiProperty({ example: false })
   hasPreviousPage: boolean;
 
+  @ApiProperty({ required: false })
+  meta?: Record<string, unknown>;
+
   constructor(partial: Partial<PaginationDto<T>>) {
     Object.assign(this, partial);
   }

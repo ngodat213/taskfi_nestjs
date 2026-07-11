@@ -1,25 +1,26 @@
 import {
-  Controller,
-  Post,
-  UploadedFile,
-  UseInterceptors,
-  UseGuards,
   BadRequestException,
+  Controller,
   Delete,
+  Post,
   Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { Inject, Request } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
-import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { Request, Inject } from '@nestjs/common';
-import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
-import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+
 import { IFile } from '@/domain/services/upload.interface';
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
+import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
 
 @ApiTags('Uploads')
 @Controller('uploads')

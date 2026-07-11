@@ -1,10 +1,10 @@
-import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
-import { IJwtService } from '@/domain/config/jwt.interface';
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
-import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IJwtService } from '@/domain/config/jwt.interface';
 import { IJwtServicePayload } from '@/domain/config/jwt.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
 
 describe('RefreshTokenUseCases', () => {
   let useCase: RefreshTokenUseCases;

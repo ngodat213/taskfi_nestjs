@@ -2,6 +2,10 @@
   "error": {
     "FILE_REQUIRED": "Tệp là bắt buộc",
     "UPLOAD_FAILED": "Tải ảnh thất bại: Máy chủ tải lên ngoại tuyến",
-    "INVALID_FILE_TYPE": "Chỉ cho phép tải lên các tệp hình ảnh"
+    "INVALID_FILE_TYPE": "Chỉ cho phép tải lên các tệp hình ảnh",
+    "PUBLIC_ID_REQUIRED": "Thiếu public ID",
+    "NOT_FOUND": "Không tìm thấy media",
+    "FORBIDDEN_DELETE": "Không có quyền xóa media",
+    "DELETE_FAILED": "Xóa media thất bại"
   }
 }

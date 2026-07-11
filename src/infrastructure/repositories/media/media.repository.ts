@@ -1,6 +1,8 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+
 import { Media } from '@/domain/model/media';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import {

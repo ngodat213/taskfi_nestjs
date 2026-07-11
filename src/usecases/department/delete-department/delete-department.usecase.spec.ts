@@ -1,7 +1,8 @@
-import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
-import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
-import { Department } from '@/domain/model/department';
 import { NotFoundException } from '@nestjs/common';
+
+import { Department } from '@/domain/model/department';
+import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
+import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
 
 describe('DeleteDepartmentUseCase', () => {
   let useCase: DeleteDepartmentUseCase;

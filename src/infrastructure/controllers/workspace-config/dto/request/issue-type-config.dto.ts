@@ -1,5 +1,6 @@
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class IssueTypeConfigDto {
   @ApiProperty({ description: 'The name of the issue type', example: 'Task' })

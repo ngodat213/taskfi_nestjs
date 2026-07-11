@@ -1,5 +1,5 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class ForgotPasswordUseCases {
   constructor(
@@ -16,7 +16,10 @@ export class ForgotPasswordUseCases {
       };
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
+    const isDev = process.env.NODE_ENV === 'development';
+    const otp = isDev
+      ? '000000'
+      : Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
     await this.otpRepository.insert(email, otp, 'forgot_password');
 
     return {

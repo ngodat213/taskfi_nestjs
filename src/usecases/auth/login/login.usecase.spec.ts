@@ -1,10 +1,10 @@
-import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
-import { IJwtService } from '@/domain/config/jwt.interface';
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
+import { IJwtService } from '@/domain/config/jwt.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
 
 describe('LoginUseCases', () => {
   let loginUseCases: LoginUseCases;
@@ -101,10 +101,24 @@ describe('LoginUseCases', () => {
       expect(bcryptServiceMock.compare).not.toHaveBeenCalled();
     });
 
+    it('should throw UnauthorizedException if email is not verified', async () => {
+      const user = new User();
+      user.email = 'test@test.com';
+      user.password_hash = 'hash123';
+      user.is_email_verified = false;
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'password'),
+      ).rejects.toThrow('auth.error.EMAIL_NOT_VERIFIED');
+      expect(exceptionsServiceMock.unauthorizedException).toHaveBeenCalled();
+    });
+
     it('should throw UnauthorizedException if password does not match', async () => {
       const user = new User();
       user.email = 'test@test.com';
       user.password_hash = 'hash123';
+      user.is_email_verified = true;
       userRepositoryMock.findByEmail.mockResolvedValue(user);
       bcryptServiceMock.compare.mockResolvedValue(false);
 
@@ -124,6 +138,7 @@ describe('LoginUseCases', () => {
       user.email = 'test@test.com';
       user.password_hash = 'hash123';
       user.global_role = 'admin';
+      user.is_email_verified = true;
 
       userRepositoryMock.findByEmail.mockResolvedValue(user);
       bcryptServiceMock.compare.mockResolvedValue(true);
@@ -142,6 +157,7 @@ describe('LoginUseCases', () => {
       user.email = 'test@test.com';
       user.password_hash = 'hash123';
       user.global_role = 'admin';
+      user.is_email_verified = true;
 
       userRepositoryMock.findByEmail.mockResolvedValue(user);
       bcryptServiceMock.compare.mockResolvedValue(true);

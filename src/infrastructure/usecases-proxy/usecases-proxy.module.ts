@@ -1,96 +1,96 @@
-import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
-import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
-import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
-import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
-import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
-import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
-import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
-import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
-import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
-
-import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
-import { WorkspaceRepository } from '@/infrastructure/repositories/workspace/workspace.repository';
-import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
-import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
-import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
-import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
-import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
-import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudinary.service';
-import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository';
-import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
-import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
-import { JwtTokenService } from '@/infrastructure/services/jwt.service';
-import { BcryptService } from '@/infrastructure/services/bcrypt.service';
-import { ExceptionsService } from '@/infrastructure/exceptions/exceptions.service';
 import { DynamicModule, Module } from '@nestjs/common';
 
-import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
-import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
-import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
-import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
-import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
-import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
-import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
-import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
-import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
-import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
-import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
-import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
-import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
-import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
-import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
-import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
-import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
-import { WorkspaceConfigRepositoryImpl } from '@/infrastructure/repositories/workspace-config/workspace-config.repository';
-import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
-import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
-import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
-import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
-import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
-import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
-import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
-import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
-import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
-import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
-import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
-import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
-import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
-import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
-import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
-import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
-import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
-import { GetNotificationsUseCase } from '@/usecases/notification/get-notifications/get-notifications.usecase';
-import { MarkNotificationReadUseCase } from '@/usecases/notification/mark-notification-read/mark-notification-read.usecase';
-import { NotificationRepository } from '@/infrastructure/repositories/notification/notification.repository';
-import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
-import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
-import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
-import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
-import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
-import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
-import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
-import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
-import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
-import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
-import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
-import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
 import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
+import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
+import { ExceptionsService } from '@/infrastructure/exceptions/exceptions.service';
+import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
+import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
+import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
+import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
+import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
+import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
+import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
+import { NotificationRepository } from '@/infrastructure/repositories/notification/notification.repository';
+import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
+import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
+import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
+import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
+import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
+import { WorkspaceConfigRepositoryImpl } from '@/infrastructure/repositories/workspace-config/workspace-config.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
+import { WorkspaceRepository } from '@/infrastructure/repositories/workspace/workspace.repository';
 import { BcryptModule } from '@/infrastructure/services/bcrypt.module';
-import { JwtTokenModule } from '@/infrastructure/services/jwt.module';
+import { BcryptService } from '@/infrastructure/services/bcrypt.service';
 import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinary.module';
-
-import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
-import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
+import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudinary.service';
+import { JwtTokenModule } from '@/infrastructure/services/jwt.module';
+import { JwtTokenService } from '@/infrastructure/services/jwt.service';
+import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-account.usecase';
 import { ForgotPasswordUseCases } from '@/usecases/auth/forgot-password/forgot-password.usecase';
-import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
-import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
+import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
+import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
 import { LogoutUseCases } from '@/usecases/auth/logout/logout.usecase';
 import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
-import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
-import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
 import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.usecase';
-import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-account.usecase';
+import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
+import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
+import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
+import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
+import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
+import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
+import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
+import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
+import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
+import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
+import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
+import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
+import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
+import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
+import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
+import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
+import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
+import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
+import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
+import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
+import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
+import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
+import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
+import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
+import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
+import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
+import { GetNotificationsUseCase } from '@/usecases/notification/get-notifications/get-notifications.usecase';
+import { MarkNotificationReadUseCase } from '@/usecases/notification/mark-notification-read/mark-notification-read.usecase';
+import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
+import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
+import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
+import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
+import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
+import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
+import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
+import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
+import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
+import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
+import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
+import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
+import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
+import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
+import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
+import { DeleteWorkspaceMemberUseCase } from '@/usecases/workspace/delete-workspace-member/delete-workspace-member.usecase';
+import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
+import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
+import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
+import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
+import { UpdateWorkspaceMemberUseCase } from '@/usecases/workspace/update-workspace-member/update-workspace-member.usecase';
+import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
 
 @Module({
   imports: [
@@ -132,6 +132,8 @@ export class UsecasesProxyModule {
   static DELETE_ROLE_PROXY = 'DeleteRoleUseCaseProxy';
   static GET_WORKSPACE_MEMBERS_PROXY = 'GetWorkspaceMembersUseCaseProxy';
   static INVITE_WORKSPACE_MEMBER_PROXY = 'InviteWorkspaceMemberUseCaseProxy';
+  static UPDATE_WORKSPACE_MEMBER_PROXY = 'UpdateWorkspaceMemberUseCaseProxy';
+  static DELETE_WORKSPACE_MEMBER_PROXY = 'DeleteWorkspaceMemberUseCaseProxy';
   static CREATE_PROJECT_PROXY = 'CreateProjectUseCaseProxy';
   static GET_PROJECTS_PROXY = 'GetProjectsUseCaseProxy';
   static GET_PROJECT_PROXY = 'GetProjectUseCaseProxy';
@@ -212,6 +214,22 @@ export class UsecasesProxyModule {
             WorkspaceRepository,
             ExceptionsService,
           ],
+        },
+        {
+          provide: UsecasesProxyModule.UPDATE_WORKSPACE_MEMBER_PROXY,
+          useFactory: (
+            memberRepo: WorkspaceMemberRepository,
+            exceptions: ExceptionsService,
+          ) => new UpdateWorkspaceMemberUseCase(memberRepo, exceptions),
+          inject: [WorkspaceMemberRepository, ExceptionsService],
+        },
+        {
+          provide: UsecasesProxyModule.DELETE_WORKSPACE_MEMBER_PROXY,
+          useFactory: (
+            memberRepo: WorkspaceMemberRepository,
+            exceptions: ExceptionsService,
+          ) => new DeleteWorkspaceMemberUseCase(memberRepo, exceptions),
+          inject: [WorkspaceMemberRepository, ExceptionsService],
         },
 
         {

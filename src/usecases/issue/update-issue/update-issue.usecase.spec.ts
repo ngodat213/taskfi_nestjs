@@ -1,14 +1,15 @@
-import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
-import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+
+import { Issue } from '@/domain/model/issue';
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
-import { Issue } from '@/domain/model/issue';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
 
 describe('UpdateIssueUseCase', () => {
   let useCase: UpdateIssueUseCase;

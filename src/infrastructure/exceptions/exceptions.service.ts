@@ -1,3 +1,5 @@
+import { I18nContext } from 'nestjs-i18n';
+
 import {
   BadRequestException,
   ForbiddenException,
@@ -6,11 +8,11 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+
 import {
   IException,
   IFormatExceptionMessage,
 } from '@/domain/exceptions/exceptions.interface';
-import { I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class ExceptionsService implements IException {

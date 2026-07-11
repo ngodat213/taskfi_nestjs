@@ -1,9 +1,9 @@
-import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
-import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Team } from '@/domain/model/team';
 import { Workspace } from '@/domain/model/workspace';
+import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 
 describe('CreateTeamUseCase', () => {
   let useCase: CreateTeamUseCase;

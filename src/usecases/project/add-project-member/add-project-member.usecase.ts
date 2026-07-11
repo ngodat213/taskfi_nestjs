@@ -1,10 +1,10 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
 import { ProjectMember } from '@/domain/model/project-member';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 export class AddProjectMemberUseCase {
   constructor(

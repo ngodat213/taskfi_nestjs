@@ -1,5 +1,5 @@
-import { ISprintRepository } from '@/domain/repositories/sprintRepository.interface';
 import { Sprint } from '@/domain/model/sprint';
+import { ISprintRepository } from '@/domain/repositories/sprintRepository.interface';
 
 export class StartSprintUseCase {
   constructor(private readonly sprintRepository: ISprintRepository) {}

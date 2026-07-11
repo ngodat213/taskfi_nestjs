@@ -1,28 +1,29 @@
 import {
+  Body,
   Controller,
   Get,
-  Put,
-  Body,
-  Param,
-  UseGuards,
   Inject,
+  Param,
+  Put,
   Request,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
-import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
-import { WorkspaceConfigResponseDto } from '@/infrastructure/controllers/workspace-config/dto/response/workspace-config-response.dto';
-import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import {
   RequirePermissions,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
+import { WorkspaceConfigResponseDto } from '@/infrastructure/controllers/workspace-config/dto/response/workspace-config-response.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
+import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
 
 @ApiTags('Workspace Config')
 @Controller('workspaces')

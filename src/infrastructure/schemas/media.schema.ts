@@ -1,5 +1,7 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+
 import { UserEntity } from '@/infrastructure/schemas/user.schema';
 
 export type MediaAssetDocument = MediaAsset & Document;

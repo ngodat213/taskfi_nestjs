@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+
 import { IJwtService, IJwtServicePayload } from '@/domain/config/jwt.interface';
 
 @Injectable()

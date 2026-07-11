@@ -1,7 +1,8 @@
-import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { Issue } from '@/domain/model/issue';
 import { NotFoundException } from '@nestjs/common';
+
+import { Issue } from '@/domain/model/issue';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
 
 describe('GetIssueUseCase', () => {
   let useCase: GetIssueUseCase;

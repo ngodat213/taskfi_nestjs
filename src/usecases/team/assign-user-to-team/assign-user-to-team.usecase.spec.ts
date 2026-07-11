@@ -1,9 +1,9 @@
-import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
-import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Team } from '@/domain/model/team';
 import { User } from '@/domain/model/user';
+import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
 
 describe('AssignUserToTeamUseCase', () => {
   let useCase: AssignUserToTeamUseCase;

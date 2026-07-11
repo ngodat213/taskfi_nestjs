@@ -1,9 +1,11 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
+
 import { Team } from '@/domain/model/team';
-import { TeamEntity, TeamDocument } from '@/infrastructure/schemas/team.schema';
+import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
+import { TeamDocument, TeamEntity } from '@/infrastructure/schemas/team.schema';
 
 @Injectable()
 export class TeamRepository implements ITeamRepository {

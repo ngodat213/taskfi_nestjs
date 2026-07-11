@@ -1,5 +1,6 @@
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class CreateGroupDto {
   @ApiProperty({ example: 'My Group', description: 'Name of the group' })

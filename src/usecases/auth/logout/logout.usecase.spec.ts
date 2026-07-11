@@ -1,6 +1,6 @@
-import { LogoutUseCases } from '@/usecases/auth/logout/logout.usecase';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { LogoutUseCases } from '@/usecases/auth/logout/logout.usecase';
 
 describe('LogoutUseCases', () => {
   let useCase: LogoutUseCases;

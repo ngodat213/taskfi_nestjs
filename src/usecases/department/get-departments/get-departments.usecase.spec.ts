@@ -1,6 +1,6 @@
-import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
-import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
 import { Department } from '@/domain/model/department';
+import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
+import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
 
 describe('GetDepartmentsUseCase', () => {
   let useCase: GetDepartmentsUseCase;

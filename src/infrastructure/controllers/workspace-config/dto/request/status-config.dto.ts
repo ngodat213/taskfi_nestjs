@@ -1,5 +1,6 @@
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class StatusConfigDto {
   @ApiProperty({ description: 'The name of the status', example: 'To Do' })

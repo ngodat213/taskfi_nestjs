@@ -1,6 +1,6 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import { Project } from '@/domain/model/project';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 
 export class UpdateProjectUseCase {
   constructor(

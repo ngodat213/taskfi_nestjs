@@ -1,11 +1,13 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+
 import { ProjectMember } from '@/domain/model/project-member';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
 import {
-  ProjectMemberEntity,
   ProjectMemberDocument,
+  ProjectMemberEntity,
 } from '@/infrastructure/schemas/project-member.schema';
 
 @Injectable()

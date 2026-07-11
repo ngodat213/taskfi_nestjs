@@ -1,11 +1,11 @@
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import {
-  WorkspaceConfig,
-  StatusConfig,
   IssueTypeConfig,
+  StatusConfig,
+  WorkspaceConfig,
 } from '@/domain/model/workspace-config';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 export class GetWorkspaceConfigUseCase {
   constructor(

@@ -1,13 +1,13 @@
-import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
-import { User } from '@/domain/model/user';
 import { Role } from '@/domain/model/role';
+import { User } from '@/domain/model/user';
 import { Workspace } from '@/domain/model/workspace';
+import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
 
 describe('InviteWorkspaceMemberUseCase', () => {
   let useCase: InviteWorkspaceMemberUseCase;
@@ -20,12 +20,14 @@ describe('InviteWorkspaceMemberUseCase', () => {
   beforeEach(() => {
     memberRepoMock = {
       insert: jest.fn(),
+      update: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),
       deleteByWorkspaceAndUser: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
+      getMemberStats: jest.fn(),
     };
 
     userRepoMock = {

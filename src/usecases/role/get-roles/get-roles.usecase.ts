@@ -1,9 +1,9 @@
+import { PaginationDto } from '@/common/dto/pagination.dto';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { PaginationDto } from '@/common/dto/pagination.dto';
 
 export class GetRolesUseCase {
   constructor(

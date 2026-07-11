@@ -1,8 +1,8 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
-import { IJwtService } from '@/domain/config/jwt.interface';
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
+import { IJwtService } from '@/domain/config/jwt.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class LoginUseCases {
   constructor(
@@ -27,6 +27,14 @@ export class LoginUseCases {
     ) {
       this.exceptionsService.unauthorizedException({
         message: 'auth.error.INVALID_CREDENTIALS',
+        error: 'INVALID_CREDENTIALS',
+      });
+    }
+
+    if (user.is_email_verified !== true) {
+      this.exceptionsService.unauthorizedException({
+        message: 'auth.error.EMAIL_NOT_VERIFIED',
+        error: 'EMAIL_NOT_VERIFIED',
       });
     }
 
@@ -37,6 +45,7 @@ export class LoginUseCases {
     if (!isPasswordMatch) {
       this.exceptionsService.unauthorizedException({
         message: 'auth.error.INVALID_CREDENTIALS',
+        error: 'INVALID_CREDENTIALS',
       });
     }
 

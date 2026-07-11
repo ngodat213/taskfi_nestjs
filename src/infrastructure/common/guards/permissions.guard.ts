@@ -1,25 +1,26 @@
+import { Cache } from 'cache-manager';
+
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
   CanActivate,
   ExecutionContext,
-  Injectable,
-  Inject,
   ForbiddenException,
+  Inject,
+  Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Cache } from 'cache-manager';
+
 import {
   PERMISSIONS_KEY,
   PermissionRequirement,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
-import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
-import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
-import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
-
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
 import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
+import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {

@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { AuditLog } from '@/domain/model/audit-log';
 import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { AuditLog } from '@/domain/model/audit-log';
 
 @Injectable()
 export class GetActivitiesUseCases {

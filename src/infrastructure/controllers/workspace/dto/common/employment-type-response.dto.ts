@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
 import { EmploymentType } from '@/domain/model/employmentType';
 
 export class EmploymentTypeResponseDto {

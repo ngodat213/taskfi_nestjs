@@ -1,23 +1,24 @@
 import {
   Controller,
   Get,
-  Patch,
-  Param,
-  Query,
-  UseGuards,
   Inject,
+  Param,
+  Patch,
+  Query,
   Request,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Notification } from '@/domain/model/notification';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+
+import { PageOptionsDto } from '@/common/dto/page-options.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
+import { Notification } from '@/domain/model/notification';
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { GetNotificationsUseCase } from '@/usecases/notification/get-notifications/get-notifications.usecase';
 import { MarkNotificationReadUseCase } from '@/usecases/notification/mark-notification-read/mark-notification-read.usecase';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { PageOptionsDto } from '@/common/dto/page-options.dto';
-import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 
 @Controller('notifications')
 @ApiTags('Notifications')

@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 
 @Injectable()

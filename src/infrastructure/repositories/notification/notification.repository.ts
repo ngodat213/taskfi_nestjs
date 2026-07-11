@@ -1,13 +1,15 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
-import { Notification } from '@/domain/model/notification';
-import {
-  NotificationEntity,
-  NotificationDocument,
-} from '@/infrastructure/schemas/notification.schema';
+
 import { PageOptionsDto } from '@/common/dto/page-options.dto';
+import { Notification } from '@/domain/model/notification';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import {
+  NotificationDocument,
+  NotificationEntity,
+} from '@/infrastructure/schemas/notification.schema';
 
 @Injectable()
 export class NotificationRepository implements INotificationRepository {

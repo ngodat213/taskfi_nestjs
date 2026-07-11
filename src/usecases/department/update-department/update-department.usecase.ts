@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { Department } from '@/domain/model/department';
 import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
 

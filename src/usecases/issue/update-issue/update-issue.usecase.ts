@@ -1,17 +1,18 @@
 import {
-  Injectable,
   BadRequestException,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
-import { Issue } from '@/domain/model/issue';
+
 import { AuditLog } from '@/domain/model/audit-log';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
-import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { Issue } from '@/domain/model/issue';
 import { Notification } from '@/domain/model/notification';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 
 @Injectable()
 export class UpdateIssueUseCase {

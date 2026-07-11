@@ -1,6 +1,7 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsNumber, Max } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString, Max } from 'class-validator';
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class GetIssuesQueryDto {
   @ApiPropertyOptional({ description: 'Page number' })

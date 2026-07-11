@@ -1,11 +1,11 @@
-import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
-import { User } from '@/domain/model/user';
 import { Role } from '@/domain/model/role';
+import { User } from '@/domain/model/user';
+import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
 
 describe('GetWorkspaceMembersUseCase', () => {
   let useCase: GetWorkspaceMembersUseCase;

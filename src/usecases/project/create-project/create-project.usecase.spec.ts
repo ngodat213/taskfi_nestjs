@@ -1,15 +1,15 @@
-import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { Project } from '@/domain/model/project';
-import { Workspace } from '@/domain/model/workspace';
 import { Group } from '@/domain/model/group';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { Project } from '@/domain/model/project';
 import { Role } from '@/domain/model/role';
+import { Workspace } from '@/domain/model/workspace';
+import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
 
 describe('CreateProjectUseCase', () => {
   let useCase: CreateProjectUseCase;
@@ -44,12 +44,14 @@ describe('CreateProjectUseCase', () => {
 
     memberRepoMock = {
       insert: jest.fn(),
+      update: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),
       deleteByWorkspaceAndUser: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
+      getMemberStats: jest.fn(),
     };
 
     roleRepoMock = {

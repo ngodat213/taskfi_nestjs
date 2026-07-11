@@ -1,7 +1,7 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Project } from '@/domain/model/project';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { Project } from '@/domain/model/project';
 
 export class GetProjectUseCase {
   constructor(

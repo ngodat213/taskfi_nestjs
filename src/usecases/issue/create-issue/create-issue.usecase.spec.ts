@@ -1,17 +1,18 @@
-import {
-  CreateIssueUseCase,
-  CreateIssueData,
-} from '@/usecases/issue/create-issue/create-issue.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+
+import { Issue } from '@/domain/model/issue';
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
-import { Issue } from '@/domain/model/issue';
 import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import {
+  CreateIssueData,
+  CreateIssueUseCase,
+} from '@/usecases/issue/create-issue/create-issue.usecase';
 
 describe('CreateIssueUseCase', () => {
   let useCase: CreateIssueUseCase;

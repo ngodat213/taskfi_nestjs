@@ -1,8 +1,10 @@
+import { HydratedDocument, Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, HydratedDocument } from 'mongoose';
-import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+
 import { AuditLog } from '@/domain/model/audit-log';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
 import { AuditLogEntity } from '@/infrastructure/schemas/audit-log.schema';
 
 @Injectable()

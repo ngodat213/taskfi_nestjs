@@ -1,6 +1,6 @@
-import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
-import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
 import { EmploymentType } from '@/domain/model/employmentType';
+import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
+import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
 
 describe('GetEmploymentTypesUseCase', () => {
   let useCase: GetEmploymentTypesUseCase;

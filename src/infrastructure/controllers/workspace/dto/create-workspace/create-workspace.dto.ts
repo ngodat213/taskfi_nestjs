@@ -1,5 +1,6 @@
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
 
 export class CreateWorkspaceDto {
   @ApiProperty({ example: 'My Workspace' })

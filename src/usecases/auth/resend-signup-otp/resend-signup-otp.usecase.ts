@@ -1,6 +1,6 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class ResendSignupOtpUseCases {
   constructor(
@@ -23,7 +23,10 @@ export class ResendSignupOtpUseCases {
       });
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
+    const isDev = process.env.NODE_ENV === 'development';
+    const otp = isDev
+      ? '000000'
+      : Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
     await this.otpRepository.insert(email, otp, 'signup');
 
     return {

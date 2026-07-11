@@ -1,6 +1,8 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+
 import { Group } from '@/domain/model/group';
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import {

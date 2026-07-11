@@ -1,11 +1,13 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import { ISprintRepository } from '@/domain/repositories/sprintRepository.interface';
+
 import { Sprint } from '@/domain/model/sprint';
+import { ISprintRepository } from '@/domain/repositories/sprintRepository.interface';
 import {
-  SprintEntity,
   SprintDocument,
+  SprintEntity,
 } from '@/infrastructure/schemas/sprint.schema';
 
 @Injectable()

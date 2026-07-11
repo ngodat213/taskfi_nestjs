@@ -1,11 +1,11 @@
-import { Workspace } from '@/domain/model/workspace';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Role } from '@/domain/model/role';
+import { Workspace } from '@/domain/model/workspace';
+import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { Role } from '@/domain/model/role';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class CreateWorkspaceUseCase {
   constructor(

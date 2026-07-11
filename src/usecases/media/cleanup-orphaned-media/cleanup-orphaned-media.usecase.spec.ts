@@ -1,8 +1,9 @@
-import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
-import { IUploadService } from '@/domain/services/upload.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
-import { Media } from '@/domain/model/media';
 import { Logger } from '@nestjs/common';
+
+import { Media } from '@/domain/model/media';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IUploadService } from '@/domain/services/upload.interface';
+import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
 
 describe('CleanupOrphanedMediaUseCase', () => {
   let useCase: CleanupOrphanedMediaUseCase;

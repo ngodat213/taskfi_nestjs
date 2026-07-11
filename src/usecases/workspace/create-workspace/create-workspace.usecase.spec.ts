@@ -1,11 +1,11 @@
-import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { Workspace } from '@/domain/model/workspace';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
 
 describe('CreateWorkspaceUseCase', () => {
   let useCase: CreateWorkspaceUseCase;
@@ -45,6 +45,8 @@ describe('CreateWorkspaceUseCase', () => {
 
     memberRepo = {
       insert: jest.fn(),
+      update: jest.fn(),
+      getMemberStats: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),

@@ -1,6 +1,6 @@
-import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { Group } from '@/domain/model/group';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
 
 describe('DeleteGroupUseCase', () => {
   let useCase: DeleteGroupUseCase;

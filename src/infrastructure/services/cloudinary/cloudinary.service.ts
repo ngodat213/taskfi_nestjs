@@ -1,17 +1,19 @@
-import { Injectable } from '@nestjs/common';
 import {
-  v2 as cloudinary,
-  UploadApiResponse,
   UploadApiErrorResponse,
+  UploadApiResponse,
+  v2 as cloudinary,
 } from 'cloudinary';
 import * as streamifier from 'streamifier';
+
+import { Injectable } from '@nestjs/common';
+
 import { UploadConstants } from '@/domain/constants/upload.constants';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 import {
   IFile,
   IUploadResponse,
   IUploadService,
 } from '@/domain/services/upload.interface';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 
 @Injectable()
 export class CloudinaryService implements IUploadService {

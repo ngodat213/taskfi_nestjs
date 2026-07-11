@@ -1,6 +1,7 @@
-import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { Test, TestingModule } from '@nestjs/testing';
+
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 
 describe('GetIssueStatsUseCase', () => {
   let useCase: GetIssueStatsUseCase;

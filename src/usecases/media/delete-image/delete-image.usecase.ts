@@ -1,6 +1,6 @@
-import { IUploadService } from '@/domain/services/upload.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IUploadService } from '@/domain/services/upload.interface';
 
 export class DeleteImageUseCase {
   constructor(

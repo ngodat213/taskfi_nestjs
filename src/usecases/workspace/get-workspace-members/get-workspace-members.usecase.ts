@@ -1,9 +1,9 @@
-import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-member-response.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/common/workspace-member-response.dto';
 
 export class GetWorkspaceMembersUseCase {
   constructor(
@@ -41,7 +41,10 @@ export class GetWorkspaceMembersUseCase {
     const userIds = members.map((m) => m.userId);
     const users = await this.userRepository.findByIds(userIds);
 
-    const roles = await this.roleRepository.findByWorkspaceId(workspaceId);
+    const [stats, roles] = await Promise.all([
+      this.memberRepository.getMemberStats(workspaceId),
+      this.roleRepository.findByWorkspaceId(workspaceId),
+    ]);
 
     const mappedMembers = members.map((member) => {
       const user = users.find((u) => u.id === member.userId);
@@ -52,9 +55,16 @@ export class GetWorkspaceMembersUseCase {
         workspaceId: member.workspaceId,
         userId: member.userId,
         roleId: member.roleId,
-        username: user?.username ?? 'Unknown',
+        username: member.username ?? user?.username ?? 'Unknown',
         email: user?.email ?? 'Unknown',
         roleName: role?.name ?? 'Unknown',
+        phone: member.phone,
+        location: member.location,
+        jobTitle: member.jobTitle,
+        departmentId: member.departmentId,
+        employmentTypeId: member.employmentTypeId,
+        skills: member.skills,
+        personalNote: member.personalNote,
         createdAt: member.createdAt ?? new Date(),
       };
     });
@@ -69,6 +79,7 @@ export class GetWorkspaceMembersUseCase {
       totalPages,
       hasNextPage: page < totalPages,
       hasPreviousPage: page > 1,
+      meta: { stats },
     });
   }
 }

@@ -1,16 +1,17 @@
-import { applyDecorators, HttpCode, HttpStatus, Type } from '@nestjs/common';
+import { HttpCode, HttpStatus, Type, applyDecorators } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiInternalServerErrorResponse,
   ApiOperation,
   ApiResponse,
-  ApiBadRequestResponse,
-  ApiInternalServerErrorResponse,
-  ApiBearerAuth,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiExtraModels, getSchemaPath } from '@nestjs/swagger';
+
+import { PaginationDto } from '@/common/dto/pagination.dto';
 import { ErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/error-response.dto';
 import { UnauthorizedErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/unauthorized-error-response.dto';
-import { PaginationDto } from '@/common/dto/pagination.dto';
-import { getSchemaPath, ApiExtraModels } from '@nestjs/swagger';
 
 interface AuthEndpointOptions {
   summary: string;

@@ -1,3 +1,5 @@
+import { IsNotEmpty, IsString } from 'class-validator';
+
 import {
   Body,
   Controller,
@@ -12,33 +14,37 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
+import { PaginationDto } from '@/common/dto/pagination.dto';
+import { AuditLog } from '@/domain/model/audit-log';
+import { Comment } from '@/domain/model/comment';
+import { Issue } from '@/domain/model/issue';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { CreateIssueDto } from '@/infrastructure/controllers/issue/dto/request/create-issue.dto';
+import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
+import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
 import { UpdateIssueDto } from '@/infrastructure/controllers/issue/dto/request/update-issue.dto';
 import { IssueResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-response.dto';
-import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
-import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
 import { IssueStatsResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-stats-response.dto';
-import { PaginationDto } from '@/common/dto/pagination.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
 import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
-import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
+import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
+import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
+import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
 import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
-import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
-import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
-import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
-import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
-import { Issue } from '@/domain/model/issue';
-import { Comment } from '@/domain/model/comment';
-import { AuditLog } from '@/domain/model/audit-log';
-import { IsNotEmpty, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class AddCommentDto {
   @ApiProperty({ description: 'Comment body' })
@@ -46,12 +52,6 @@ export class AddCommentDto {
   @IsString()
   body!: string;
 }
-
-import {
-  RequirePermissions,
-  ResourceScope,
-} from '@/infrastructure/common/decorators/permissions.decorator';
-import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 
 @ApiTags('Issue')
 @Controller()

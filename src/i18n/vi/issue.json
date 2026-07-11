@@ -3,6 +3,7 @@
     "NOT_FOUND": "Không tìm thấy vấn đề",
     "TYPE_NOT_CONFIGURED": "Loại vấn đề chưa được cấu hình cho không gian làm việc này",
     "STATUS_NOT_CONFIGURED": "Trạng thái chưa được cấu hình cho không gian làm việc này",
-    "UPDATE_FAILED": "Cập nhật vấn đề thất bại"
+    "UPDATE_FAILED": "Cập nhật vấn đề thất bại",
+    "ASSIGNEE_NOT_IN_PROJECT": "Người được giao không thuộc dự án này"
   }
 }

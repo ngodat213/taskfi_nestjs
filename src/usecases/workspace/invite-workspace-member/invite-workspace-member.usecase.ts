@@ -1,8 +1,8 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class InviteWorkspaceMemberUseCase {
@@ -19,6 +19,14 @@ export class InviteWorkspaceMemberUseCase {
     inviterId: string,
     email: string,
     roleId: string,
+    username?: string,
+    phone?: string,
+    location?: string,
+    jobTitle?: string,
+    departmentId?: string,
+    employmentTypeId?: string,
+    skills?: string,
+    personalNote?: string,
   ): Promise<WorkspaceMember> {
     const workspace = await this.workspaceRepository.findById(workspaceId);
     if (!workspace) {
@@ -55,6 +63,14 @@ export class InviteWorkspaceMemberUseCase {
     member.workspaceId = workspaceId;
     member.userId = invitedUser.id!;
     member.roleId = roleId;
+    member.username = username;
+    member.phone = phone;
+    member.location = location;
+    member.jobTitle = jobTitle;
+    member.departmentId = departmentId;
+    member.employmentTypeId = employmentTypeId;
+    member.skills = skills;
+    member.personalNote = personalNote;
 
     const savedMember = await this.memberRepository.insert(member);
 

@@ -1,9 +1,11 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+
 import { Role } from '@/domain/model/role';
-import { RoleEntity, RoleDocument } from '@/infrastructure/schemas/role.schema';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { RoleDocument, RoleEntity } from '@/infrastructure/schemas/role.schema';
 
 @Injectable()
 export class RoleRepository implements IRoleRepository {

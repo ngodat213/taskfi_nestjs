@@ -1,9 +1,11 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+
 import { User } from '@/domain/model/user';
-import { UserEntity, UserDocument } from '@/infrastructure/schemas/user.schema';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { UserDocument, UserEntity } from '@/infrastructure/schemas/user.schema';
 
 @Injectable()
 export class UserRepository implements IUserRepository {

@@ -1,8 +1,10 @@
+import { HydratedDocument, Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, HydratedDocument } from 'mongoose';
-import { ICommentRepository } from '@/domain/repositories/commentRepository.interface';
+
 import { Comment } from '@/domain/model/comment';
+import { ICommentRepository } from '@/domain/repositories/commentRepository.interface';
 import { CommentEntity } from '@/infrastructure/schemas/comment.schema';
 
 @Injectable()

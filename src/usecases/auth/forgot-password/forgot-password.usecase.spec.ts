@@ -1,7 +1,7 @@
-import { ForgotPasswordUseCases } from '@/usecases/auth/forgot-password/forgot-password.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { User } from '@/domain/model/user';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { ForgotPasswordUseCases } from '@/usecases/auth/forgot-password/forgot-password.usecase';
 
 describe('ForgotPasswordUseCases', () => {
   let useCase: ForgotPasswordUseCases;

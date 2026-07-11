@@ -1,6 +1,8 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+
 import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import {
   TokenBlacklistDocument,

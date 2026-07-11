@@ -19,8 +19,18 @@ export class WorkspaceMemberResponseDto {
   phone?: string;
   @ApiProperty({ example: 'New York, USA', required: false })
   location?: string;
+  @ApiProperty({ example: 'https://example.com/avatar.png', required: false })
+  avatar_url?: string;
   @ApiProperty({ example: 'Software Engineer', required: false })
   jobTitle?: string;
+  @ApiProperty({ example: 'dept-123', required: false })
+  departmentId?: string;
+  @ApiProperty({ example: 'empType-123', required: false })
+  employmentTypeId?: string;
+  @ApiProperty({ example: 'Node.js, React', required: false })
+  skills?: string;
+  @ApiProperty({ example: 'Some note', required: false })
+  personalNote?: string;
   @ApiProperty({ example: 'Engineering', required: false })
   department?: string;
   @ApiProperty({ example: 'active', required: false })

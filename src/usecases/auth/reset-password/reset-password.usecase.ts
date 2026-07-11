@@ -1,7 +1,7 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class ResetPasswordUseCases {
   constructor(

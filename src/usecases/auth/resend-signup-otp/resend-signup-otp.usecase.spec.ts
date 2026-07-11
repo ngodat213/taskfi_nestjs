@@ -1,8 +1,8 @@
-import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
 
 describe('ResendSignupOtpUseCases', () => {
   let useCase: ResendSignupOtpUseCases;

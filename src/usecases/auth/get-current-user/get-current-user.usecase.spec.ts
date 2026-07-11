@@ -1,7 +1,7 @@
-import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
 
 describe('GetCurrentUserUseCases', () => {
   let useCase: GetCurrentUserUseCases;

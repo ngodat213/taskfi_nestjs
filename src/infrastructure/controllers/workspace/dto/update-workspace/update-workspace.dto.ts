@@ -1,5 +1,6 @@
+import { IsOptional, IsString } from 'class-validator';
+
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional } from 'class-validator';
 
 export class UpdateWorkspaceDto {
   @ApiProperty({ example: 'Updated Workspace Name', required: false })

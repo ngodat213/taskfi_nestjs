@@ -1,8 +1,9 @@
-import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
+import { NotFoundException } from '@nestjs/common';
+
+import { Team } from '@/domain/model/team';
 import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { NotFoundException } from '@nestjs/common';
-import { Team } from '@/domain/model/team';
+import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
 
 describe('DeleteTeamUseCase', () => {
   let useCase: DeleteTeamUseCase;

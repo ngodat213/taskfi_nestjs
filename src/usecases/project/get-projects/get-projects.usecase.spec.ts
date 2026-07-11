@@ -1,13 +1,13 @@
-import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
-import { Project } from '@/domain/model/project';
 import { Group } from '@/domain/model/group';
+import { Project } from '@/domain/model/project';
 import { Workspace } from '@/domain/model/workspace';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
 
 describe('GetProjectsUseCase', () => {
   let useCase: GetProjectsUseCase;
@@ -41,12 +41,14 @@ describe('GetProjectsUseCase', () => {
 
     memberRepoMock = {
       insert: jest.fn(),
+      update: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),
       deleteByWorkspaceAndUser: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
+      getMemberStats: jest.fn(),
     };
 
     groupRepoMock = {

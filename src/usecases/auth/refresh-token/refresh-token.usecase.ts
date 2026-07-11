@@ -1,8 +1,8 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
 import { IJwtService } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
+import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class RefreshTokenUseCases {
   constructor(

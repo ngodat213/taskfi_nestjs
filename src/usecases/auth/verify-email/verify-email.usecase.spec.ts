@@ -1,8 +1,8 @@
-import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
+import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
 
 describe('VerifyEmailUseCases', () => {
   let useCase: VerifyEmailUseCases;

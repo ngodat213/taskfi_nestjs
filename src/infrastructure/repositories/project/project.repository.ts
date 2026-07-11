@@ -1,12 +1,14 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+
+import { Project } from '@/domain/model/project';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import {
-  ProjectEntity,
   ProjectDocument,
+  ProjectEntity,
 } from '@/infrastructure/schemas/project.schema';
-import { Project } from '@/domain/model/project';
 
 @Injectable()
 export class ProjectRepository implements IProjectRepository {

@@ -1,11 +1,13 @@
+import { Response } from 'express';
+
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { Response } from 'express';
+
 import { ApiResponseDto } from '@/common/dto/api-response.dto';
 
 @Catch()
@@ -17,6 +19,24 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let errorCode = 'internal_error';
+
+    // Set a more appropriate default error code based on the exception type if possible
+    if (exception instanceof HttpException) {
+      status = exception.getStatus();
+      if (status === HttpStatus.UNAUTHORIZED) {
+        errorCode = 'unauthorized';
+      }
+      if (status === HttpStatus.BAD_REQUEST) {
+        errorCode = 'bad_request';
+      }
+      if (status === HttpStatus.FORBIDDEN) {
+        errorCode = 'forbidden';
+      }
+      if (status === HttpStatus.NOT_FOUND) {
+        errorCode = 'not_found';
+      }
+    }
+
     let validationErrors: Record<string, string[]> | undefined;
 
     if (exception instanceof HttpException) {
@@ -53,6 +73,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const errorResponse = new ApiResponseDto({
       success: false,
+      statusCode: status,
       message,
       errorCode,
       validationErrors,

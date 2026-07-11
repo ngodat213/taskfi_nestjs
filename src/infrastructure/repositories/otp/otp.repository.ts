@@ -1,6 +1,8 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { OtpDocument, OtpEntity } from '@/infrastructure/schemas/otp.schema';
 

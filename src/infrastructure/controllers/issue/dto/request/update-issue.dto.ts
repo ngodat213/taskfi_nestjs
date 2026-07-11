@@ -1,11 +1,12 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsOptional,
-  IsString,
-  IsNumber,
   IsArray,
   IsDateString,
+  IsNumber,
+  IsOptional,
+  IsString,
 } from 'class-validator';
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateIssueDto {
   @ApiPropertyOptional()

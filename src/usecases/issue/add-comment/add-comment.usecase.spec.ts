@@ -1,9 +1,10 @@
-import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
-import { ICommentRepository } from '@/domain/repositories/commentRepository.interface';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { NotFoundException } from '@nestjs/common';
+
 import { Comment } from '@/domain/model/comment';
 import { Issue } from '@/domain/model/issue';
-import { NotFoundException } from '@nestjs/common';
+import { ICommentRepository } from '@/domain/repositories/commentRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
 
 describe('AddCommentUseCases', () => {
   let useCase: AddCommentUseCases;

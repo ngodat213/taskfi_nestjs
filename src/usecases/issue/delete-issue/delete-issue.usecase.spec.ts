@@ -1,8 +1,9 @@
-import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { NotFoundException } from '@nestjs/common';
+
 import { Issue } from '@/domain/model/issue';
 import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
-import { NotFoundException } from '@nestjs/common';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
 
 describe('DeleteIssueUseCase', () => {
   let useCase: DeleteIssueUseCase;

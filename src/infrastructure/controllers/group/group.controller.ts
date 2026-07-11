@@ -1,35 +1,36 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Put,
-  Delete,
-  Param,
   Body,
-  UseGuards,
+  Controller,
+  Delete,
+  Get,
   Inject,
-  Req,
+  Param,
+  Post,
+  Put,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
-import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
-import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
-import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
-import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+
 import { Group } from '@/domain/model/group';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import {
   RequirePermissions,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { CreateGroupDto } from '@/infrastructure/controllers/group/dto/request/create-group.dto';
 import { UpdateGroupDto } from '@/infrastructure/controllers/group/dto/request/update-group.dto';
 import { GroupResponseDto } from '@/infrastructure/controllers/group/dto/response/group-response.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
+import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
+import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
+import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
+import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.usecase';
 
 @ApiTags('Groups')
 @ApiBearerAuth()

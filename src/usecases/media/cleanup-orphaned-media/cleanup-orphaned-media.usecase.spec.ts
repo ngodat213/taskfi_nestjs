@@ -20,6 +20,7 @@ describe('CleanupOrphanedMediaUseCase', () => {
       findPendingBeforeDate: jest.fn(),
       updateStatusByUrl: jest.fn(),
       deleteById: jest.fn(),
+      findByPublicId: jest.fn(),
     };
 
     useCase = new CleanupOrphanedMediaUseCase(uploadServiceMock, mediaRepoMock);

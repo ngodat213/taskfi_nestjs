@@ -1,0 +1,32 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { StatusConfigDto } from '../request/status-config.dto';
+import { IssueTypeConfigDto } from '../request/issue-type-config.dto';
+
+export class WorkspaceConfigResponseDto {
+  @ApiProperty({ description: 'The ID of the workspace' })
+  workspaceId!: string;
+
+  @ApiProperty({
+    description: 'List of custom statuses configured for the workspace',
+    type: [StatusConfigDto],
+  })
+  statuses!: StatusConfigDto[];
+
+  @ApiProperty({
+    description: 'List of custom issue types configured for the workspace',
+    type: [IssueTypeConfigDto],
+  })
+  issueTypes!: IssueTypeConfigDto[];
+
+  @ApiProperty({
+    description: 'The creation date of the configuration',
+    required: false,
+  })
+  createdAt?: Date;
+
+  @ApiProperty({
+    description: 'The last update date of the configuration',
+    required: false,
+  })
+  updatedAt?: Date;
+}

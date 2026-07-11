@@ -9,14 +9,14 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { LoginDto } from '@/infrastructure/controllers/auth/dto/login.dto';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up.dto';
-import { RefreshTokenDto } from '@/infrastructure/controllers/auth/dto/refresh-token.dto';
-import { ForgotPasswordDto } from '@/infrastructure/controllers/auth/dto/forgot-password.dto';
-import { PasswordResetDto } from '@/infrastructure/controllers/auth/dto/password-reset.dto';
-import { VerifySignupOtpDto } from '@/infrastructure/controllers/auth/dto/verify-signup-otp.dto';
-import { ResendSignupOtpDto } from '@/infrastructure/controllers/auth/dto/resend-signup-otp.dto';
-import { RegisterFcmDto } from '@/infrastructure/controllers/auth/dto/register-fcm.dto';
+import { LoginDto } from '@/infrastructure/controllers/auth/dto/request/login.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
+import { RefreshTokenDto } from '@/infrastructure/controllers/auth/dto/request/refresh-token.dto';
+import { ForgotPasswordDto } from '@/infrastructure/controllers/auth/dto/request/forgot-password.dto';
+import { PasswordResetDto } from '@/infrastructure/controllers/auth/dto/request/password-reset.dto';
+import { VerifySignupOtpDto } from '@/infrastructure/controllers/auth/dto/request/verify-signup-otp.dto';
+import { ResendSignupOtpDto } from '@/infrastructure/controllers/auth/dto/request/resend-signup-otp.dto';
+import { RegisterFcmDto } from '@/infrastructure/controllers/auth/dto/request/register-fcm.dto';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
@@ -35,27 +35,24 @@ import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-acc
 
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { ApiTags, ApiHeader } from '@nestjs/swagger';
-
-import {
-  TokenResponseDto,
-  SignupResponseDto,
-  StatusMessageResponseDto,
-  StatusResponseDto,
-  UserResponseDto,
-  WrappedTokenResponseDto,
-  WrappedSignupResponseDto,
-  WrappedStatusMessageResponseDto,
-  WrappedStatusResponseDto,
-  WrappedUserResponseDto,
-  LoginErrorResponseDto,
-  SignupErrorResponseDto,
-  VerifyEmailErrorResponseDto,
-  ResendOtpErrorResponseDto,
-  RefreshErrorResponseDto,
-  ForgotPasswordErrorResponseDto,
-  ResetPasswordErrorResponseDto,
-  FcmErrorResponseDto,
-} from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { TokenResponseDto } from '@/infrastructure/controllers/auth/dto/response/token-response.dto';
+import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/response/signup-response.dto';
+import { StatusMessageResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-message-response.dto';
+import { StatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-response.dto';
+import { UserResponseDto } from '@/infrastructure/controllers/auth/dto/response/user-response.dto';
+import { WrappedTokenResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-token-response.dto';
+import { WrappedSignupResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-signup-response.dto';
+import { WrappedStatusMessageResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-message-response.dto';
+import { WrappedStatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-response.dto';
+import { WrappedUserResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-user-response.dto';
+import { LoginErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/login-error-response.dto';
+import { SignupErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/signup-error-response.dto';
+import { VerifyEmailErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/verify-email-error-response.dto';
+import { ResendOtpErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/resend-otp-error-response.dto';
+import { RefreshErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/refresh-error-response.dto';
+import { ForgotPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/forgot-password-error-response.dto';
+import { ResetPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/reset-password-error-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 
 @ApiTags('auth')
 @ApiHeader({

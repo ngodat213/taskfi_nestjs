@@ -1,0 +1,30 @@
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { WorkspaceConfig } from '@/domain/model/workspace-config';
+import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
+
+export class UpdateWorkspaceConfigUseCase {
+  constructor(
+    private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
+    private readonly exceptionsService: IException,
+  ) {}
+
+  async execute(
+    userId: string,
+    workspaceId: string,
+    data: UpdateWorkspaceConfigDto,
+  ): Promise<WorkspaceConfig> {
+    const configData: Partial<WorkspaceConfig> = {};
+    if (data.statuses !== undefined) {
+      configData.statuses = data.statuses;
+    }
+    if (data.issueTypes !== undefined) {
+      configData.issueTypes = data.issueTypes;
+    }
+
+    return await this.workspaceConfigRepository.createOrUpdate(
+      workspaceId,
+      configData,
+    );
+  }
+}

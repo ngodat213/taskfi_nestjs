@@ -59,7 +59,7 @@ export class TeamRepository implements ITeamRepository {
           description: team.description,
           lead_id: team.leadId,
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
     if (!updated) {

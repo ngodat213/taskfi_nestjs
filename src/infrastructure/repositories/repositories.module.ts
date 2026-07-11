@@ -55,8 +55,8 @@ import {
 import { WorkspaceRepository } from '@/infrastructure/repositories/workspace/workspace.repository';
 import { TeamEntity, TeamSchema } from '@/infrastructure/schemas/team.schema';
 import {
-  MediaEntity,
-  MediaSchema,
+  MediaAsset,
+  MediaAssetSchema,
 } from '@/infrastructure/schemas/media.schema';
 import {
   SprintEntity,
@@ -85,7 +85,7 @@ import { ProjectMemberRepository } from '@/infrastructure/repositories/project-m
       { name: OtpEntity.name, schema: OtpSchema },
       { name: TokenBlacklistEntity.name, schema: TokenBlacklistSchema },
       { name: TeamEntity.name, schema: TeamSchema },
-      { name: MediaEntity.name, schema: MediaSchema },
+      { name: MediaAsset.name, schema: MediaAssetSchema },
       { name: SprintEntity.name, schema: SprintSchema },
       { name: ProjectEntity.name, schema: ProjectSchema },
       { name: IssueEntity.name, schema: IssueSchema },

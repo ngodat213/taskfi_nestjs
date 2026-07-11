@@ -4,5 +4,6 @@ export interface IMediaRepository {
   create(media: Media): Promise<Media>;
   updateStatusByUrl(url: string, status: 'PENDING' | 'USED'): Promise<void>;
   findPendingBeforeDate(date: Date): Promise<Media[]>;
+  findByPublicId(publicId: string): Promise<Media | null>;
   deleteById(id: string): Promise<void>;
 }

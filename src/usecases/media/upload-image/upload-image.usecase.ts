@@ -23,15 +23,22 @@ export class UploadImageUseCase {
       const media = new Media();
       media.url = response.url;
       media.publicId = response.publicId;
+      media.resourceType = response.resourceType;
+      media.format = response.format;
+      media.width = response.width;
+      media.height = response.height;
+      media.bytes = response.bytes;
+      media.duration = response.duration;
+      media.folder = response.folder;
       media.status = 'PENDING';
-      media.userId = userId;
+      media.uploadedBy = userId;
 
       return await this.mediaRepository.create(media);
     } catch (error: unknown) {
       this.exceptionsService.badRequestException({
         message: 'media.error.UPLOAD_FAILED',
       });
-      throw error; // unreachable due to exceptionsService throwing
+      throw error;
     }
   }
 }

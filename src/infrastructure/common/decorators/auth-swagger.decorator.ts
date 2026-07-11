@@ -7,10 +7,8 @@ import {
   ApiBearerAuth,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import {
-  ErrorResponseDto,
-  UnauthorizedErrorResponseDto,
-} from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { ErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/error-response.dto';
+import { UnauthorizedErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/unauthorized-error-response.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { getSchemaPath, ApiExtraModels } from '@nestjs/swagger';
 

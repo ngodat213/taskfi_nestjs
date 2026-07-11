@@ -67,7 +67,7 @@ export class UserRepository implements IUserRepository {
 
   async update(id: string, userData: Partial<User>): Promise<User | null> {
     const updated = await this.userModel
-      .findByIdAndUpdate(id, userData, { new: true })
+      .findByIdAndUpdate(id, userData, { returnDocument: 'after' })
       .exec();
     return updated ? this.toDomain(updated) : null;
   }

@@ -14,6 +14,9 @@ export class GroupEntity {
   @Prop({ type: String })
   description?: string;
 
+  @Prop({ type: String })
+  logo_url?: string;
+
   @Prop({ type: Date })
   deleted_at?: Date;
 

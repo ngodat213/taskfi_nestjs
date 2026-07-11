@@ -8,6 +8,12 @@ export class WorkspaceEntity {
   @Prop({ required: true })
   name!: string;
 
+  @Prop({ type: String, ref: 'UserEntity', required: true })
+  ownerId!: string;
+
+  @Prop()
+  description?: string;
+
   @Prop()
   logo_url?: string;
 

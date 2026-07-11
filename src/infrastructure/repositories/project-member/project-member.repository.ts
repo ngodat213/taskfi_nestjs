@@ -73,7 +73,11 @@ export class ProjectMemberRepository implements IProjectMemberRepository {
     newRoleId: string,
   ): Promise<ProjectMember> {
     const updated = await this.projectMemberModel
-      .findByIdAndUpdate(memberId, { role_id: newRoleId }, { new: true })
+      .findByIdAndUpdate(
+        memberId,
+        { role_id: newRoleId },
+        { returnDocument: 'after' },
+      )
       .exec();
     if (!updated) {
       throw new Error('project_member.error.NOT_FOUND');

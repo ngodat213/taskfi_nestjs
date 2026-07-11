@@ -30,6 +30,7 @@ describe('CreateWorkspaceUseCase', () => {
       updateStatusByUrl: jest.fn(),
       findPendingBeforeDate: jest.fn(),
       deleteById: jest.fn(),
+      findByPublicId: jest.fn(),
     };
 
     roleRepo = {

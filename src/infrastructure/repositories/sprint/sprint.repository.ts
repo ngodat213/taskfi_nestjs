@@ -41,7 +41,7 @@ export class SprintRepository implements ISprintRepository {
       .findOneAndUpdate(
         { _id: new Types.ObjectId(sprintId), state: 'future' },
         { $set: { state: 'active', start_date: startDate } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
     return doc ? this.mapToDomain(doc) : null;

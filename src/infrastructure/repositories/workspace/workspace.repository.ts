@@ -19,9 +19,11 @@ export class WorkspaceRepository implements IWorkspaceRepository {
     const workspace = new Workspace();
     workspace.id = doc._id.toString();
     workspace.name = doc.name;
+    workspace.ownerId = doc.ownerId;
+    workspace.description = doc.description;
     workspace.logoUrl = doc.logo_url;
-    workspace.createdAt = doc.createdAt as Date;
-    workspace.updatedAt = doc.updatedAt as Date;
+    workspace.createdAt = doc.createdAt;
+    workspace.updatedAt = doc.updatedAt;
     workspace.deletedAt = doc.deletedAt;
     return workspace;
   }
@@ -29,6 +31,8 @@ export class WorkspaceRepository implements IWorkspaceRepository {
   async insert(workspace: Workspace): Promise<Workspace> {
     const created = new this.workspaceModel({
       name: workspace.name,
+      ownerId: workspace.ownerId,
+      description: workspace.description,
       logo_url: workspace.logoUrl,
     });
     const saved = await created.save();
@@ -86,9 +90,10 @@ export class WorkspaceRepository implements IWorkspaceRepository {
         workspace.id,
         {
           name: workspace.name,
+          description: workspace.description,
           logo_url: workspace.logoUrl,
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
     if (!updated) {

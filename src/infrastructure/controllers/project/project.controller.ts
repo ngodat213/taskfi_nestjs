@@ -16,14 +16,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/auth-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import {
-  CreateProjectDto,
-  UpdateProjectDto,
-  ProjectResponseDto,
-  GetProjectsQueryDto,
-} from '@/infrastructure/controllers/project/dto/project.dto';
 import { Project } from '@/domain/model/project';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
@@ -33,10 +27,20 @@ import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-p
 import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
 import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
 import { Sprint } from '@/domain/model/sprint';
+import { CreateProjectDto } from '@/infrastructure/controllers/project/dto/request/create-project.dto';
+import { UpdateProjectDto } from '@/infrastructure/controllers/project/dto/request/update-project.dto';
+import { ProjectResponseDto } from '@/infrastructure/controllers/project/dto/response/project-response.dto';
+import { GetProjectsQueryDto } from '@/infrastructure/controllers/project/dto/request/get-projects-query.dto';
+
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 
 @ApiTags('Project')
 @Controller()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class ProjectController {
   constructor(
     @Inject(UsecasesProxyModule.CREATE_PROJECT_PROXY)
@@ -79,6 +83,8 @@ export class ProjectController {
     isProtected: true,
   })
   @Post('groups/:groupId/projects')
+  // We cannot easily check project permission since project is not created yet. It requires workspace:update.
+  // Wait, groupId implies we need group or workspace scope.
   async createProject(
     @Param('groupId') groupId: string,
     @Body() dto: CreateProjectDto,
@@ -161,13 +167,16 @@ export class ProjectController {
     isProtected: true,
   })
   @Put('projects/:id')
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'id',
+    permissions: ['project:update'],
+  })
   async updateProject(
     @Param('id') id: string,
     @Body() dto: UpdateProjectDto,
-    @Request() req: RequestWithUser,
   ): Promise<ProjectResponseDto> {
     const project = await this.updateProjectUseCase.execute(
-      req.user.id,
       id,
       dto.name,
       dto.projectType,
@@ -187,11 +196,13 @@ export class ProjectController {
     isProtected: true,
   })
   @Delete('projects/:id')
-  async deleteProject(
-    @Param('id') id: string,
-    @Request() req: RequestWithUser,
-  ): Promise<void> {
-    await this.deleteProjectUseCase.execute(req.user.id, id);
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'id',
+    permissions: ['project:delete'],
+  })
+  async deleteProject(@Param('id') id: string): Promise<void> {
+    await this.deleteProjectUseCase.execute(id);
   }
 
   @Post(':projectId/boards/:boardId/sprints/:sprintId/start')

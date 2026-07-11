@@ -1,9 +1,10 @@
 export class Workspace {
-  id: string;
-  name: string;
+  id?: string;
+  name!: string;
+  ownerId!: string;
+  description?: string;
   logoUrl?: string;
-  ownerId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
   deletedAt?: Date;
 }

@@ -3,7 +3,7 @@ import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
 import { User } from '@/domain/model/user';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
 
 export class SignupUseCases {
   constructor(

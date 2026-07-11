@@ -11,6 +11,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthController } from '@/infrastructure/controllers/auth/auth.controller';
 import { WorkspaceController } from '@/infrastructure/controllers/workspace/workspace.controller';
+import { WorkspaceConfigController } from '@/infrastructure/controllers/workspace-config/workspace-config.controller';
 import { GroupController } from '@/infrastructure/controllers/group/group.controller';
 import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
 import { TeamController } from '@/infrastructure/controllers/team/team.controller';
@@ -24,6 +25,7 @@ import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinar
 import { MediaCronService } from '@/infrastructure/cron/media-cron.service';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
+import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
 
 @Module({
   imports: [
@@ -33,6 +35,7 @@ import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strate
     CloudinaryModule,
     UsecasesProxyModule.register(),
     ScheduleModule.forRoot(),
+    RedisCacheModule,
     JwtStrategyModule,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -72,6 +75,7 @@ import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strate
   controllers: [
     AuthController,
     WorkspaceController,
+    WorkspaceConfigController,
     GroupController,
     ProjectController,
     TeamController,

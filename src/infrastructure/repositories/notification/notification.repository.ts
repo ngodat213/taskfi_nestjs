@@ -76,7 +76,11 @@ export class NotificationRepository implements INotificationRepository {
 
   async markAsRead(id: string): Promise<Notification | null> {
     const doc = await this.notificationModel
-      .findByIdAndUpdate(id, { $set: { is_read: true } }, { new: true })
+      .findByIdAndUpdate(
+        id,
+        { $set: { is_read: true } },
+        { returnDocument: 'after' },
+      )
       .exec();
     return doc ? this.mapToDomain(doc) : null;
   }

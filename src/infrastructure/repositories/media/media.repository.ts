@@ -4,24 +4,31 @@ import { Model } from 'mongoose';
 import { Media } from '@/domain/model/media';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import {
-  MediaEntity,
-  MediaDocument,
+  MediaAsset,
+  MediaAssetDocument,
 } from '@/infrastructure/schemas/media.schema';
 
 @Injectable()
 export class MediaRepository implements IMediaRepository {
   constructor(
-    @InjectModel(MediaEntity.name)
-    private readonly mediaModel: Model<MediaDocument>,
+    @InjectModel(MediaAsset.name)
+    private readonly mediaModel: Model<MediaAssetDocument>,
   ) {}
 
-  private toDomain(doc: MediaDocument): Media {
+  private toDomain(doc: MediaAssetDocument): Media {
     const media = new Media();
     media.id = doc._id.toString();
+    media.publicId = doc.publicId;
     media.url = doc.url;
-    media.publicId = doc.public_id;
+    media.resourceType = doc.resourceType;
+    media.format = doc.format;
+    media.width = doc.width;
+    media.height = doc.height;
+    media.bytes = doc.bytes;
+    media.duration = doc.duration;
+    media.folder = doc.folder;
+    media.uploadedBy = doc.uploadedBy.toString();
     media.status = doc.status;
-    media.userId = doc.user_id.toString();
     media.createdAt = doc.createdAt;
     media.updatedAt = doc.updatedAt;
     return media;
@@ -29,10 +36,17 @@ export class MediaRepository implements IMediaRepository {
 
   async create(media: Media): Promise<Media> {
     const createdMedia = new this.mediaModel({
+      publicId: media.publicId,
       url: media.url,
-      public_id: media.publicId,
+      resourceType: media.resourceType,
+      format: media.format,
+      width: media.width,
+      height: media.height,
+      bytes: media.bytes,
+      duration: media.duration,
+      folder: media.folder,
+      uploadedBy: media.uploadedBy,
       status: media.status,
-      user_id: media.userId,
     });
     const saved = await createdMedia.save();
     return this.toDomain(saved);
@@ -50,6 +64,11 @@ export class MediaRepository implements IMediaRepository {
       .find({ status: 'PENDING', createdAt: { $lt: date } })
       .exec();
     return docs.map((doc) => this.toDomain(doc));
+  }
+
+  async findByPublicId(publicId: string): Promise<Media | null> {
+    const doc = await this.mediaModel.findOne({ publicId }).exec();
+    return doc ? this.toDomain(doc) : null;
   }
 
   async deleteById(id: string): Promise<void> {

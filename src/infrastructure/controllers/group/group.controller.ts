@@ -11,13 +11,7 @@ import {
   Req,
   Query,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiBearerAuth,
-  ApiResponse,
-  ApiProperty,
-} from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { CreateGroupUseCase } from '@/usecases/group/create-group/create-group.usecase';
@@ -25,45 +19,13 @@ import { UpdateGroupUseCase } from '@/usecases/group/update-group/update-group.u
 import { DeleteGroupUseCase } from '@/usecases/group/delete-group/delete-group.usecase';
 import { GetGroupsUseCase } from '@/usecases/group/get-groups/get-groups.usecase';
 import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { Group } from '@/domain/model/group';
-
-export class CreateGroupDto {
-  @ApiProperty({ example: 'My Group', description: 'Name of the group' })
-  @IsString()
-  @IsNotEmpty()
-  name!: string;
-
-  @ApiProperty({
-    example: 'Description for group',
-    description: 'Group description',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  description?: string;
-}
-
-export class UpdateGroupDto {
-  @ApiProperty({
-    example: 'Updated Group',
-    description: 'Name of the group',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  name?: string;
-
-  @ApiProperty({
-    example: 'Updated description',
-    description: 'Group description',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  description?: string;
-}
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { CreateGroupDto } from '@/infrastructure/controllers/group/dto/request/create-group.dto';
+import { UpdateGroupDto } from '@/infrastructure/controllers/group/dto/request/update-group.dto';
+import { GroupResponseDto } from '@/infrastructure/controllers/group/dto/response/group-response.dto';
 
 @ApiTags('Groups')
 @ApiBearerAuth()
@@ -83,57 +45,103 @@ export class GroupController {
     private readonly getGroupUseCase: GetGroupUseCase,
   ) {}
 
+  private mapToDto(group: Group): GroupResponseDto {
+    return {
+      id: group.id ?? '',
+      workspaceId: group.workspaceId,
+      name: group.name,
+      description: group.description,
+      logoUrl: group.logoUrl,
+      createdAt: group.createdAt ?? new Date(),
+      updatedAt: group.updatedAt ?? new Date(),
+    };
+  }
+
   @Post()
-  @ApiOperation({ summary: 'Create a new group in a workspace' })
-  @ApiResponse({ status: 201, description: 'Group created' })
+  @AuthEndpoint({
+    summary: 'Create a new group in a workspace',
+    responseType: GroupResponseDto,
+    responseDesc: 'Group created',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
   async createGroup(
     @Param('workspaceId') workspaceId: string,
     @Body() body: CreateGroupDto,
     @Req() _req: RequestWithUser,
-  ): Promise<Group> {
-    // Ideally we should validate user's permission in workspace
-    return this.createGroupUseCase.execute(
+  ): Promise<GroupResponseDto> {
+    const group = await this.createGroupUseCase.execute(
       workspaceId,
       body.name,
       body.description,
+      body.logoUrl,
     );
+    return this.mapToDto(group);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all groups in a workspace' })
+  @AuthEndpoint({
+    summary: 'Get all groups in a workspace',
+    responseType: [GroupResponseDto],
+    responseDesc: 'List of groups',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @ApiQuery({ name: 'search', required: false, type: String })
   async getGroups(
     @Param('workspaceId') workspaceId: string,
     @Query('search') search?: string,
     @Req() _req?: RequestWithUser,
-  ): Promise<Group[]> {
-    return this.getGroupsUseCase.execute(workspaceId, search);
+  ): Promise<GroupResponseDto[]> {
+    const groups = await this.getGroupsUseCase.execute(workspaceId, search);
+    return groups.map((g) => this.mapToDto(g));
   }
 
   @Get(':groupId')
-  @ApiOperation({ summary: 'Get group details' })
+  @AuthEndpoint({
+    summary: 'Get group details',
+    responseType: GroupResponseDto,
+    responseDesc: 'Group details',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
   async getGroup(
     @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
-  ): Promise<Group | null> {
-    return this.getGroupUseCase.execute(groupId);
+  ): Promise<GroupResponseDto> {
+    const group = await this.getGroupUseCase.execute(groupId);
+    return this.mapToDto(group);
   }
 
   @Put(':groupId')
-  @ApiOperation({ summary: 'Update a group' })
+  @AuthEndpoint({
+    summary: 'Update a group',
+    responseType: GroupResponseDto,
+    responseDesc: 'Group updated',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
   async updateGroup(
     @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
     @Body() body: UpdateGroupDto,
-  ): Promise<Group> {
-    return this.updateGroupUseCase.execute(
+  ): Promise<GroupResponseDto> {
+    const group = await this.updateGroupUseCase.execute(
       groupId,
       body.name,
       body.description,
+      body.logoUrl,
     );
+    return this.mapToDto(group);
   }
 
   @Delete(':groupId')
-  @ApiOperation({ summary: 'Delete a group' })
+  @AuthEndpoint({
+    summary: 'Delete a group',
+    responseDesc: 'Group deleted',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
   async deleteGroup(
     @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,

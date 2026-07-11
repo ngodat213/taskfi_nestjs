@@ -10,11 +10,13 @@ export class CreateGroupUseCase {
     workspaceId: string,
     name: string,
     description?: string,
+    logoUrl?: string,
   ): Promise<Group> {
     const group = new Group();
     group.workspaceId = workspaceId;
     group.name = name;
     group.description = description;
+    group.logoUrl = logoUrl;
 
     return this.groupRepository.insert(group);
   }

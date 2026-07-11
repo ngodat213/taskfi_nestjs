@@ -54,7 +54,7 @@ export class WorkspaceConfigRepositoryImpl implements IWorkspaceConfigRepository
       .findOneAndUpdate(
         { workspace_id: workspaceId },
         { $set: updateData },
-        { new: true, upsert: true },
+        { returnDocument: 'after', upsert: true },
       )
       .exec();
 

@@ -16,23 +16,6 @@ export class UpdateRoleUseCase {
     userId: string,
     data: Partial<Pick<Role, 'name' | 'description' | 'permissions' | 'scope'>>,
   ): Promise<Role> {
-    const member = await this.memberRepository.findByWorkspaceAndUser(
-      workspaceId,
-      userId,
-    );
-    if (!member) {
-      this.exceptionsService.forbiddenException({
-        message: 'workspace.error.NOT_MEMBER',
-      });
-    }
-
-    const userRole = await this.roleRepository.findById(member.roleId);
-    if (!userRole || !userRole.permissions.includes('workspace:update')) {
-      this.exceptionsService.forbiddenException({
-        message: 'role.error.FORBIDDEN_UPDATE',
-      });
-    }
-
     const targetRole = await this.roleRepository.findById(roleId);
     if (!targetRole || targetRole.workspaceId !== workspaceId) {
       this.exceptionsService.notFoundException({

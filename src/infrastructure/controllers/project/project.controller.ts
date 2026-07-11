@@ -175,10 +175,8 @@ export class ProjectController {
   async updateProject(
     @Param('id') id: string,
     @Body() dto: UpdateProjectDto,
-    @Request() req: RequestWithUser,
   ): Promise<ProjectResponseDto> {
     const project = await this.updateProjectUseCase.execute(
-      req.user.id,
       id,
       dto.name,
       dto.projectType,
@@ -203,11 +201,8 @@ export class ProjectController {
     paramKey: 'id',
     permissions: ['project:delete'],
   })
-  async deleteProject(
-    @Param('id') id: string,
-    @Request() req: RequestWithUser,
-  ): Promise<void> {
-    await this.deleteProjectUseCase.execute(req.user.id, id);
+  async deleteProject(@Param('id') id: string): Promise<void> {
+    await this.deleteProjectUseCase.execute(id);
   }
 
   @Post(':projectId/boards/:boardId/sprints/:sprintId/start')

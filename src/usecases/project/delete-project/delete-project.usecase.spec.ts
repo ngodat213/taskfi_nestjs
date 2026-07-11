@@ -1,7 +1,5 @@
 import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Project } from '@/domain/model/project';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
@@ -10,8 +8,6 @@ import { Role } from '@/domain/model/role';
 describe('DeleteProjectUseCase', () => {
   let useCase: DeleteProjectUseCase;
   let projectRepoMock: jest.Mocked<IProjectRepository>;
-  let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
-  let roleRepoMock: jest.Mocked<IRoleRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
 
   beforeEach(() => {
@@ -27,26 +23,6 @@ describe('DeleteProjectUseCase', () => {
       incrementIssueCount: jest.fn(),
     };
 
-    memberRepoMock = {
-      insert: jest.fn(),
-      findByWorkspaceAndUser: jest.fn(),
-      findByUser: jest.fn(),
-      findByRole: jest.fn(),
-      deleteByWorkspaceAndUser: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      findWithPagination: jest.fn(),
-    };
-
-    roleRepoMock = {
-      insert: jest.fn(),
-      findById: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      findWithPagination: jest.fn(),
-      update: jest.fn(),
-      deleteById: jest.fn(),
-      findByName: jest.fn(),
-    };
-
     exceptionsServiceMock = {
       badRequestException: jest.fn().mockImplementation(() => {
         throw new Error('Bad Request');
@@ -59,12 +35,7 @@ describe('DeleteProjectUseCase', () => {
       }),
     } as unknown as jest.Mocked<IException>;
 
-    useCase = new DeleteProjectUseCase(
-      projectRepoMock,
-      memberRepoMock,
-      roleRepoMock,
-      exceptionsServiceMock,
-    );
+    useCase = new DeleteProjectUseCase(projectRepoMock, exceptionsServiceMock);
   });
 
   afterEach(() => {
@@ -90,11 +61,10 @@ describe('DeleteProjectUseCase', () => {
     role.permissions = ['workspace:update']; // Often delete requires higher perm, mock what exists
 
     projectRepoMock.findById.mockResolvedValue(project);
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
-    roleRepoMock.findById.mockResolvedValue(role);
+    projectRepoMock.findById.mockResolvedValue(project);
 
     // Act
-    await useCase.execute(userId, projectId);
+    await useCase.execute(projectId);
 
     // Assert
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
@@ -112,9 +82,7 @@ describe('DeleteProjectUseCase', () => {
     projectRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(useCase.execute(userId, projectId)).rejects.toThrow(
-      'Not Found',
-    );
+    await expect(useCase.execute(projectId)).rejects.toThrow('Not Found');
 
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(projectRepoMock.deleteById).not.toHaveBeenCalled();

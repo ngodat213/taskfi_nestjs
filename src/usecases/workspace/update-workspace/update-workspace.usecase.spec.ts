@@ -11,8 +11,6 @@ describe('UpdateWorkspaceUseCase', () => {
   let useCase: UpdateWorkspaceUseCase;
   let workspaceRepoMock: jest.Mocked<IWorkspaceRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
-  let roleRepoMock: jest.Mocked<IRoleRepository>;
-  let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
 
   beforeEach(() => {
     workspaceRepoMock = {
@@ -29,19 +27,11 @@ describe('UpdateWorkspaceUseCase', () => {
       }),
     } as unknown as jest.Mocked<IException>;
 
-    roleRepoMock = {
-      findById: jest.fn(),
-    } as unknown as jest.Mocked<IRoleRepository>;
 
-    memberRepoMock = {
-      findByWorkspaceAndUser: jest.fn(),
-    } as unknown as jest.Mocked<IWorkspaceMemberRepository>;
 
     useCase = new UpdateWorkspaceUseCase(
       workspaceRepoMock,
       exceptionsServiceMock,
-      roleRepoMock,
-      memberRepoMock,
     );
   });
 
@@ -52,15 +42,7 @@ describe('UpdateWorkspaceUseCase', () => {
     workspaceRepoMock.findById.mockResolvedValue(mockWs);
     workspaceRepoMock.update.mockResolvedValue(mockWs);
 
-    const mockMember = new WorkspaceMember();
-    mockMember.roleId = 'role-1';
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(mockMember);
-
-    const mockRole = new Role();
-    mockRole.permissions = ['workspace:update'];
-    roleRepoMock.findById.mockResolvedValue(mockRole);
-
-    await useCase.execute('user-1', 'ws-1', { name: 'New' });
+    await useCase.execute('ws-1', { name: 'New' });
 
     expect(mockWs.name).toBe('New');
     expect(workspaceRepoMock.update).toHaveBeenCalledWith(mockWs);
@@ -68,7 +50,7 @@ describe('UpdateWorkspaceUseCase', () => {
 
   it('should throw if workspace not found', async () => {
     workspaceRepoMock.findById.mockResolvedValue(null);
-    await expect(useCase.execute('user-1', 'ws-1', {})).rejects.toThrow(
+    await expect(useCase.execute('ws-1', {})).rejects.toThrow(
       'workspace.error.NOT_FOUND',
     );
   });

@@ -2,15 +2,11 @@ import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/de
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Workspace } from '@/domain/model/workspace';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 describe('DeleteWorkspaceUseCase', () => {
   let useCase: DeleteWorkspaceUseCase;
   let workspaceRepo: jest.Mocked<IWorkspaceRepository>;
   let exceptionsService: jest.Mocked<IException>;
-  let memberRepo: jest.Mocked<IWorkspaceMemberRepository>;
-  let roleRepo: jest.Mocked<IRoleRepository>;
 
   beforeEach(() => {
     workspaceRepo = {
@@ -21,28 +17,6 @@ describe('DeleteWorkspaceUseCase', () => {
       deleteById: jest.fn(),
       findByIdsWithPagination: jest.fn(),
     };
-
-    memberRepo = {
-      insert: jest.fn(),
-      deleteByWorkspaceId: jest.fn(),
-      findByWorkspaceAndUser: jest.fn(),
-      findByUser: jest.fn(),
-      findByRole: jest.fn(),
-      deleteByWorkspaceAndUser: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      findWithPagination: jest.fn(),
-    } as unknown as jest.Mocked<IWorkspaceMemberRepository>;
-
-    roleRepo = {
-      insert: jest.fn(),
-      deleteByWorkspaceId: jest.fn(),
-      findById: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      update: jest.fn(),
-      deleteById: jest.fn(),
-      findByName: jest.fn(),
-      findWithPagination: jest.fn(),
-    } as unknown as jest.Mocked<IRoleRepository>;
 
     exceptionsService = {
       badRequestException: jest.fn(),
@@ -56,17 +30,12 @@ describe('DeleteWorkspaceUseCase', () => {
       }),
     } as unknown as jest.Mocked<IException>;
 
-    useCase = new DeleteWorkspaceUseCase(
-      workspaceRepo,
-      exceptionsService,
-      roleRepo,
-      memberRepo,
-    );
+    useCase = new DeleteWorkspaceUseCase(workspaceRepo, exceptionsService);
   });
 
   it('should throw not found if workspace does not exist', async () => {
     workspaceRepo.findById.mockResolvedValue(null);
-    await expect(useCase.execute('ws-1', 'user-1')).rejects.toThrow(
+    await expect(useCase.execute('ws-1')).rejects.toThrow(
       'workspace.error.NOT_FOUND',
     );
   });
@@ -77,7 +46,7 @@ describe('DeleteWorkspaceUseCase', () => {
     ws.ownerId = 'user-1';
     workspaceRepo.findById.mockResolvedValue(ws);
 
-    await useCase.execute('ws-1', 'user-1');
+    await useCase.execute('ws-1');
     expect(workspaceRepo.deleteById).toHaveBeenCalledWith('ws-1');
   });
 });

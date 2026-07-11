@@ -147,11 +147,8 @@ export class WorkspaceController {
     paramKey: 'id',
     permissions: ['workspace:delete'],
   })
-  async deleteWorkspace(
-    @Param('id') id: string,
-    @Request() req: RequestWithUser,
-  ): Promise<void> {
-    await this.deleteWorkspaceUseCase.execute(id, req.user.id);
+  async deleteWorkspace(@Param('id') id: string): Promise<void> {
+    await this.deleteWorkspaceUseCase.execute(id);
   }
 
   // ===========================================================================
@@ -172,17 +169,12 @@ export class WorkspaceController {
     isProtected: true,
   })
   async updateWorkspace(
-    @Request() req: RequestWithUser,
     @Param('id') id: string,
     @Body() dto: UpdateWorkspaceDto,
     @Inject(UsecasesProxyModule.UPDATE_WORKSPACE_PROXY)
     updateWorkspaceUseCase: UpdateWorkspaceUseCase,
   ): Promise<WorkspaceResponseDto> {
-    const workspace = await updateWorkspaceUseCase.execute(
-      req.user.id,
-      id,
-      dto,
-    );
+    const workspace = await updateWorkspaceUseCase.execute(id, dto);
     return {
       id: workspace.id ?? '',
       name: workspace.name,

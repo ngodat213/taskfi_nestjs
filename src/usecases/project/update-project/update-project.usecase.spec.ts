@@ -10,8 +10,6 @@ import { Role } from '@/domain/model/role';
 describe('UpdateProjectUseCase', () => {
   let useCase: UpdateProjectUseCase;
   let projectRepoMock: jest.Mocked<IProjectRepository>;
-  let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
-  let roleRepoMock: jest.Mocked<IRoleRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
 
   beforeEach(() => {
@@ -27,25 +25,7 @@ describe('UpdateProjectUseCase', () => {
       incrementIssueCount: jest.fn(),
     };
 
-    memberRepoMock = {
-      insert: jest.fn(),
-      findByWorkspaceAndUser: jest.fn(),
-      findByUser: jest.fn(),
-      findByRole: jest.fn(),
-      deleteByWorkspaceAndUser: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      findWithPagination: jest.fn(),
-    };
 
-    roleRepoMock = {
-      insert: jest.fn(),
-      findById: jest.fn(),
-      findByWorkspaceId: jest.fn(),
-      findWithPagination: jest.fn(),
-      update: jest.fn(),
-      deleteById: jest.fn(),
-      findByName: jest.fn(),
-    };
 
     exceptionsServiceMock = {
       badRequestException: jest.fn().mockImplementation(() => {
@@ -61,8 +41,6 @@ describe('UpdateProjectUseCase', () => {
 
     useCase = new UpdateProjectUseCase(
       projectRepoMock,
-      memberRepoMock,
-      roleRepoMock,
       exceptionsServiceMock,
     );
   });
@@ -93,15 +71,12 @@ describe('UpdateProjectUseCase', () => {
     role.permissions = ['workspace:update'];
 
     projectRepoMock.findById.mockResolvedValue(project);
-    memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
-    roleRepoMock.findById.mockResolvedValue(role);
     projectRepoMock.update.mockResolvedValue({
       ...project,
       name: newName,
     });
-
     // Act
-    const result = await useCase.execute(userId, projectId, newName);
+    const result = await useCase.execute(projectId, newName);
 
     // Assert
     expect(result).toBeDefined();
@@ -124,7 +99,7 @@ describe('UpdateProjectUseCase', () => {
 
     // Act & Assert
     await expect(
-      useCase.execute(userId, projectId, 'New Name'),
+      useCase.execute(projectId, 'New Name'),
     ).rejects.toThrow('Not Found');
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.notFoundException).toHaveBeenCalledTimes(1);

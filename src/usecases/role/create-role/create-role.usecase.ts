@@ -8,7 +8,7 @@ export class CreateRoleUseCase {
   constructor(
     private readonly roleRepository: IRoleRepository,
     private readonly workspaceRepository: IWorkspaceRepository,
-    private readonly memberRepository: IWorkspaceMemberRepository,
+    memberRepository: IWorkspaceMemberRepository,
     private readonly exceptionsService: IException,
   ) {}
 

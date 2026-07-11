@@ -12,6 +12,16 @@ import { CommentRepository } from '@/infrastructure/repositories/comment/comment
 import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audit-log.repository';
 import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
 import {
+  DepartmentEntity,
+  DepartmentSchema,
+} from '@/infrastructure/schemas/department.schema';
+import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
+import {
+  EmploymentTypeEntity,
+  EmploymentTypeSchema,
+} from '@/infrastructure/schemas/employmentType.schema';
+import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
+import {
   ProjectEntity,
   ProjectSchema,
 } from '@/infrastructure/schemas/project.schema';
@@ -95,6 +105,8 @@ import { ProjectMemberRepository } from '@/infrastructure/repositories/project-m
       { name: CommentEntity.name, schema: CommentSchema },
       { name: AuditLogEntity.name, schema: AuditLogSchema },
       { name: NotificationEntity.name, schema: NotificationSchema },
+      { name: DepartmentEntity.name, schema: DepartmentSchema },
+      { name: EmploymentTypeEntity.name, schema: EmploymentTypeSchema },
     ]),
   ],
   providers: [
@@ -116,6 +128,8 @@ import { ProjectMemberRepository } from '@/infrastructure/repositories/project-m
     GroupRepository,
     SprintRepository,
     NotificationRepository,
+    DepartmentRepository,
+    EmploymentTypeRepository,
   ],
   exports: [
     RoleRepository,
@@ -136,6 +150,8 @@ import { ProjectMemberRepository } from '@/infrastructure/repositories/project-m
     GroupRepository,
     SprintRepository,
     NotificationRepository,
+    DepartmentRepository,
+    EmploymentTypeRepository,
   ],
 })
 export class RepositoriesModule {}

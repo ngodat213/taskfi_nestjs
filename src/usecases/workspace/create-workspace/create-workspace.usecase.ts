@@ -41,7 +41,36 @@ export class CreateWorkspaceUseCase {
     ownerRole.workspaceId = createdWorkspace.id as string;
     ownerRole.name = 'Owner';
     ownerRole.description = 'System generated owner role';
-    ownerRole.permissions = ['workspace:update', 'workspace:delete'];
+    ownerRole.permissions = [
+      'workspace:update',
+      'workspace:delete',
+      'workspace:invite',
+      'role:create',
+      'role:update',
+      'role:delete',
+      'group:create',
+      'group:update',
+      'group:delete',
+      'department:create',
+      'department:update',
+      'department:delete',
+      'employmentType:create',
+      'employmentType:update',
+      'employmentType:delete',
+      'team:create',
+      'team:update',
+      'team:delete',
+      'team:assign',
+      'project:create',
+      'project:update',
+      'project:delete',
+      'project:invite',
+      'task:create',
+      'task:update',
+      'task:delete',
+      'comment:create',
+      'comment:delete',
+    ];
     const createdRole = await this.roleRepository.insert(ownerRole);
 
     // Assign Creator to Workspace with Owner Role

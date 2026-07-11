@@ -10,7 +10,10 @@ import { instanceToPlain } from 'class-transformer';
 
 @Injectable()
 export class ResponseSanitizerInterceptor implements NestInterceptor {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+  intercept(
+    _context: ExecutionContext,
+    next: CallHandler,
+  ): Observable<unknown> {
     return next.handle().pipe(
       map((data: unknown) => {
         return instanceToPlain(data, {

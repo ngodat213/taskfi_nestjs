@@ -15,6 +15,10 @@ import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/ass
 import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
 import { AssignUserDto } from '@/infrastructure/controllers/team/dto/request/assign-user.dto';
 import { CreateTeamDto } from '@/infrastructure/controllers/team/dto/request/create-team.dto';
 import { TeamResponseDto } from '@/infrastructure/controllers/team/dto/response/team-response.dto';
@@ -46,6 +50,11 @@ export class TeamController {
     isProtected: true,
   })
   @Post()
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['team:create'],
+  })
   async createTeam(@Body() dto: CreateTeamDto): Promise<TeamResponseDto> {
     const team = await this.createTeamUseCase.execute(
       dto.workspaceId,

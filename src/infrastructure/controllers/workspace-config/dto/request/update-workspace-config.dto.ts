@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, ValidateNested, IsArray } from 'class-validator';
 import { Type } from 'class-transformer';
-import { StatusConfigDto } from './status-config.dto';
-import { IssueTypeConfigDto } from './issue-type-config.dto';
+import { StatusConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/status-config.dto';
+import { IssueTypeConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/issue-type-config.dto';
 
 export class UpdateWorkspaceConfigDto {
   @ApiProperty({

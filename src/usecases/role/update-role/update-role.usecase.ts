@@ -6,7 +6,7 @@ import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMembe
 export class UpdateRoleUseCase {
   constructor(
     private readonly roleRepository: IRoleRepository,
-    private readonly memberRepository: IWorkspaceMemberRepository,
+    memberRepository: IWorkspaceMemberRepository,
     private readonly exceptionsService: IException,
   ) {}
 

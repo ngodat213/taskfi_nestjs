@@ -1,14 +1,13 @@
 import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-account.usecase';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+
 import { User } from '@/domain/model/user';
 
 describe('DeleteAccountUseCases', () => {
   let useCase: DeleteAccountUseCases;
   let userRepo: jest.Mocked<IUserRepository>;
   let exceptionsService: jest.Mocked<IException>;
-  let tokenBlacklistRepo: jest.Mocked<ITokenBlacklistRepository>;
 
   beforeEach(() => {
     userRepo = {
@@ -20,11 +19,6 @@ describe('DeleteAccountUseCases', () => {
       update: jest.fn(),
       deleteById: jest.fn(),
       removeTeamFromUsers: jest.fn(),
-    };
-
-    tokenBlacklistRepo = {
-      insert: jest.fn(),
-      isBlacklisted: jest.fn(),
     };
 
     exceptionsService = {
@@ -40,11 +34,7 @@ describe('DeleteAccountUseCases', () => {
         }),
     } as unknown as jest.Mocked<IException>;
 
-    useCase = new DeleteAccountUseCases(
-      userRepo,
-      exceptionsService,
-      tokenBlacklistRepo,
-    );
+    useCase = new DeleteAccountUseCases(userRepo, exceptionsService);
   });
 
   afterEach(() => {
@@ -64,7 +54,6 @@ describe('DeleteAccountUseCases', () => {
     user.email = 'test@example.com';
     userRepo.findById.mockResolvedValue(user);
     userRepo.deleteById.mockResolvedValue(true);
-    tokenBlacklistRepo.insert.mockResolvedValue();
 
     const result = await useCase.execute('user1');
 

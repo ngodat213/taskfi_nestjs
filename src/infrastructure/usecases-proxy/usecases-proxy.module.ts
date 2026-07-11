@@ -64,6 +64,16 @@ import { GetNotificationsUseCase } from '@/usecases/notification/get-notificatio
 import { MarkNotificationReadUseCase } from '@/usecases/notification/mark-notification-read/mark-notification-read.usecase';
 import { NotificationRepository } from '@/infrastructure/repositories/notification/notification.repository';
 import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
+import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
+import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
+import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
+import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
+import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
+import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
+import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
+import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
+import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
+import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
 import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
 import { BcryptModule } from '@/infrastructure/services/bcrypt.module';
@@ -132,6 +142,15 @@ export class UsecasesProxyModule {
   static GET_GROUP_PROXY = 'GetGroupUseCaseProxy';
   static UPDATE_GROUP_PROXY = 'UpdateGroupUseCaseProxy';
   static DELETE_GROUP_PROXY = 'DeleteGroupUseCaseProxy';
+  static CREATE_DEPARTMENT_PROXY = 'CreateDepartmentUseCaseProxy';
+  static GET_DEPARTMENTS_PROXY = 'GetDepartmentsUseCaseProxy';
+  static UPDATE_DEPARTMENT_PROXY = 'UpdateDepartmentUseCaseProxy';
+  static DELETE_DEPARTMENT_PROXY = 'DeleteDepartmentUseCaseProxy';
+
+  static CREATE_EMPLOYMENT_TYPE_PROXY = 'CreateEmploymentTypeUseCaseProxy';
+  static GET_EMPLOYMENT_TYPES_PROXY = 'GetEmploymentTypesUseCaseProxy';
+  static UPDATE_EMPLOYMENT_TYPE_PROXY = 'UpdateEmploymentTypeUseCaseProxy';
+  static DELETE_EMPLOYMENT_TYPE_PROXY = 'DeleteEmploymentTypeUseCaseProxy';
   static START_SPRINT_PROXY = 'StartSprintUseCaseProxy';
   static GET_NOTIFICATIONS_PROXY = 'GetNotificationsUseCaseProxy';
   static MARK_NOTIFICATION_READ_PROXY = 'MarkNotificationReadUseCaseProxy';
@@ -694,13 +713,12 @@ export class UsecasesProxyModule {
           ) => new RegisterFcmUseCases(userRepo, exceptions),
         },
         {
-          inject: [UserRepository, ExceptionsService, TokenBlacklistRepository],
+          inject: [UserRepository, ExceptionsService],
           provide: UsecasesProxyModule.DELETE_ACCOUNT_PROXY,
           useFactory: (
             userRepo: UserRepository,
             exceptions: ExceptionsService,
-            blacklistRepo: TokenBlacklistRepository,
-          ) => new DeleteAccountUseCases(userRepo, exceptions, blacklistRepo),
+          ) => new DeleteAccountUseCases(userRepo, exceptions),
         },
         {
           provide: UsecasesProxyModule.UPDATE_WORKSPACE_PROXY,
@@ -758,6 +776,54 @@ export class UsecasesProxyModule {
           useFactory: (groupRepo: GroupRepository) =>
             new DeleteGroupUseCase(groupRepo),
         },
+        {
+          inject: [DepartmentRepository],
+          provide: UsecasesProxyModule.CREATE_DEPARTMENT_PROXY,
+          useFactory: (departmentRepo: DepartmentRepository) =>
+            new CreateDepartmentUseCase(departmentRepo),
+        },
+        {
+          inject: [DepartmentRepository],
+          provide: UsecasesProxyModule.GET_DEPARTMENTS_PROXY,
+          useFactory: (departmentRepo: DepartmentRepository) =>
+            new GetDepartmentsUseCase(departmentRepo),
+        },
+        {
+          inject: [DepartmentRepository],
+          provide: UsecasesProxyModule.UPDATE_DEPARTMENT_PROXY,
+          useFactory: (departmentRepo: DepartmentRepository) =>
+            new UpdateDepartmentUseCase(departmentRepo),
+        },
+        {
+          inject: [DepartmentRepository],
+          provide: UsecasesProxyModule.DELETE_DEPARTMENT_PROXY,
+          useFactory: (departmentRepo: DepartmentRepository) =>
+            new DeleteDepartmentUseCase(departmentRepo),
+        },
+        {
+          inject: [EmploymentTypeRepository],
+          provide: UsecasesProxyModule.CREATE_EMPLOYMENT_TYPE_PROXY,
+          useFactory: (employmentTypeRepository: EmploymentTypeRepository) =>
+            new CreateEmploymentTypeUseCase(employmentTypeRepository),
+        },
+        {
+          inject: [EmploymentTypeRepository],
+          provide: UsecasesProxyModule.GET_EMPLOYMENT_TYPES_PROXY,
+          useFactory: (employmentTypeRepository: EmploymentTypeRepository) =>
+            new GetEmploymentTypesUseCase(employmentTypeRepository),
+        },
+        {
+          inject: [EmploymentTypeRepository],
+          provide: UsecasesProxyModule.UPDATE_EMPLOYMENT_TYPE_PROXY,
+          useFactory: (employmentTypeRepository: EmploymentTypeRepository) =>
+            new UpdateEmploymentTypeUseCase(employmentTypeRepository),
+        },
+        {
+          inject: [EmploymentTypeRepository],
+          provide: UsecasesProxyModule.DELETE_EMPLOYMENT_TYPE_PROXY,
+          useFactory: (employmentTypeRepository: EmploymentTypeRepository) =>
+            new DeleteEmploymentTypeUseCase(employmentTypeRepository),
+        },
       ],
       exports: [
         UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY,
@@ -772,6 +838,14 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_GROUP_PROXY,
         UsecasesProxyModule.UPDATE_GROUP_PROXY,
         UsecasesProxyModule.DELETE_GROUP_PROXY,
+        UsecasesProxyModule.CREATE_DEPARTMENT_PROXY,
+        UsecasesProxyModule.GET_DEPARTMENTS_PROXY,
+        UsecasesProxyModule.UPDATE_DEPARTMENT_PROXY,
+        UsecasesProxyModule.DELETE_DEPARTMENT_PROXY,
+        UsecasesProxyModule.CREATE_EMPLOYMENT_TYPE_PROXY,
+        UsecasesProxyModule.GET_EMPLOYMENT_TYPES_PROXY,
+        UsecasesProxyModule.UPDATE_EMPLOYMENT_TYPE_PROXY,
+        UsecasesProxyModule.DELETE_EMPLOYMENT_TYPE_PROXY,
         UsecasesProxyModule.START_SPRINT_PROXY,
         UsecasesProxyModule.GET_NOTIFICATIONS_PROXY,
         UsecasesProxyModule.MARK_NOTIFICATION_READ_PROXY,

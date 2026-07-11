@@ -16,7 +16,7 @@ interface JwtPayload {
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    private readonly configService: EnvironmentConfigService,
+    configService: EnvironmentConfigService,
     private readonly tokenBlacklistRepository: TokenBlacklistRepository,
   ) {
     super({

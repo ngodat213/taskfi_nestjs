@@ -15,8 +15,8 @@ import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { GetWorkspaceConfigUseCase } from '@/usecases/workspace-config/get-workspace-config/get-workspace-config.usecase';
 import { UpdateWorkspaceConfigUseCase } from '@/usecases/workspace-config/update-workspace-config/update-workspace-config.usecase';
-import { WorkspaceConfigResponseDto } from './dto/response/workspace-config-response.dto';
-import { UpdateWorkspaceConfigDto } from './dto/request/update-workspace-config.dto';
+import { WorkspaceConfigResponseDto } from '@/infrastructure/controllers/workspace-config/dto/response/workspace-config-response.dto';
+import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import {
   RequirePermissions,

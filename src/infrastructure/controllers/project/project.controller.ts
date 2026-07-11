@@ -212,7 +212,6 @@ export class ProjectController {
     isProtected: true,
   })
   async startSprint(
-    @Param('projectId') projectId: string,
     @Param('boardId') boardId: string,
     @Param('sprintId') sprintId: string,
   ): Promise<Sprint> {

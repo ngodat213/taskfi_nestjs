@@ -14,7 +14,7 @@ export class TransformInterceptor<T> implements NestInterceptor<
   ApiResponseDto<T>
 > {
   intercept(
-    context: ExecutionContext,
+    _context: ExecutionContext,
     next: CallHandler,
   ): Observable<ApiResponseDto<T>> {
     return next.handle().pipe(
@@ -29,8 +29,16 @@ export class TransformInterceptor<T> implements NestInterceptor<
             ? res.message
             : 'Operation successful';
 
+        // Check if data is a PaginationDto (has data, total, page)
+        const isPagination =
+          res.data !== undefined &&
+          res.total !== undefined &&
+          res.page !== undefined;
+
         const resultData =
-          res.data !== undefined ? (res.data as T) : (data as T);
+          res.data !== undefined && !isPagination
+            ? (res.data as T)
+            : (data as T);
 
         return new ApiResponseDto<T>({
           success: true,

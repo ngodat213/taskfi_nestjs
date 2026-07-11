@@ -292,6 +292,11 @@ export class IssueController {
     isProtected: true,
   })
   @Post('issues/:issueId/comments')
+  @RequirePermissions({
+    scope: ResourceScope.ISSUE,
+    paramKey: 'issueId',
+    permissions: ['comment:create'],
+  })
   async addComment(
     @Param('issueId') issueId: string,
     @Body() dto: AddCommentDto,

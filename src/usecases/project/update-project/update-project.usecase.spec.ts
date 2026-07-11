@@ -1,7 +1,5 @@
 import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Project } from '@/domain/model/project';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
@@ -25,8 +23,6 @@ describe('UpdateProjectUseCase', () => {
       incrementIssueCount: jest.fn(),
     };
 
-
-
     exceptionsServiceMock = {
       badRequestException: jest.fn().mockImplementation(() => {
         throw new Error('Bad Request');
@@ -39,10 +35,7 @@ describe('UpdateProjectUseCase', () => {
       }),
     } as unknown as jest.Mocked<IException>;
 
-    useCase = new UpdateProjectUseCase(
-      projectRepoMock,
-      exceptionsServiceMock,
-    );
+    useCase = new UpdateProjectUseCase(projectRepoMock, exceptionsServiceMock);
   });
 
   afterEach(() => {
@@ -92,15 +85,14 @@ describe('UpdateProjectUseCase', () => {
 
   it('should throw NotFoundException when project is not found', async () => {
     // Arrange
-    const userId = 'u1';
     const projectId = 'p1';
 
     projectRepoMock.findById.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(
-      useCase.execute(projectId, 'New Name'),
-    ).rejects.toThrow('Not Found');
+    await expect(useCase.execute(projectId, 'New Name')).rejects.toThrow(
+      'Not Found',
+    );
     expect(projectRepoMock.findById).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.notFoundException).toHaveBeenCalledTimes(1);
   });

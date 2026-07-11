@@ -40,12 +40,30 @@ import { WorkspaceResponseDto } from '@/infrastructure/controllers/workspace/dto
 import { GetWorkspacesQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-workspaces-query.dto';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import {
+  CreateDepartmentDto,
+  UpdateDepartmentDto,
+} from '@/infrastructure/controllers/workspace/dto/request/department.dto';
+import { GetDepartmentsQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-departments-query.dto';
+import { DepartmentResponseDto } from '@/infrastructure/controllers/workspace/dto/response/department-response.dto';
+import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
+import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
+import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
+import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
+import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
+import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
+import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
+import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import {
   RequirePermissions,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
+import { CreateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/request/create-employment-type.dto';
+import { EmploymentTypeResponseDto } from '@/infrastructure/controllers/workspace/dto/response/employment-type-response.dto';
+import { UpdateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/request/update-employment-type.dto';
+import { GetEmploymentTypesQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-employment-types-query.dto';
 
 @ApiTags('Workspace')
 @Controller('workspaces')
@@ -58,6 +76,36 @@ export class WorkspaceController {
     private readonly getWorkspacesUseCase: GetWorkspacesUseCase,
     @Inject(UsecasesProxyModule.DELETE_WORKSPACE_PROXY)
     private readonly deleteWorkspaceUseCase: DeleteWorkspaceUseCase,
+    @Inject(UsecasesProxyModule.UPDATE_WORKSPACE_PROXY)
+    private readonly updateWorkspaceUseCase: UpdateWorkspaceUseCase,
+    @Inject(UsecasesProxyModule.INVITE_WORKSPACE_MEMBER_PROXY)
+    private readonly inviteMemberUseCase: InviteWorkspaceMemberUseCase,
+    @Inject(UsecasesProxyModule.CREATE_ROLE_PROXY)
+    private readonly createRoleUseCase: CreateRoleUseCase,
+    @Inject(UsecasesProxyModule.GET_ROLES_PROXY)
+    private readonly getRolesUseCase: GetRolesUseCase,
+    @Inject(UsecasesProxyModule.UPDATE_ROLE_PROXY)
+    private readonly updateRoleUseCase: UpdateRoleUseCase,
+    @Inject(UsecasesProxyModule.DELETE_ROLE_PROXY)
+    private readonly deleteRoleUseCase: DeleteRoleUseCase,
+    @Inject(UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY)
+    private readonly getWorkspaceMembersUseCase: GetWorkspaceMembersUseCase,
+    @Inject(UsecasesProxyModule.CREATE_DEPARTMENT_PROXY)
+    private readonly createDepartmentUseCase: CreateDepartmentUseCase,
+    @Inject(UsecasesProxyModule.GET_DEPARTMENTS_PROXY)
+    private readonly getDepartmentsUseCase: GetDepartmentsUseCase,
+    @Inject(UsecasesProxyModule.UPDATE_DEPARTMENT_PROXY)
+    private readonly updateDepartmentUseCase: UpdateDepartmentUseCase,
+    @Inject(UsecasesProxyModule.DELETE_DEPARTMENT_PROXY)
+    private readonly deleteDepartmentUseCase: DeleteDepartmentUseCase,
+    @Inject(UsecasesProxyModule.CREATE_EMPLOYMENT_TYPE_PROXY)
+    private readonly createEmploymentTypeUseCase: CreateEmploymentTypeUseCase,
+    @Inject(UsecasesProxyModule.GET_EMPLOYMENT_TYPES_PROXY)
+    private readonly getEmploymentTypesUseCase: GetEmploymentTypesUseCase,
+    @Inject(UsecasesProxyModule.UPDATE_EMPLOYMENT_TYPE_PROXY)
+    private readonly updateEmploymentTypeUseCase: UpdateEmploymentTypeUseCase,
+    @Inject(UsecasesProxyModule.DELETE_EMPLOYMENT_TYPE_PROXY)
+    private readonly deleteEmploymentTypeUseCase: DeleteEmploymentTypeUseCase,
   ) {}
 
   // ===========================================================================
@@ -171,10 +219,8 @@ export class WorkspaceController {
   async updateWorkspace(
     @Param('id') id: string,
     @Body() dto: UpdateWorkspaceDto,
-    @Inject(UsecasesProxyModule.UPDATE_WORKSPACE_PROXY)
-    updateWorkspaceUseCase: UpdateWorkspaceUseCase,
   ): Promise<WorkspaceResponseDto> {
-    const workspace = await updateWorkspaceUseCase.execute(id, dto);
+    const workspace = await this.updateWorkspaceUseCase.execute(id, dto);
     return {
       id: workspace.id ?? '',
       name: workspace.name,
@@ -206,10 +252,8 @@ export class WorkspaceController {
     @Param('id') id: string,
     @Body() dto: InviteWorkspaceMemberDto,
     @Request() req: RequestWithUser,
-    @Inject(UsecasesProxyModule.INVITE_WORKSPACE_MEMBER_PROXY)
-    inviteMemberUseCase: InviteWorkspaceMemberUseCase,
   ): Promise<WorkspaceMemberResponseDto> {
-    const member = await inviteMemberUseCase.execute(
+    const member = await this.inviteMemberUseCase.execute(
       id,
       req.user.id,
       dto.email,
@@ -236,7 +280,7 @@ export class WorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: ['workspace:update'],
+    permissions: ['role:create'],
   })
   @AuthEndpoint({
     summary: 'Create a role in the workspace',
@@ -249,10 +293,8 @@ export class WorkspaceController {
     @Request() req: RequestWithUser,
     @Param('id') workspaceId: string,
     @Body() dto: CreateRoleDto,
-    @Inject(UsecasesProxyModule.CREATE_ROLE_PROXY)
-    createRoleUseCase: CreateRoleUseCase,
   ): Promise<RoleResponseDto> {
-    const role = await createRoleUseCase.execute(
+    const role = await this.createRoleUseCase.execute(
       workspaceId,
       dto.name,
       dto.description ?? '',
@@ -288,13 +330,11 @@ export class WorkspaceController {
     @Request() req: RequestWithUser,
     @Param('id') workspaceId: string,
     @Query() query: GetRolesQueryDto,
-    @Inject(UsecasesProxyModule.GET_ROLES_PROXY)
-    getRolesUseCase: GetRolesUseCase,
   ): Promise<PaginationDto<RoleResponseDto>> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    const paginatedRoles = await getRolesUseCase.execute(
+    const paginatedRoles = await this.getRolesUseCase.execute(
       workspaceId,
       req.user.id,
       page,
@@ -325,7 +365,7 @@ export class WorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: ['workspace:update'],
+    permissions: ['role:update'],
   })
   @AuthEndpoint({
     summary: 'Update a role in the workspace',
@@ -339,10 +379,8 @@ export class WorkspaceController {
     @Param('id') workspaceId: string,
     @Param('roleId') roleId: string,
     @Body() dto: UpdateRoleDto,
-    @Inject(UsecasesProxyModule.UPDATE_ROLE_PROXY)
-    updateRoleUseCase: UpdateRoleUseCase,
   ): Promise<RoleResponseDto> {
-    const role = await updateRoleUseCase.execute(
+    const role = await this.updateRoleUseCase.execute(
       roleId,
       workspaceId,
       req.user.id,
@@ -368,7 +406,7 @@ export class WorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: ['workspace:update'],
+    permissions: ['role:delete'],
   })
   @AuthEndpoint({
     summary: 'Delete a role from the workspace',
@@ -381,10 +419,8 @@ export class WorkspaceController {
     @Request() req: RequestWithUser,
     @Param('id') workspaceId: string,
     @Param('roleId') roleId: string,
-    @Inject(UsecasesProxyModule.DELETE_ROLE_PROXY)
-    deleteRoleUseCase: DeleteRoleUseCase,
   ): Promise<void> {
-    await deleteRoleUseCase.execute(roleId, workspaceId);
+    await this.deleteRoleUseCase.execute(roleId, workspaceId);
   }
 
   // ===========================================================================
@@ -403,18 +439,241 @@ export class WorkspaceController {
     @Request() req: RequestWithUser,
     @Param('id') workspaceId: string,
     @Query() query: GetMembersQueryDto,
-    @Inject(UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY)
-    getWorkspaceMembersUseCase: GetWorkspaceMembersUseCase,
   ): Promise<PaginationDto<WorkspaceMemberResponseDto>> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    return await getWorkspaceMembersUseCase.execute(
+    return await this.getWorkspaceMembersUseCase.execute(
       workspaceId,
       req.user.id,
       page,
       limit,
       query.search,
     );
+  }
+  // ===========================================================================
+  // [POST] /workspaces/:id/departments
+  // Creates a new department in the workspace.
+  // ===========================================================================
+  @Post(':id/departments')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['department:create'],
+  })
+  @AuthEndpoint({
+    summary: 'Create a new department in the workspace',
+    responseType: DepartmentResponseDto,
+    responseDesc: 'Department created successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  async createDepartment(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Body() dto: CreateDepartmentDto,
+  ): Promise<DepartmentResponseDto> {
+    const department = await this.createDepartmentUseCase.execute(
+      workspaceId,
+      dto.name,
+      dto.description,
+    );
+    return new DepartmentResponseDto(department);
+  }
+
+  // ===========================================================================
+  // [GET] /workspaces/:id/departments
+  // Retrieves a list of all departments in the workspace.
+  // ===========================================================================
+  @Get(':id/departments')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: [], // Assuming all members can view departments, or restrict to specific permissions if needed.
+  })
+  @AuthEndpoint({
+    summary: 'Get all departments in the workspace',
+    responseType: DepartmentResponseDto,
+    responseDesc: 'Departments retrieved successfully',
+    isProtected: true,
+  })
+  async getDepartments(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Query() query: GetDepartmentsQueryDto,
+  ): Promise<DepartmentResponseDto[]> {
+    const departments = await this.getDepartmentsUseCase.execute(
+      workspaceId,
+      query.search,
+    );
+    return departments.map((d) => new DepartmentResponseDto(d));
+  }
+
+  // ===========================================================================
+  // [PUT] /workspaces/:id/departments/:departmentId
+  // Updates a department in the workspace.
+  // ===========================================================================
+  @Put(':id/departments/:departmentId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['department:update'],
+  })
+  @AuthEndpoint({
+    summary: 'Update a department in the workspace',
+    responseType: DepartmentResponseDto,
+    responseDesc: 'Department updated successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  async updateDepartment(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Param('departmentId') departmentId: string,
+    @Body() dto: UpdateDepartmentDto,
+  ): Promise<DepartmentResponseDto> {
+    const department = await this.updateDepartmentUseCase.execute(
+      departmentId,
+      dto.name,
+      dto.description,
+    );
+    return new DepartmentResponseDto(department);
+  }
+
+  // ===========================================================================
+  // [DELETE] /workspaces/:id/departments/:departmentId
+  // Deletes a department from the workspace.
+  // ===========================================================================
+  @Delete(':id/departments/:departmentId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['department:delete'],
+  })
+  @AuthEndpoint({
+    summary: 'Delete a department from the workspace',
+    responseType: String,
+    responseDesc: 'Department deleted successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  async deleteDepartment(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Param('departmentId') departmentId: string,
+  ): Promise<void> {
+    await this.deleteDepartmentUseCase.execute(departmentId);
+  }
+
+  // ===========================================================================
+  // [POST] /workspaces/:id/employment-types
+  // Creates a new employment type in the workspace.
+  // ===========================================================================
+  @Post(':id/employment-types')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['employmentType:create'],
+  })
+  @AuthEndpoint({
+    summary: 'Create a new employment type in the workspace',
+    responseType: EmploymentTypeResponseDto,
+    responseDesc: 'Employment type created successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  async createEmploymentType(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Body() dto: CreateEmploymentTypeDto,
+  ): Promise<EmploymentTypeResponseDto> {
+    const employmentType = await this.createEmploymentTypeUseCase.execute(
+      workspaceId,
+      dto.name,
+      dto.description,
+    );
+    return new EmploymentTypeResponseDto(employmentType);
+  }
+
+  // ===========================================================================
+  // [GET] /workspaces/:id/employment-types
+  // Retrieves a list of all employment types in the workspace.
+  // ===========================================================================
+  @Get(':id/employment-types')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: [],
+  })
+  @AuthEndpoint({
+    summary: 'Get all employment types in the workspace',
+    responseType: EmploymentTypeResponseDto,
+    responseDesc: 'Employment types retrieved successfully',
+    isProtected: true,
+  })
+  async getEmploymentTypes(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Query() query: GetEmploymentTypesQueryDto,
+  ): Promise<EmploymentTypeResponseDto[]> {
+    const employmentTypes = await this.getEmploymentTypesUseCase.execute(
+      workspaceId,
+      query.search,
+    );
+    return employmentTypes.map((et) => new EmploymentTypeResponseDto(et));
+  }
+
+  // ===========================================================================
+  // [PUT] /workspaces/:id/employment-types/:employmentTypeId
+  // Updates an existing employment type.
+  // ===========================================================================
+  @Put(':id/employment-types/:employmentTypeId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['employmentType:update'],
+  })
+  @AuthEndpoint({
+    summary: 'Update an employment type',
+    responseType: EmploymentTypeResponseDto,
+    responseDesc: 'Employment type updated successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  async updateEmploymentType(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Param('employmentTypeId') employmentTypeId: string,
+    @Body() dto: UpdateEmploymentTypeDto,
+  ): Promise<EmploymentTypeResponseDto> {
+    const employmentType = await this.updateEmploymentTypeUseCase.execute(
+      employmentTypeId,
+      dto.name,
+      dto.description,
+    );
+    return new EmploymentTypeResponseDto(employmentType);
+  }
+
+  // ===========================================================================
+  // [DELETE] /workspaces/:id/employment-types/:employmentTypeId
+  // Deletes an employment type.
+  // ===========================================================================
+  @Delete(':id/employment-types/:employmentTypeId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['employmentType:delete'],
+  })
+  @AuthEndpoint({
+    summary: 'Delete an employment type',
+    responseDesc: 'Employment type deleted successfully',
+    isProtected: true,
+  })
+  async deleteEmploymentType(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Param('employmentTypeId') employmentTypeId: string,
+  ): Promise<void> {
+    await this.deleteEmploymentTypeUseCase.execute(employmentTypeId);
   }
 }

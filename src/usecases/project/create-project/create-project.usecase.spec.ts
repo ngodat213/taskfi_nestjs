@@ -116,7 +116,7 @@ describe('CreateProjectUseCase', () => {
     member.roleId = 'role1';
 
     const role = new Role();
-    role.permissions = ['workspace:update']; // Actually it should probably be project:create but we mock what the existing test mocked
+    role.permissions = ['project:create'];
 
     workspaceRepoMock.findById.mockResolvedValue(workspace);
     groupRepoMock.findById.mockResolvedValue(group);
@@ -215,7 +215,7 @@ describe('CreateProjectUseCase', () => {
     member.roleId = 'role1';
     memberRepoMock.findByWorkspaceAndUser.mockResolvedValue(member);
     const role = new Role();
-    role.permissions = ['workspace:update'];
+    role.permissions = ['project:create'];
     roleRepoMock.findById.mockResolvedValue(role);
     projectRepoMock.findByKey.mockResolvedValue(new Project());
 

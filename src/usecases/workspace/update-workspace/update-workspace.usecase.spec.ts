@@ -1,11 +1,7 @@
 import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { Workspace } from '@/domain/model/workspace';
-import { Role } from '@/domain/model/role';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
 
 describe('UpdateWorkspaceUseCase', () => {
   let useCase: UpdateWorkspaceUseCase;
@@ -26,8 +22,6 @@ describe('UpdateWorkspaceUseCase', () => {
         throw new Error('Forbidden');
       }),
     } as unknown as jest.Mocked<IException>;
-
-
 
     useCase = new UpdateWorkspaceUseCase(
       workspaceRepoMock,

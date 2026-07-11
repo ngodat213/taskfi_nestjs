@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { StatusConfigDto } from '../request/status-config.dto';
-import { IssueTypeConfigDto } from '../request/issue-type-config.dto';
+import { StatusConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/status-config.dto';
+import { IssueTypeConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/issue-type-config.dto';
 
 export class WorkspaceConfigResponseDto {
   @ApiProperty({ description: 'The ID of the workspace' })

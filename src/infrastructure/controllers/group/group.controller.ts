@@ -22,6 +22,10 @@ import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { Group } from '@/domain/model/group';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
 import { CreateGroupDto } from '@/infrastructure/controllers/group/dto/request/create-group.dto';
 import { UpdateGroupDto } from '@/infrastructure/controllers/group/dto/request/update-group.dto';
@@ -65,6 +69,11 @@ export class GroupController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['group:create'],
+  })
   async createGroup(
     @Param('workspaceId') workspaceId: string,
     @Body() body: CreateGroupDto,
@@ -87,6 +96,11 @@ export class GroupController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['group:read'],
+  })
   @ApiQuery({ name: 'search', required: false, type: String })
   async getGroups(
     @Param('workspaceId') workspaceId: string,
@@ -105,10 +119,12 @@ export class GroupController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
-  async getGroup(
-    @Param('workspaceId') workspaceId: string,
-    @Param('groupId') groupId: string,
-  ): Promise<GroupResponseDto> {
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['group:read'],
+  })
+  async getGroup(@Param('groupId') groupId: string): Promise<GroupResponseDto> {
     const group = await this.getGroupUseCase.execute(groupId);
     return this.mapToDto(group);
   }
@@ -121,8 +137,12 @@ export class GroupController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['group:update'],
+  })
   async updateGroup(
-    @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
     @Body() body: UpdateGroupDto,
   ): Promise<GroupResponseDto> {
@@ -142,8 +162,12 @@ export class GroupController {
     badRequestType: FcmErrorResponseDto,
     isProtected: true,
   })
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'workspaceId',
+    permissions: ['group:delete'],
+  })
   async deleteGroup(
-    @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
   ): Promise<{ success: boolean }> {
     await this.deleteGroupUseCase.execute(groupId);

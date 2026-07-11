@@ -12,12 +12,14 @@ import {
   PERMISSIONS_KEY,
   PermissionRequirement,
   ResourceScope,
-} from '../decorators/permissions.decorator';
+} from '@/infrastructure/common/decorators/permissions.decorator';
 import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -28,28 +30,30 @@ export class PermissionsGuard implements CanActivate {
     private projectMemberRepository: ProjectMemberRepository,
     private roleRepository: RoleRepository,
     private projectRepository: ProjectRepository,
+    private issueRepository: IssueRepositoryImpl,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const requirement = this.reflector.getAllAndOverride<PermissionRequirement>(
-      PERMISSIONS_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const requirement = this.reflector.getAllAndOverride<
+      PermissionRequirement | undefined
+    >(PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
 
-    if (!requirement) {
+    if (requirement === undefined) {
       return true;
     }
 
     const { scope, paramKey, permissions: requiredPermissions } = requirement;
-    const request = context.switchToHttp().getRequest();
+    const request = context
+      .switchToHttp()
+      .getRequest<RequestWithUser & { params: Record<string, string> }>();
     const user = request.user;
 
-    if (!user) {
+    if (user === undefined || user === null) {
       return false;
     }
 
     const resourceId = request.params[paramKey];
-    if (!resourceId) {
+    if (resourceId === undefined || resourceId === '') {
       throw new ForbiddenException(
         'Resource ID not found in request parameters',
       );
@@ -145,6 +149,18 @@ export class PermissionsGuard implements CanActivate {
       }
 
       return Array.from(new Set(combinedPermissions)); // unique permissions
+    }
+
+    if (scope === ResourceScope.ISSUE) {
+      const issue = await this.issueRepository.findById(resourceId);
+      if (!issue) {
+        return [];
+      }
+      return this.fetchPermissionsFromDb(
+        userId,
+        issue.projectId,
+        ResourceScope.PROJECT,
+      );
     }
 
     return [];

@@ -76,7 +76,6 @@ describe('DeleteProjectUseCase', () => {
 
   it('should throw NotFoundException when project is not found', async () => {
     // Arrange
-    const userId = 'u1';
     const projectId = 'p1';
 
     projectRepoMock.findById.mockResolvedValue(null);

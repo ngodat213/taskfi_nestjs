@@ -49,7 +49,7 @@ export class CreateProjectUseCase {
     }
 
     const callerRole = await this.roleRepository.findById(callerMember.roleId);
-    if (!callerRole || !callerRole.permissions.includes('workspace:update')) {
+    if (!callerRole || !callerRole.permissions.includes('project:create')) {
       this.exceptionsService.forbiddenException({
         message: 'project.error.FORBIDDEN_CREATE',
       });

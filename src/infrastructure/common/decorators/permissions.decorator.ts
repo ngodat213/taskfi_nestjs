@@ -1,8 +1,9 @@
-import { SetMetadata } from '@nestjs/common';
+import { SetMetadata, CustomDecorator } from '@nestjs/common';
 
 export enum ResourceScope {
   WORKSPACE = 'workspace',
   PROJECT = 'project',
+  ISSUE = 'issue',
 }
 
 export interface PermissionRequirement {
@@ -13,5 +14,6 @@ export interface PermissionRequirement {
 
 export const PERMISSIONS_KEY = 'permissions';
 
-export const RequirePermissions = (requirement: PermissionRequirement) =>
-  SetMetadata(PERMISSIONS_KEY, requirement);
+export const RequirePermissions = (
+  requirement: PermissionRequirement,
+): CustomDecorator<string> => SetMetadata(PERMISSIONS_KEY, requirement);

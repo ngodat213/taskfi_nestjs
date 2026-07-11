@@ -2,7 +2,10 @@ import { HttpCode, HttpStatus, Type, applyDecorators } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
+  ApiForbiddenResponse,
   ApiInternalServerErrorResponse,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiResponse,
   ApiUnauthorizedResponse,
@@ -10,8 +13,8 @@ import {
 import { ApiExtraModels, getSchemaPath } from '@nestjs/swagger';
 
 import { PaginationDto } from '@/common/dto/pagination.dto';
-import { ErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/error-response.dto';
-import { UnauthorizedErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/unauthorized-error-response.dto';
+import { ErrorResponseDto } from '@/infrastructure/controllers/common/dto/error-response.dto';
+import { UnauthorizedErrorResponseDto } from '@/infrastructure/controllers/common/dto/unauthorized-error-response.dto';
 
 interface AuthEndpointOptions {
   summary: string;
@@ -23,6 +26,14 @@ interface AuthEndpointOptions {
   responseDesc: string;
   badRequestType?: Type<unknown>;
   badRequestDesc?: string;
+  notFoundType?: Type<unknown>;
+  notFoundDesc?: string;
+  forbiddenType?: Type<unknown>;
+  forbiddenDesc?: string;
+  conflictType?: Type<unknown>;
+  conflictDesc?: string;
+  unauthorizedType?: Type<unknown>;
+  unauthorizedDesc?: string;
   isProtected?: boolean;
   status?: HttpStatus;
   isPaginated?: boolean;
@@ -81,6 +92,42 @@ export function AuthEndpoint(
       ApiBadRequestResponse({
         description: options.badRequestDesc ?? 'Bad Request',
         type: options.badRequestType,
+      }),
+    );
+  }
+
+  if (options.notFoundType !== undefined) {
+    decorators.push(
+      ApiNotFoundResponse({
+        description: options.notFoundDesc ?? 'Not Found',
+        type: options.notFoundType,
+      }),
+    );
+  }
+
+  if (options.forbiddenType !== undefined) {
+    decorators.push(
+      ApiForbiddenResponse({
+        description: options.forbiddenDesc ?? 'Forbidden',
+        type: options.forbiddenType,
+      }),
+    );
+  }
+
+  if (options.conflictType !== undefined) {
+    decorators.push(
+      ApiConflictResponse({
+        description: options.conflictDesc ?? 'Conflict',
+        type: options.conflictType,
+      }),
+    );
+  }
+
+  if (options.unauthorizedType !== undefined) {
+    decorators.push(
+      ApiUnauthorizedResponse({
+        description: options.unauthorizedDesc ?? 'Unauthorized',
+        type: options.unauthorizedType,
       }),
     );
   }

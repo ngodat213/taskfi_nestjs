@@ -10,5 +10,6 @@ export interface IException {
   forbiddenException(data?: IFormatExceptionMessage): never;
   unauthorizedException(data?: IFormatExceptionMessage): never;
   notFoundException(data?: IFormatExceptionMessage): never;
+  conflictException(data?: IFormatExceptionMessage): never;
   tooManyRequestsException(data?: IFormatExceptionMessage): never;
 }

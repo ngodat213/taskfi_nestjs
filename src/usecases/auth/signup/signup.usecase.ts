@@ -3,7 +3,7 @@ import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up/sign-up.dto';
 
 export class SignupUseCases {
   constructor(
@@ -22,7 +22,7 @@ export class SignupUseCases {
 
     if (existingUser) {
       if (existingUser.is_email_verified === true) {
-        this.exceptionsService.badRequestException({
+        this.exceptionsService.conflictException({
           message: 'auth.error.USER_ALREADY_EXISTS',
         });
       }

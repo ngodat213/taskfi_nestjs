@@ -3,7 +3,7 @@ import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up/sign-up.dto';
 import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
 
 describe('SignupUseCases', () => {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/response/signup-response.dto';
+import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/signup-response.dto';
 
 export class WrappedSignupResponseDto {
   @ApiProperty({ example: true })

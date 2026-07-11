@@ -34,6 +34,6 @@ export class UpdateWorkspaceMemberUseCase {
       });
     }
 
-    return updated!;
+    return updated;
   }
 }

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { StatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-response.dto';
+import { StatusResponseDto } from '@/infrastructure/controllers/common/dto/status-response.dto';
 
 export class WrappedStatusResponseDto {
   @ApiProperty({ example: true })

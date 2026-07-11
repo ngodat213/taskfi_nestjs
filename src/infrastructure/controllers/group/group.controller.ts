@@ -21,7 +21,7 @@ import {
 } from '@/infrastructure/common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
 import { CreateGroupDto } from '@/infrastructure/controllers/group/dto/request/create-group.dto';
 import { UpdateGroupDto } from '@/infrastructure/controllers/group/dto/request/update-group.dto';
 import { GroupResponseDto } from '@/infrastructure/controllers/group/dto/response/group-response.dto';

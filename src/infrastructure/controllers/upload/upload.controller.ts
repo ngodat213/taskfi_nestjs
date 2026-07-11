@@ -16,7 +16,7 @@ import { IFile } from '@/domain/services/upload.interface';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
 import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
 import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';

@@ -20,6 +20,8 @@ import {
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { ConflictErrorResponseDto } from '@/infrastructure/controllers/common/dto/conflict-error-response.dto';
+import { ForbiddenErrorResponseDto } from '@/infrastructure/controllers/common/dto/forbidden-error-response.dto';
 import { DepartmentNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/department-not-found-error-response.dto';
 import { DepartmentResponseDto } from '@/infrastructure/controllers/workspace/dto/common/department-response.dto';
 import { EmploymentTypeNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/employment-type-not-found-error-response.dto';
@@ -50,6 +52,7 @@ import { UpdateEmploymentTypeErrorResponseDto } from '@/infrastructure/controlle
 import { UpdateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/update-employment-type/update-employment-type.dto';
 import { UpdateRoleErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-role/update-role-error-response.dto';
 import { UpdateRoleDto } from '@/infrastructure/controllers/workspace/dto/update-role/update-role.dto';
+import { UpdateWorkspaceMemberErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-workspace-member/update-workspace-member-error-response.dto';
 import { UpdateWorkspaceMemberDto } from '@/infrastructure/controllers/workspace/dto/update-workspace-member/update-workspace-member.dto';
 import { UpdateWorkspaceErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-workspace/update-workspace-error-response.dto';
 import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/update-workspace/update-workspace.dto';
@@ -201,7 +204,8 @@ export class WorkspaceController implements IWorkspaceController {
     summary: 'Delete a workspace',
     responseType: String, // Or any default type if Void is not supported
     responseDesc: 'Workspace deleted successfully',
-    badRequestType: WorkspaceNotFoundErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   @Delete(':id')
@@ -229,6 +233,8 @@ export class WorkspaceController implements IWorkspaceController {
     responseType: WorkspaceResponseDto,
     responseDesc: 'Workspace updated successfully',
     badRequestType: UpdateWorkspaceErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async updateWorkspace(
@@ -661,6 +667,8 @@ export class WorkspaceController implements IWorkspaceController {
     responseType: EmploymentTypeResponseDto,
     responseDesc: 'Employment type updated successfully',
     badRequestType: UpdateEmploymentTypeErrorResponseDto,
+    notFoundType: EmploymentTypeNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async updateEmploymentType(
@@ -689,8 +697,11 @@ export class WorkspaceController implements IWorkspaceController {
   })
   @AuthEndpoint({
     summary: 'Delete an employment type',
+    responseType: String,
     responseDesc: 'Employment type deleted successfully',
-    badRequestType: EmploymentTypeNotFoundErrorResponseDto,
+    notFoundType: EmploymentTypeNotFoundErrorResponseDto,
+    conflictType: ConflictErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async deleteEmploymentType(
@@ -755,11 +766,14 @@ export class WorkspaceController implements IWorkspaceController {
     paramKey: 'id',
     permissions: ['workspace:admin'],
   })
-  @ApiOperation({ summary: 'Update a workspace member' })
-  @ApiResponse({
-    status: 200,
-    description: 'Workspace member successfully updated',
-    type: WorkspaceMemberResponseDto,
+  @AuthEndpoint({
+    summary: 'Update a workspace member',
+    responseType: WorkspaceMemberResponseDto,
+    responseDesc: 'Workspace member successfully updated',
+    badRequestType: UpdateWorkspaceMemberErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
+    isProtected: true,
   })
   async updateWorkspaceMember(
     @Param('id') workspaceId: string,
@@ -801,10 +815,12 @@ export class WorkspaceController implements IWorkspaceController {
     paramKey: 'id',
     permissions: ['workspace:admin'],
   })
-  @ApiOperation({ summary: 'Remove a workspace member' })
-  @ApiResponse({
-    status: 200,
-    description: 'Workspace member successfully removed',
+  @AuthEndpoint({
+    summary: 'Remove a workspace member',
+    responseDesc: 'Workspace member successfully removed',
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
+    isProtected: true,
   })
   async removeWorkspaceMember(
     @Param('id') workspaceId: string,

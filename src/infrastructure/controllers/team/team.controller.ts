@@ -15,9 +15,9 @@ import {
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
-import { StatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-response.dto';
-import { WrappedStatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-response.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { StatusResponseDto } from '@/infrastructure/controllers/common/dto/status-response.dto';
+import { WrappedStatusResponseDto } from '@/infrastructure/controllers/common/dto/wrapped-status-response.dto';
 import { AssignUserDto } from '@/infrastructure/controllers/team/dto/request/assign-user.dto';
 import { CreateTeamDto } from '@/infrastructure/controllers/team/dto/request/create-team.dto';
 import { TeamResponseDto } from '@/infrastructure/controllers/team/dto/response/team-response.dto';

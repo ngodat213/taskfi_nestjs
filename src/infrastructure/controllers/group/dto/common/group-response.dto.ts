@@ -14,7 +14,7 @@ export class GroupResponseDto {
   description?: string;
 
   @ApiProperty({ example: 'https://example.com/logo.png', required: false })
-  logoUrl?: string;
+  logoPublicId?: string;
 
   @ApiProperty({ example: '2023-01-01T00:00:00.000Z' })
   createdAt!: Date;

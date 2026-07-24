@@ -11,7 +11,7 @@ export class UpdateGroupUseCase {
     id: string,
     name?: string,
     description?: string,
-    logoUrl?: string,
+    logoPublicId?: string,
   ): Promise<Group> {
     const group = await this.groupRepository.findById(id);
     if (!group) {
@@ -25,8 +25,8 @@ export class UpdateGroupUseCase {
     if (description !== undefined) {
       updateData.description = description;
     }
-    if (logoUrl !== undefined) {
-      updateData.logoUrl = logoUrl;
+    if (logoPublicId !== undefined) {
+      updateData.logoPublicId = logoPublicId;
     }
 
     const updated = await this.groupRepository.update(id, updateData);

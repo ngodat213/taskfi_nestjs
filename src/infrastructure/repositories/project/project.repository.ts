@@ -25,6 +25,8 @@ export class ProjectRepository implements IProjectRepository {
     project.key = entity.key;
     project.name = entity.name;
     project.projectType = entity.project_type;
+    project.description = entity.description;
+    project.logoPublicId = entity.logo_public_id;
     project.leadId = entity.lead_id?.toString();
     project.teamIds = entity.team_ids?.map((id) => id.toString());
     project.issueCount = entity.issue_count;
@@ -46,6 +48,8 @@ export class ProjectRepository implements IProjectRepository {
       key: project.key,
       name: project.name,
       project_type: project.projectType,
+      description: project.description,
+      logo_public_id: project.logoPublicId,
       lead_id:
         project.leadId !== undefined &&
         project.leadId !== null &&
@@ -141,6 +145,12 @@ export class ProjectRepository implements IProjectRepository {
       name: project.name,
       project_type: project.projectType,
     };
+    if (project.description !== undefined) {
+      updateData.description = project.description;
+    }
+    if (project.logoPublicId !== undefined) {
+      updateData.logo_public_id = project.logoPublicId;
+    }
 
     if (
       project.leadId !== undefined &&

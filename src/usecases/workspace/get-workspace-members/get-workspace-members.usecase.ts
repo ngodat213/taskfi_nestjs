@@ -1,5 +1,6 @@
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
@@ -10,6 +11,7 @@ export class GetWorkspaceMembersUseCase {
     private readonly memberRepository: IWorkspaceMemberRepository,
     private readonly userRepository: IUserRepository,
     private readonly roleRepository: IRoleRepository,
+    private readonly departmentRepository: IDepartmentRepository,
     private readonly exceptionsService: IException,
   ) {}
 
@@ -19,6 +21,9 @@ export class GetWorkspaceMembersUseCase {
     page: number = 1,
     limit: number = 10,
     search?: string,
+    roleId?: string,
+    departmentId?: string,
+    employmentTypeId?: string,
   ): Promise<PaginationDto<WorkspaceMemberResponseDto>> {
     const callerMember = await this.memberRepository.findByWorkspaceAndUser(
       workspaceId,
@@ -36,19 +41,23 @@ export class GetWorkspaceMembersUseCase {
         page,
         limit,
         search,
+        roleId,
+        departmentId,
+        employmentTypeId,
       );
 
     const userIds = members.map((m) => m.userId);
     const users = await this.userRepository.findByIds(userIds);
 
-    const [stats, roles] = await Promise.all([
-      this.memberRepository.getMemberStats(workspaceId),
+    const [roles, departments] = await Promise.all([
       this.roleRepository.findByWorkspaceId(workspaceId),
+      this.departmentRepository.findByWorkspaceId(workspaceId),
     ]);
 
     const mappedMembers = members.map((member) => {
       const user = users.find((u) => u.id === member.userId);
       const role = roles.find((r) => r.id === member.roleId);
+      const dept = departments.find((d) => d.id === member.departmentId);
 
       return {
         id: member.id ?? '',
@@ -62,7 +71,9 @@ export class GetWorkspaceMembersUseCase {
         location: member.location,
         jobTitle: member.jobTitle,
         departmentId: member.departmentId,
+        department: dept?.name,
         employmentTypeId: member.employmentTypeId,
+        status: member.status,
         skills: member.skills,
         personalNote: member.personalNote,
         createdAt: member.createdAt ?? new Date(),
@@ -79,7 +90,6 @@ export class GetWorkspaceMembersUseCase {
       totalPages,
       hasNextPage: page < totalPages,
       hasPreviousPage: page > 1,
-      meta: { stats },
     });
   }
 }

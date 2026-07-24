@@ -16,7 +16,7 @@ export class WorkspaceEntity {
   description?: string;
 
   @Prop()
-  logo_url?: string;
+  logo_public_id?: string;
 
   @Prop()
   createdAt?: Date;

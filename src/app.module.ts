@@ -11,13 +11,13 @@ import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 
-import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
 import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
 import { AuthController } from '@/infrastructure/controllers/auth/auth.controller';
 import { GroupController } from '@/infrastructure/controllers/group/group.controller';
 import { IssueController } from '@/infrastructure/controllers/issue/issue.controller';
 import { NotificationController } from '@/infrastructure/controllers/notification/notification.controller';
 import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
+import { SystemConfigController } from '@/infrastructure/controllers/system-config/system-config.controller';
 import { TeamController } from '@/infrastructure/controllers/team/team.controller';
 import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
 import { WorkspaceConfigController } from '@/infrastructure/controllers/workspace-config/workspace-config.controller';
@@ -37,7 +37,7 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
     CloudinaryModule,
     UsecasesProxyModule.register(),
     ScheduleModule.forRoot(),
-    RedisCacheModule,
+
     JwtStrategyModule,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -46,7 +46,7 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
-        path: path.join(__dirname, '/i18n/'),
+        path: path.join(__dirname, 'i18n/'),
         watch: true,
       },
       resolvers: [AcceptLanguageResolver, new HeaderResolver(['x-lang'])],
@@ -84,6 +84,7 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
     UploadController,
     IssueController,
     NotificationController,
+    SystemConfigController,
   ],
   providers: [MediaCronService],
 })

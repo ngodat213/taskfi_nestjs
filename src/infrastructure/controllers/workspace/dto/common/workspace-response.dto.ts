@@ -13,7 +13,7 @@ export class WorkspaceResponseDto {
   @ApiProperty({ example: 'My Workspace description', required: false })
   description?: string;
   @ApiProperty({ example: 'https://example.com/logo.png', required: false })
-  logoUrl?: string;
+  logoPublicId?: string;
   @ApiProperty()
   createdAt!: Date;
   @ApiProperty()

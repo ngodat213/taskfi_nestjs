@@ -25,6 +25,9 @@ export interface IWorkspaceMemberRepository {
     page: number,
     limit: number,
     search?: string,
+    roleId?: string,
+    departmentId?: string,
+    employmentTypeId?: string,
   ): Promise<{ data: WorkspaceMember[]; total: number }>;
   getMemberStats(workspaceId: string): Promise<MemberStatsDto>;
   update(

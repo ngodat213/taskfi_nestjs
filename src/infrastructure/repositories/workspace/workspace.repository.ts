@@ -23,7 +23,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
     workspace.name = doc.name;
     workspace.ownerId = doc.ownerId;
     workspace.description = doc.description;
-    workspace.logoUrl = doc.logo_url;
+    workspace.logoPublicId = doc.logo_public_id;
     workspace.createdAt = doc.createdAt;
     workspace.updatedAt = doc.updatedAt;
     workspace.deletedAt = doc.deletedAt;
@@ -35,7 +35,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
       name: workspace.name,
       ownerId: workspace.ownerId,
       description: workspace.description,
-      logo_url: workspace.logoUrl,
+      logo_public_id: workspace.logoPublicId,
     });
     const saved = await created.save();
     return this.toDomain(saved);
@@ -93,7 +93,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
         {
           name: workspace.name,
           description: workspace.description,
-          logo_url: workspace.logoUrl,
+          logo_public_id: workspace.logoPublicId,
         },
         { returnDocument: 'after' },
       )

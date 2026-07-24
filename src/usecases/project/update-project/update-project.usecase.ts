@@ -12,6 +12,8 @@ export class UpdateProjectUseCase {
     projectId: string,
     name?: string,
     projectType?: string,
+    description?: string,
+    logoPublicId?: string,
     leadId?: string,
     teamIds?: string[],
   ): Promise<Project> {
@@ -38,6 +40,12 @@ export class UpdateProjectUseCase {
     }
     if (teamIds) {
       project.teamIds = teamIds;
+    }
+    if (description !== undefined) {
+      project.description = description;
+    }
+    if (logoPublicId !== undefined) {
+      project.logoPublicId = logoPublicId;
     }
 
     const updatedProject = await this.projectRepository.update(project);

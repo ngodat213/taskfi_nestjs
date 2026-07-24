@@ -1,4 +1,4 @@
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -35,7 +35,7 @@ export class WorkspaceConfigRepositoryImpl implements IWorkspaceConfigRepository
     workspaceId: string,
   ): Promise<WorkspaceConfig | null> {
     const config = await this.configModel
-      .findOne({ workspace_id: workspaceId })
+      .findOne({ workspace_id: new Types.ObjectId(workspaceId) })
       .exec();
     return config ? this.mapToDomain(config) : null;
   }
@@ -54,9 +54,9 @@ export class WorkspaceConfigRepositoryImpl implements IWorkspaceConfigRepository
 
     const updated = await this.configModel
       .findOneAndUpdate(
-        { workspace_id: workspaceId },
+        { workspace_id: new Types.ObjectId(workspaceId) },
         { $set: updateData },
-        { returnDocument: 'after', upsert: true },
+        { new: true, upsert: true },
       )
       .exec();
 

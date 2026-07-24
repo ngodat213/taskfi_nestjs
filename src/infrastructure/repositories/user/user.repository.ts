@@ -20,7 +20,7 @@ export class UserRepository implements IUserRepository {
     user.email = userDoc.email;
     user.password_hash = userDoc.password_hash;
     user.full_name = userDoc.full_name;
-    user.avatar_url = userDoc.avatar_url;
+    user.avatarPublicId = userDoc.avatar_public_id;
     user.status = userDoc.status;
     user.is_email_verified = userDoc.is_email_verified;
     user.team_id = userDoc.team_id?.toString();
@@ -34,6 +34,7 @@ export class UserRepository implements IUserRepository {
   async insert(user: User): Promise<User> {
     const createdUser = new this.userModel({
       email: user.email,
+      avatar_public_id: user.avatarPublicId,
       password_hash: user.password_hash,
       full_name: user.full_name,
     });

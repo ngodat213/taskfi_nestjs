@@ -5,6 +5,7 @@ import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audi
 import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
 import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
 import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
+import { GroupMemberRepository } from '@/infrastructure/repositories/group-member/group-member.repository';
 import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
 import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
 import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
@@ -14,6 +15,7 @@ import { ProjectMemberRepository } from '@/infrastructure/repositories/project-m
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
+import { SystemConfigRepositoryImpl } from '@/infrastructure/repositories/system-config/system-config.repository';
 import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
 import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
@@ -36,6 +38,10 @@ import {
   EmploymentTypeEntity,
   EmploymentTypeSchema,
 } from '@/infrastructure/schemas/employmentType.schema';
+import {
+  GroupMemberEntity,
+  GroupMemberSchema,
+} from '@/infrastructure/schemas/group-member.schema';
 import {
   GroupEntity,
   GroupSchema,
@@ -66,6 +72,10 @@ import {
   SprintEntity,
   SprintSchema,
 } from '@/infrastructure/schemas/sprint.schema';
+import {
+  SystemConfigEntity,
+  SystemConfigSchema,
+} from '@/infrastructure/schemas/system-config.schema';
 import { TeamEntity, TeamSchema } from '@/infrastructure/schemas/team.schema';
 import {
   TokenBlacklistEntity,
@@ -102,12 +112,13 @@ import {
       { name: IssueEntity.name, schema: IssueSchema },
       { name: WorkspaceConfigEntity.name, schema: WorkspaceConfigSchema },
       { name: GroupEntity.name, schema: GroupSchema },
-      { name: GroupEntity.name, schema: GroupSchema },
+      { name: GroupMemberEntity.name, schema: GroupMemberSchema },
       { name: CommentEntity.name, schema: CommentSchema },
       { name: AuditLogEntity.name, schema: AuditLogSchema },
       { name: NotificationEntity.name, schema: NotificationSchema },
       { name: DepartmentEntity.name, schema: DepartmentSchema },
       { name: EmploymentTypeEntity.name, schema: EmploymentTypeSchema },
+      { name: SystemConfigEntity.name, schema: SystemConfigSchema },
     ]),
   ],
   providers: [
@@ -125,12 +136,13 @@ import {
     WorkspaceConfigRepositoryImpl,
     CommentRepository,
     AuditLogRepository,
-    AuditLogRepository,
     GroupRepository,
+    GroupMemberRepository,
     SprintRepository,
     NotificationRepository,
     DepartmentRepository,
     EmploymentTypeRepository,
+    SystemConfigRepositoryImpl,
   ],
   exports: [
     RoleRepository,
@@ -147,12 +159,13 @@ import {
     WorkspaceConfigRepositoryImpl,
     CommentRepository,
     AuditLogRepository,
-    AuditLogRepository,
     GroupRepository,
+    GroupMemberRepository,
     SprintRepository,
     NotificationRepository,
     DepartmentRepository,
     EmploymentTypeRepository,
+    SystemConfigRepositoryImpl,
   ],
 })
 export class RepositoriesModule {}

@@ -28,7 +28,7 @@ export class CloudinaryService implements IUploadService {
   async uploadImage(file: IFile, folder?: string): Promise<IUploadResponse> {
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
-        { folder: folder ?? UploadConstants.DEFAULT_FOLDER },
+        { folder: folder ?? UploadConstants.DEFAULT_FOLDER, resource_type: 'auto' },
         (
           error: UploadApiErrorResponse | undefined,
           result: UploadApiResponse | undefined,

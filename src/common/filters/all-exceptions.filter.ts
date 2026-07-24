@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import { I18nContext } from 'nestjs-i18n';
 
 import {
   ArgumentsHost,
@@ -69,6 +70,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
     } else if (exception instanceof Error) {
       message = exception.message;
+    }
+
+    // Attempt to translate the message if it looks like an i18n key
+    const i18n = I18nContext.current();
+    if (i18n && typeof message === 'string' && message.includes('.')) {
+      message = (i18n.t(message as any) as string) ?? message;
     }
 
     const errorResponse = new ApiResponseDto({

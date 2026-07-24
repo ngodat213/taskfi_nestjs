@@ -14,7 +14,7 @@ export class UpdateWorkspaceErrorResponseDto {
     example: {
       name: ['name must be a string'],
       description: ['description must be a string'],
-      logoUrl: ['logoUrl must be a string'],
+      logoPublicId: ['logoPublicId must be a string'],
     },
     description: 'Detailed validation errors mapped by field name',
     required: false,

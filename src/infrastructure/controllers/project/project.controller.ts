@@ -64,6 +64,8 @@ export class ProjectController {
       key: project.key,
       name: project.name,
       projectType: project.projectType,
+      description: project.description,
+      logoPublicId: project.logoPublicId,
       leadId: project.leadId,
       createdAt: project.createdAt ?? new Date(),
       updatedAt: project.updatedAt ?? new Date(),
@@ -95,6 +97,9 @@ export class ProjectController {
       dto.key,
       dto.name,
       dto.projectType,
+      dto.description,
+      dto.logoPublicId,
+      dto.leadId,
     );
     return this.mapToDto(project);
   }
@@ -179,6 +184,8 @@ export class ProjectController {
       id,
       dto.name,
       dto.projectType,
+      dto.description,
+      dto.logoPublicId,
       dto.leadId,
     );
     return this.mapToDto(project);

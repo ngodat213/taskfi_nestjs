@@ -5,6 +5,8 @@ export class Project {
   key!: string;
   name!: string;
   projectType?: string;
+  description?: string;
+  logoPublicId?: string;
   leadId?: string;
   teamIds?: string[];
   issueCount?: number;

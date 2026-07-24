@@ -29,8 +29,8 @@ export class UpdateWorkspaceUseCase {
       workspace.description = data.description;
     }
 
-    if (data.logoUrl !== undefined) {
-      workspace.logoUrl = data.logoUrl;
+    if (data.logoPublicId !== undefined) {
+      workspace.logoPublicId = data.logoPublicId;
     }
 
     const updated = await this.workspaceRepository.update(workspace);

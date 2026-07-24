@@ -54,11 +54,11 @@ export class MediaRepository implements IMediaRepository {
     return this.toDomain(saved);
   }
 
-  async updateStatusByUrl(
-    url: string,
+  async updateStatusByPublicId(
+    publicId: string,
     status: 'PENDING' | 'USED',
   ): Promise<void> {
-    await this.mediaModel.updateOne({ url }, { status }).exec();
+    await this.mediaModel.updateOne({ publicId }, { status }).exec();
   }
 
   async findPendingBeforeDate(date: Date): Promise<Media[]> {

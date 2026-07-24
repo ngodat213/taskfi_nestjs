@@ -66,8 +66,23 @@ export class UploadController {
       throw new BadRequestException('media.error.FILE_REQUIRED');
     }
 
-    // Allow basic image validations here if needed (size, mimetype)
-    if (!file.mimetype.startsWith('image/')) {
+    const allowedMimeTypes = [
+      'image/',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // docx
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // xlsx
+      'text/plain',
+      'text/csv',
+      'application/zip',
+    ];
+
+    const isAllowed = allowedMimeTypes.some((type) =>
+      file.mimetype.startsWith(type) || file.mimetype === type,
+    );
+
+    if (!isAllowed) {
       throw new BadRequestException('media.error.INVALID_FILE_TYPE');
     }
 

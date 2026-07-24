@@ -145,13 +145,13 @@ export class WorkspaceController implements IWorkspaceController {
     const workspace = await this.createWorkspaceUseCase.execute(
       dto.name,
       req.user.id,
-      dto.logoUrl,
+      dto.logoPublicId,
     );
     return {
       id: workspace.id ?? '',
       name: workspace.name,
       ownerId: workspace.ownerId,
-      logoUrl: workspace.logoUrl,
+      logoPublicId: workspace.logoPublicId,
       createdAt: workspace.createdAt ?? new Date(),
       updatedAt: workspace.updatedAt ?? new Date(),
     };
@@ -189,7 +189,7 @@ export class WorkspaceController implements IWorkspaceController {
         id: w.id ?? '',
         name: w.name,
         ownerId: w.ownerId,
-        logoUrl: w.logoUrl,
+        logoPublicId: w.logoPublicId,
         createdAt: w.createdAt ?? new Date(),
         updatedAt: w.updatedAt ?? new Date(),
       })),
@@ -246,7 +246,7 @@ export class WorkspaceController implements IWorkspaceController {
       id: workspace.id ?? '',
       name: workspace.name,
       ownerId: workspace.ownerId,
-      logoUrl: workspace.logoUrl,
+      logoPublicId: workspace.logoPublicId,
       createdAt: workspace.createdAt ?? new Date(),
       updatedAt: workspace.updatedAt ?? new Date(),
     };
@@ -348,6 +348,11 @@ export class WorkspaceController implements IWorkspaceController {
   // Retrieves a paginated list of all roles within the workspace.
   // ===========================================================================
   @Get(':id/roles')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['role:read'],
+  })
   @AuthEndpoint({
     summary: 'Get all roles in the workspace',
     responseType: RoleResponseDto,
@@ -457,6 +462,11 @@ export class WorkspaceController implements IWorkspaceController {
   // Retrieves a paginated list of all members in the workspace.
   // ===========================================================================
   @Get(':id/members')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['member:read'],
+  })
   @AuthEndpoint({
     summary: 'Get all members in the workspace',
     responseType: WorkspaceMemberResponseDto,
@@ -478,6 +488,9 @@ export class WorkspaceController implements IWorkspaceController {
       page,
       limit,
       query.search,
+      query.roleId,
+      query.departmentId,
+      query.employmentTypeId,
     );
   }
   // ===========================================================================
@@ -518,7 +531,7 @@ export class WorkspaceController implements IWorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: [], // Assuming all members can view departments, or restrict to specific permissions if needed.
+    permissions: ['department:read'],
   })
   @AuthEndpoint({
     summary: 'Get all departments in the workspace',
@@ -632,7 +645,7 @@ export class WorkspaceController implements IWorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: [],
+    permissions: ['employmentType:read'],
   })
   @AuthEndpoint({
     summary: 'Get all employment types in the workspace',
@@ -764,7 +777,7 @@ export class WorkspaceController implements IWorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: ['workspace:admin'],
+    permissions: ['workspace:update'],
   })
   @AuthEndpoint({
     summary: 'Update a workspace member',
@@ -813,7 +826,7 @@ export class WorkspaceController implements IWorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: ['workspace:admin'],
+    permissions: ['workspace:delete'],
   })
   @AuthEndpoint({
     summary: 'Remove a workspace member',

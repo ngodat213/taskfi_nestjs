@@ -22,6 +22,9 @@ export class CreateProjectUseCase {
     key: string,
     name: string,
     projectType?: string,
+    description?: string,
+    logoPublicId?: string,
+    leadId?: string,
   ): Promise<Project> {
     const group = await this.groupRepository.findById(groupId);
     if (!group) {
@@ -71,7 +74,9 @@ export class CreateProjectUseCase {
     project.key = key.toUpperCase();
     project.name = name;
     project.projectType = projectType;
-    project.leadId = userId;
+    project.description = description;
+    project.logoPublicId = logoPublicId;
+    project.leadId = leadId ?? userId;
     const savedProject = await this.projectRepository.insert(project);
     return savedProject;
   }

@@ -8,6 +8,7 @@ import { AuditLogRepository } from '@/infrastructure/repositories/audit-log/audi
 import { CommentRepository } from '@/infrastructure/repositories/comment/comment.repository';
 import { DepartmentRepository } from '@/infrastructure/repositories/department/department.repository';
 import { EmploymentTypeRepository } from '@/infrastructure/repositories/employmentType/employmentType.repository';
+import { GroupMemberRepository } from '@/infrastructure/repositories/group-member/group-member.repository';
 import { GroupRepository } from '@/infrastructure/repositories/group/group.repository';
 import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
 import { MediaRepository } from '@/infrastructure/repositories/media/media.repository';
@@ -18,6 +19,7 @@ import { ProjectRepository } from '@/infrastructure/repositories/project/project
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
+import { SystemConfigRepositoryImpl } from '@/infrastructure/repositories/system-config/system-config.repository';
 import { TeamRepository } from '@/infrastructure/repositories/team/team.repository';
 import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
 import { UserRepository } from '@/infrastructure/repositories/user/user.repository';
@@ -40,6 +42,7 @@ import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.u
 import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
 import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
 import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
+import { UpdateProfileUseCases } from '@/usecases/auth/update-profile/update-profile.usecase';
 import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
 import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
 import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
@@ -59,6 +62,7 @@ import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.u
 import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
 import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
 import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetIssueChildrenUseCase } from '@/usecases/issue/get-issue-children/get-issue-children.usecase';
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
 import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
@@ -78,6 +82,8 @@ import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.useca
 import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
 import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
 import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { GetSystemConfigUseCase } from '@/usecases/system-config/get-system-config/get-system-config.usecase';
+import { UpdateSystemConfigUseCase } from '@/usecases/system-config/update-system-config/update-system-config.usecase';
 import { AssignUserToTeamUseCase } from '@/usecases/team/assign-user-to-team/assign-user-to-team.usecase';
 import { CreateTeamUseCase } from '@/usecases/team/create-team/create-team.usecase';
 import { DeleteTeamUseCase } from '@/usecases/team/delete-team/delete-team.usecase';
@@ -114,6 +120,7 @@ export class UsecasesProxyModule {
   static RESEND_SIGNUP_OTP_PROXY = 'ResendSignupOtpProxy';
   static REGISTER_FCM_PROXY = 'RegisterFcmProxy';
   static DELETE_ACCOUNT_PROXY = 'DeleteAccountProxy';
+  static UPDATE_PROFILE_PROXY = 'UpdateProfileProxy';
   static UPLOAD_IMAGE_PROXY = 'UploadImageUseCaseProxy';
   static DELETE_IMAGE_PROXY = 'DeleteImageUseCaseProxy';
   static CLEANUP_ORPHANED_MEDIA_PROXY = 'CleanupOrphanedMediaUseCaseProxy';
@@ -139,6 +146,8 @@ export class UsecasesProxyModule {
   static GET_PROJECT_PROXY = 'GetProjectUseCaseProxy';
   static UPDATE_PROJECT_PROXY = 'UpdateProjectUseCaseProxy';
   static DELETE_PROJECT_PROXY = 'DeleteProjectUseCaseProxy';
+  static GET_SYSTEM_CONFIG_PROXY = 'GetSystemConfigProxy';
+  static UPDATE_SYSTEM_CONFIG_PROXY = 'UpdateSystemConfigProxy';
   static CREATE_GROUP_PROXY = 'CreateGroupUseCaseProxy';
   static GET_GROUPS_PROXY = 'GetGroupsUseCaseProxy';
   static GET_GROUP_PROXY = 'GetGroupUseCaseProxy';
@@ -160,6 +169,7 @@ export class UsecasesProxyModule {
   static GET_ISSUES_PROXY = 'GetIssuesUseCaseProxy';
   static GET_ISSUE_STATS_PROXY = 'GetIssueStatsUseCaseProxy';
   static GET_ISSUE_PROXY = 'GetIssueUseCaseProxy';
+  static GET_ISSUE_CHILDREN_PROXY = 'GetIssueChildrenUseCaseProxy';
   static UPDATE_ISSUE_PROXY = 'UpdateIssueUseCaseProxy';
   static DELETE_ISSUE_PROXY = 'DeleteIssueUseCaseProxy';
   static ADD_COMMENT_PROXY = 'AddCommentUseCaseProxy';
@@ -170,23 +180,38 @@ export class UsecasesProxyModule {
       module: UsecasesProxyModule,
       providers: [
         {
+          provide: UsecasesProxyModule.GET_SYSTEM_CONFIG_PROXY,
+          useFactory: (repo: SystemConfigRepositoryImpl) =>
+            new GetSystemConfigUseCase(repo),
+          inject: [SystemConfigRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.UPDATE_SYSTEM_CONFIG_PROXY,
+          useFactory: (repo: SystemConfigRepositoryImpl) =>
+            new UpdateSystemConfigUseCase(repo),
+          inject: [SystemConfigRepositoryImpl],
+        },
+        {
           provide: UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY,
           useFactory: (
             memberRepo: WorkspaceMemberRepository,
             userRepo: UserRepository,
             roleRepo: RoleRepository,
+            departmentRepo: DepartmentRepository,
             exceptions: ExceptionsService,
           ) =>
             new GetWorkspaceMembersUseCase(
               memberRepo,
               userRepo,
               roleRepo,
+              departmentRepo,
               exceptions,
             ),
           inject: [
             WorkspaceMemberRepository,
             UserRepository,
             RoleRepository,
+            DepartmentRepository,
             ExceptionsService,
           ],
         },
@@ -324,24 +349,27 @@ export class UsecasesProxyModule {
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
             projectRepo: ProjectRepository,
             auditLogRepo: AuditLogRepository,
-            projectMemberRepo: ProjectMemberRepository,
+            workspaceMemberRepo: WorkspaceMemberRepository,
             notificationRepo: NotificationRepository,
+            systemConfigRepo: SystemConfigRepositoryImpl,
           ) =>
             new CreateIssueUseCase(
               issueRepo,
               workspaceConfigRepo,
               projectRepo,
               auditLogRepo,
-              projectMemberRepo,
+              workspaceMemberRepo,
               notificationRepo,
+              systemConfigRepo,
             ),
           inject: [
             IssueRepositoryImpl,
             WorkspaceConfigRepositoryImpl,
             ProjectRepository,
             AuditLogRepository,
-            ProjectMemberRepository,
+            WorkspaceMemberRepository,
             NotificationRepository,
+            SystemConfigRepositoryImpl,
           ],
         },
         {
@@ -363,29 +391,32 @@ export class UsecasesProxyModule {
           inject: [IssueRepositoryImpl],
         },
         {
+          provide: UsecasesProxyModule.GET_ISSUE_CHILDREN_PROXY,
+          useFactory: (issueRepo: IssueRepositoryImpl) =>
+            new GetIssueChildrenUseCase(issueRepo),
+          inject: [IssueRepositoryImpl],
+        },
+        {
           provide: UsecasesProxyModule.UPDATE_ISSUE_PROXY,
           useFactory: (
             issueRepo: IssueRepositoryImpl,
-            workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
-            projectRepo: ProjectRepository,
             auditLogRepo: AuditLogRepository,
-            projectMemberRepo: ProjectMemberRepository,
+            workspaceMemberRepo: WorkspaceMemberRepository,
+            projectRepo: ProjectRepository,
             notificationRepo: NotificationRepository,
           ) =>
             new UpdateIssueUseCase(
               issueRepo,
-              workspaceConfigRepo,
-              projectRepo,
               auditLogRepo,
-              projectMemberRepo,
+              workspaceMemberRepo,
+              projectRepo,
               notificationRepo,
             ),
           inject: [
             IssueRepositoryImpl,
-            WorkspaceConfigRepositoryImpl,
-            ProjectRepository,
             AuditLogRepository,
-            ProjectMemberRepository,
+            WorkspaceMemberRepository,
+            ProjectRepository,
             NotificationRepository,
           ],
         },
@@ -523,6 +554,8 @@ export class UsecasesProxyModule {
             mediaRepo: MediaRepository,
             roleRepo: RoleRepository,
             memberRepo: WorkspaceMemberRepository,
+            workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
+            systemConfigRepo: SystemConfigRepositoryImpl,
           ) =>
             new CreateWorkspaceUseCase(
               workspaceRepo,
@@ -530,6 +563,8 @@ export class UsecasesProxyModule {
               mediaRepo,
               roleRepo,
               memberRepo,
+              workspaceConfigRepo,
+              systemConfigRepo,
             ),
           inject: [
             WorkspaceRepository,
@@ -537,6 +572,8 @@ export class UsecasesProxyModule {
             MediaRepository,
             RoleRepository,
             WorkspaceMemberRepository,
+            WorkspaceConfigRepositoryImpl,
+            SystemConfigRepositoryImpl,
           ],
         },
         {
@@ -551,18 +588,21 @@ export class UsecasesProxyModule {
           provide: UsecasesProxyModule.GET_WORKSPACE_CONFIG_PROXY,
           useFactory: (
             workspaceConfigRepo: WorkspaceConfigRepositoryImpl,
-            memberRepo: WorkspaceMemberRepository,
-            exceptionsService: ExceptionsService,
+            workspaceMemberRepo: WorkspaceMemberRepository,
+            exceptions: ExceptionsService,
+            systemConfigRepo: SystemConfigRepositoryImpl,
           ) =>
             new GetWorkspaceConfigUseCase(
               workspaceConfigRepo,
-              memberRepo,
-              exceptionsService,
+              workspaceMemberRepo,
+              exceptions,
+              systemConfigRepo,
             ),
           inject: [
             WorkspaceConfigRepositoryImpl,
             WorkspaceMemberRepository,
             ExceptionsService,
+            SystemConfigRepositoryImpl,
           ],
         },
         {
@@ -611,6 +651,9 @@ export class UsecasesProxyModule {
             JwtTokenService,
             EnvironmentConfigService,
             ExceptionsService,
+            WorkspaceMemberRepository,
+            ProjectMemberRepository,
+            RoleRepository,
           ],
           provide: UsecasesProxyModule.LOGIN_USECASES_PROXY,
           useFactory: (
@@ -619,7 +662,20 @@ export class UsecasesProxyModule {
             jwt: JwtTokenService,
             config: EnvironmentConfigService,
             exceptions: ExceptionsService,
-          ) => new LoginUseCases(userRepo, bcrypt, jwt, config, exceptions),
+            workspaceMemberRepo: WorkspaceMemberRepository,
+            projectMemberRepo: ProjectMemberRepository,
+            roleRepo: RoleRepository,
+          ) =>
+            new LoginUseCases(
+              userRepo,
+              bcrypt,
+              jwt,
+              config,
+              exceptions,
+              workspaceMemberRepo,
+              projectMemberRepo,
+              roleRepo,
+            ),
         },
         {
           inject: [
@@ -688,6 +744,9 @@ export class UsecasesProxyModule {
             JwtTokenService,
             EnvironmentConfigService,
             ExceptionsService,
+            WorkspaceMemberRepository,
+            ProjectMemberRepository,
+            RoleRepository,
           ],
           provide: UsecasesProxyModule.REFRESH_TOKEN_PROXY,
           useFactory: (
@@ -696,6 +755,9 @@ export class UsecasesProxyModule {
             jwt: JwtTokenService,
             config: EnvironmentConfigService,
             exceptions: ExceptionsService,
+            workspaceMemberRepo: WorkspaceMemberRepository,
+            projectMemberRepo: ProjectMemberRepository,
+            roleRepo: RoleRepository,
           ) =>
             new RefreshTokenUseCases(
               userRepo,
@@ -703,6 +765,9 @@ export class UsecasesProxyModule {
               jwt,
               config,
               exceptions,
+              workspaceMemberRepo,
+              projectMemberRepo,
+              roleRepo,
             ),
         },
         {
@@ -739,6 +804,14 @@ export class UsecasesProxyModule {
           ) => new DeleteAccountUseCases(userRepo, exceptions),
         },
         {
+          inject: [UserRepository, ExceptionsService],
+          provide: UsecasesProxyModule.UPDATE_PROFILE_PROXY,
+          useFactory: (
+            userRepo: UserRepository,
+            exceptions: ExceptionsService,
+          ) => new UpdateProfileUseCases(userRepo, exceptions),
+        },
+        {
           provide: UsecasesProxyModule.UPDATE_WORKSPACE_PROXY,
           useFactory: (
             workspaceRepo: WorkspaceRepository,
@@ -771,10 +844,25 @@ export class UsecasesProxyModule {
             new CreateGroupUseCase(groupRepo),
         },
         {
-          inject: [GroupRepository],
+          inject: [
+            GroupRepository,
+            WorkspaceMemberRepository,
+            RoleRepository,
+            GroupMemberRepository,
+          ],
           provide: UsecasesProxyModule.GET_GROUPS_PROXY,
-          useFactory: (groupRepo: GroupRepository) =>
-            new GetGroupsUseCase(groupRepo),
+          useFactory: (
+            groupRepo: GroupRepository,
+            memberRepo: WorkspaceMemberRepository,
+            roleRepo: RoleRepository,
+            groupMemberRepo: GroupMemberRepository,
+          ) =>
+            new GetGroupsUseCase(
+              groupRepo,
+              memberRepo,
+              roleRepo,
+              groupMemberRepo,
+            ),
         },
         {
           inject: [GroupRepository],
@@ -851,6 +939,8 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_PROJECT_PROXY,
         UsecasesProxyModule.UPDATE_PROJECT_PROXY,
         UsecasesProxyModule.DELETE_PROJECT_PROXY,
+        UsecasesProxyModule.GET_SYSTEM_CONFIG_PROXY,
+        UsecasesProxyModule.UPDATE_SYSTEM_CONFIG_PROXY,
         UsecasesProxyModule.CREATE_GROUP_PROXY,
         UsecasesProxyModule.GET_GROUPS_PROXY,
         UsecasesProxyModule.GET_GROUP_PROXY,
@@ -871,6 +961,7 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_ISSUES_PROXY,
         UsecasesProxyModule.GET_ISSUE_STATS_PROXY,
         UsecasesProxyModule.GET_ISSUE_PROXY,
+        UsecasesProxyModule.GET_ISSUE_CHILDREN_PROXY,
         UsecasesProxyModule.UPDATE_ISSUE_PROXY,
         UsecasesProxyModule.DELETE_ISSUE_PROXY,
         UsecasesProxyModule.ADD_COMMENT_PROXY,
@@ -893,6 +984,7 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.RESEND_SIGNUP_OTP_PROXY,
         UsecasesProxyModule.REGISTER_FCM_PROXY,
         UsecasesProxyModule.DELETE_ACCOUNT_PROXY,
+        UsecasesProxyModule.UPDATE_PROFILE_PROXY,
         UsecasesProxyModule.UPLOAD_IMAGE_PROXY,
         UsecasesProxyModule.DELETE_IMAGE_PROXY,
         UsecasesProxyModule.CLEANUP_ORPHANED_MEDIA_PROXY,

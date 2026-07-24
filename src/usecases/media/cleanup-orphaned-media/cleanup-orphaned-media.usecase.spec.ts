@@ -19,7 +19,7 @@ describe('CleanupOrphanedMediaUseCase', () => {
     mediaRepoMock = {
       create: jest.fn(),
       findPendingBeforeDate: jest.fn(),
-      updateStatusByUrl: jest.fn(),
+      updateStatusByPublicId: jest.fn(),
       deleteById: jest.fn(),
       findByPublicId: jest.fn(),
     };

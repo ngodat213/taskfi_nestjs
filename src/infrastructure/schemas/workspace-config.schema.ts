@@ -40,6 +40,9 @@ export class WorkspaceConfigEntity {
 
   @Prop({ type: [IssueTypeConfig], default: [] })
   issue_types?: IssueTypeConfig[];
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const WorkspaceConfigSchema = SchemaFactory.createForClass(

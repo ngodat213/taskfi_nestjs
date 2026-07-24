@@ -34,7 +34,7 @@ export class UserEntity {
   display_name?: string;
 
   @Prop()
-  avatar_url?: string;
+  avatar_public_id?: string;
 
   @Prop()
   job_title?: string;

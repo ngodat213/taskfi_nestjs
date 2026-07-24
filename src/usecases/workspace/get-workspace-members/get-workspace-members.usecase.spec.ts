@@ -2,6 +2,7 @@ import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { User } from '@/domain/model/user';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
@@ -12,6 +13,7 @@ describe('GetWorkspaceMembersUseCase', () => {
   let memberRepoMock: jest.Mocked<IWorkspaceMemberRepository>;
   let userRepoMock: jest.Mocked<IUserRepository>;
   let roleRepoMock: jest.Mocked<IRoleRepository>;
+  let departmentRepoMock: jest.Mocked<IDepartmentRepository>;
   let exceptionsServiceMock: jest.Mocked<IException>;
 
   beforeEach(() => {
@@ -45,6 +47,14 @@ describe('GetWorkspaceMembersUseCase', () => {
       deleteById: jest.fn(),
     };
 
+    departmentRepoMock = {
+      findByWorkspaceId: jest.fn(),
+      insert: jest.fn(),
+      findById: jest.fn(),
+      update: jest.fn(),
+      deleteById: jest.fn(),
+    };
+
     exceptionsServiceMock = {
       forbiddenException: jest
         .fn()
@@ -57,6 +67,7 @@ describe('GetWorkspaceMembersUseCase', () => {
       memberRepoMock,
       userRepoMock,
       roleRepoMock,
+      departmentRepoMock,
       exceptionsServiceMock,
     );
   });
@@ -86,6 +97,8 @@ describe('GetWorkspaceMembersUseCase', () => {
     role.id = 'r1';
     role.name = 'Admin';
     roleRepoMock.findByWorkspaceId.mockResolvedValue([role]);
+
+    departmentRepoMock.findByWorkspaceId.mockResolvedValue([]);
 
     const res = await useCase.execute('ws1', 'u1', 1, 10);
 

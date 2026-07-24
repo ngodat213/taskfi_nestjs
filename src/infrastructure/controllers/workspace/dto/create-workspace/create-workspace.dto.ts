@@ -14,5 +14,5 @@ export class CreateWorkspaceDto {
   @ApiProperty({ example: 'https://example.com/logo.png', required: false })
   @IsOptional()
   @IsString()
-  logoUrl?: string;
+  logoPublicId?: string;
 }

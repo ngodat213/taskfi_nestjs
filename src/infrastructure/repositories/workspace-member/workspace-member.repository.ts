@@ -96,11 +96,24 @@ export class WorkspaceMemberRepository implements IWorkspaceMemberRepository {
     page: number,
     limit: number,
     _search?: string,
+    roleId?: string,
+    departmentId?: string,
+    employmentTypeId?: string,
   ): Promise<{ data: WorkspaceMember[]; total: number }> {
     const query: Record<string, unknown> = {
       workspace_id: workspaceId,
       deletedAt: null,
     };
+
+    if (roleId !== undefined && roleId !== '') {
+      query.role_id = roleId;
+    }
+    if (departmentId !== undefined && departmentId !== '') {
+      query.department_id = departmentId;
+    }
+    if (employmentTypeId !== undefined && employmentTypeId !== '') {
+      query.employment_type_id = employmentTypeId;
+    }
 
     const skip = (page - 1) * limit;
 

@@ -9,7 +9,7 @@ export class User {
   sso_id?: string;
   full_name?: string;
   display_name?: string;
-  avatar_url?: string;
+  avatarPublicId?: string;
   job_title?: string;
   department?: string;
   timezone?: string;

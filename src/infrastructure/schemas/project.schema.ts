@@ -31,6 +31,12 @@ export class ProjectEntity {
   @Prop()
   project_type?: string;
 
+  @Prop()
+  description?: string;
+
+  @Prop()
+  logo_public_id?: string;
+
   @Prop({ type: Types.ObjectId, ref: 'UserEntity' })
   lead_id?: Types.ObjectId;
 
@@ -42,6 +48,9 @@ export class ProjectEntity {
 
   @Prop()
   deletedAt?: Date;
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const ProjectSchema = SchemaFactory.createForClass(ProjectEntity);

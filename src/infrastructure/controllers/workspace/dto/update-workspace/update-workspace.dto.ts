@@ -20,5 +20,5 @@ export class UpdateWorkspaceDto {
   })
   @IsOptional()
   @IsString()
-  logoUrl?: string;
+  logoPublicId?: string;
 }

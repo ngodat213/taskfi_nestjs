@@ -70,6 +70,16 @@ export class ProjectMemberRepository implements IProjectMemberRepository {
     return docs.map((doc) => this.toDomain(doc));
   }
 
+  async findByUser(userId: string): Promise<ProjectMember[]> {
+    const docs = await this.projectMemberModel
+      .find({
+        user_id: userId,
+        deletedAt: null,
+      })
+      .exec();
+    return docs.map((doc) => this.toDomain(doc));
+  }
+
   async updateRole(
     memberId: string,
     newRoleId: string,

@@ -4,6 +4,7 @@ import {
   StatusConfig,
   WorkspaceConfig,
 } from '@/domain/model/workspace-config';
+import { ISystemConfigRepository } from '@/domain/repositories/systemConfigRepository.interface';
 import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
@@ -12,6 +13,7 @@ export class GetWorkspaceConfigUseCase {
     private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
     private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
     private readonly exceptionsService: IException,
+    private readonly systemConfigRepository: ISystemConfigRepository,
   ) {}
 
   async execute(userId: string, workspaceId: string): Promise<WorkspaceConfig> {
@@ -31,28 +33,21 @@ export class GetWorkspaceConfigUseCase {
 
     if (!config) {
       // Return default config if none exists
+      const systemConfig =
+        await this.systemConfigRepository.findByKey('WORKSPACE_DEFAULTS');
+
       config = new WorkspaceConfig();
       config.workspaceId = workspaceId;
-      config.statuses = this.getDefaultStatuses();
-      config.issueTypes = this.getDefaultIssueTypes();
+      const configValue = systemConfig?.value as
+        | {
+            statuses?: StatusConfig[];
+            issueTypes?: IssueTypeConfig[];
+          }
+        | undefined;
+      config.statuses = configValue?.statuses ?? [];
+      config.issueTypes = configValue?.issueTypes ?? [];
     }
 
     return config;
-  }
-
-  private getDefaultStatuses(): StatusConfig[] {
-    return [
-      { name: 'To Do', category: 'TODO', color: '#6B7280' },
-      { name: 'In Progress', category: 'IN_PROGRESS', color: '#3B82F6' },
-      { name: 'Done', category: 'DONE', color: '#10B981' },
-    ];
-  }
-
-  private getDefaultIssueTypes(): IssueTypeConfig[] {
-    return [
-      { name: 'Task', icon: 'mdi-check-circle' },
-      { name: 'Bug', icon: 'mdi-bug' },
-      { name: 'Story', icon: 'mdi-book' },
-    ];
   }
 }

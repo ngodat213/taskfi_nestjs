@@ -19,4 +19,19 @@ export class GetMembersQueryDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  roleId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  departmentId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  employmentTypeId?: string;
 }

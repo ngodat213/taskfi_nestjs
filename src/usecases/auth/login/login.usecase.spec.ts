@@ -13,6 +13,9 @@ describe('LoginUseCases', () => {
   let jwtTokenServiceMock: jest.Mocked<IJwtService>;
   let configServiceMock: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsServiceMock: jest.Mocked<IException>;
+  let workspaceMemberRepoMock: any;
+  let projectMemberRepoMock: any;
+  let roleRepoMock: any;
 
   beforeEach(() => {
     userRepositoryMock = {
@@ -52,12 +55,19 @@ describe('LoginUseCases', () => {
         }),
     } as unknown as jest.Mocked<IException>;
 
+    workspaceMemberRepoMock = {};
+    projectMemberRepoMock = {};
+    roleRepoMock = {};
+
     loginUseCases = new LoginUseCases(
       userRepositoryMock,
       bcryptServiceMock,
       jwtTokenServiceMock,
       configServiceMock,
       exceptionsServiceMock,
+      workspaceMemberRepoMock,
+      projectMemberRepoMock,
+      roleRepoMock,
     );
   });
 

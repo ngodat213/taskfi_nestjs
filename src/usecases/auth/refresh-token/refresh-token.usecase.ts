@@ -3,6 +3,10 @@ import { IJwtService } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
+import { permissionsToBitmask } from '@/domain/constants/permissions-mask';
 
 export class RefreshTokenUseCases {
   constructor(
@@ -11,6 +15,9 @@ export class RefreshTokenUseCases {
     private readonly jwtTokenService: IJwtService,
     private readonly configService: IEnvironmentConfigService,
     private readonly exceptionsService: IException,
+    private readonly workspaceMemberRepo: WorkspaceMemberRepository,
+    private readonly projectMemberRepo: ProjectMemberRepository,
+    private readonly roleRepo: RoleRepository,
   ) {}
 
   async execute(
@@ -22,7 +29,6 @@ export class RefreshTokenUseCases {
       });
     }
 
-    // Check if the refresh token is blacklisted (if we implement logout for refresh tokens too)
     const isBlacklisted =
       await this.tokenBlacklistRepository.isBlacklisted(refreshToken);
     if (isBlacklisted) {
@@ -32,7 +38,8 @@ export class RefreshTokenUseCases {
     }
 
     try {
-      const refreshSecret = this.configService.getJwtRefreshSecret();
+      const refreshSecret =
+        this.configService.getJwtRefreshSecret() || 'refresh_secret';
       const payload = await this.jwtTokenService.checkToken(
         refreshToken,
         refreshSecret,
@@ -41,6 +48,26 @@ export class RefreshTokenUseCases {
       const user = await this.userRepository.findByEmail(payload.email);
       if (!user || user.status !== 'active') {
         throw new Error('auth.error.USER_NOT_FOUND_OR_INACTIVE');
+      }
+
+      const workspaceMemberships = await this.workspaceMemberRepo.findByUser(user.id as string);
+      const projectMemberships = await this.projectMemberRepo.findByUser(user.id as string);
+      
+      const wp: Record<string, number> = {};
+      const pp: Record<string, number> = {};
+
+      for (const wm of workspaceMemberships) {
+        const role = await this.roleRepo.findById(wm.roleId);
+        if (role?.permissions) {
+          wp[wm.workspaceId] = permissionsToBitmask(role.permissions);
+        }
+      }
+
+      for (const pm of projectMemberships) {
+        const role = await this.roleRepo.findById(pm.roleId);
+        if (role?.permissions) {
+          pp[pm.projectId] = permissionsToBitmask(role.permissions);
+        }
       }
 
       const newPayload = {
@@ -53,6 +80,8 @@ export class RefreshTokenUseCases {
             ? user.global_role
             : 'user',
         ],
+        wp,
+        pp,
       };
 
       const secret = this.configService.getJwtSecret() || 'secret';

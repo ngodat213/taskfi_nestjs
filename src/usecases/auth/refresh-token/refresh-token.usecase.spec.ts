@@ -13,6 +13,9 @@ describe('RefreshTokenUseCases', () => {
   let jwtTokenService: jest.Mocked<IJwtService>;
   let configService: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsService: jest.Mocked<IException>;
+  let workspaceMemberRepoMock: any;
+  let projectMemberRepoMock: any;
+  let roleRepoMock: any;
 
   beforeEach(() => {
     userRepo = {
@@ -53,12 +56,19 @@ describe('RefreshTokenUseCases', () => {
         }),
     } as unknown as jest.Mocked<IException>;
 
+    workspaceMemberRepoMock = {};
+    projectMemberRepoMock = {};
+    roleRepoMock = {};
+
     useCase = new RefreshTokenUseCases(
       userRepo,
       blacklistRepo,
       jwtTokenService,
       configService,
       exceptionsService,
+      workspaceMemberRepoMock,
+      projectMemberRepoMock,
+      roleRepoMock,
     );
   });
 

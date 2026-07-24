@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Inject,
   Post,
+  Put,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -35,6 +36,7 @@ import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up/sign-up
 import { SignupErrorResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/signup-error-response.dto';
 import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/signup-response.dto';
 import { WrappedSignupResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/wrapped-signup-response.dto';
+import { UpdateProfileDto } from '@/infrastructure/controllers/auth/dto/update-profile/update-profile.dto';
 import { VerifyEmailErrorResponseDto } from '@/infrastructure/controllers/auth/dto/verify-email/verify-email-error-response.dto';
 import { VerifySignupOtpDto } from '@/infrastructure/controllers/auth/dto/verify-signup-otp/verify-signup-otp.dto';
 import { ConflictErrorResponseDto } from '@/infrastructure/controllers/common/dto/conflict-error-response.dto';
@@ -54,6 +56,7 @@ import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.u
 import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
 import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
 import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
+import { UpdateProfileUseCases } from '@/usecases/auth/update-profile/update-profile.usecase';
 import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
 
 @ApiTags('Auth')
@@ -87,6 +90,8 @@ export class AuthController implements IAuthController {
     private readonly registerFcmUseCase: RegisterFcmUseCases,
     @Inject(UsecasesProxyModule.DELETE_ACCOUNT_PROXY)
     private readonly deleteAccountUseCase: DeleteAccountUseCases,
+    @Inject(UsecasesProxyModule.UPDATE_PROFILE_PROXY)
+    private readonly updateProfileUseCase: UpdateProfileUseCases,
   ) {}
 
   // ===========================================================================
@@ -261,6 +266,31 @@ export class AuthController implements IAuthController {
     @Request() req: RequestWithUser,
   ): Promise<UserResponseDto> {
     const user = await this.getCurrentUserUseCase.execute(req.user.id);
+    return user as UserResponseDto;
+  }
+
+  // ===========================================================================
+  // [PUT] /auth/me
+  // Updates the profile information of the currently authenticated user.
+  // ===========================================================================
+  @UseGuards(JwtAuthGuard)
+  @AuthEndpoint({
+    summary: 'Update current user profile',
+    responseType: WrappedUserResponseDto,
+    responseDesc: 'Return updated user profile.',
+    notFoundType: NotFoundErrorResponseDto,
+    isProtected: true,
+  })
+  @Put('me')
+  async updateProfile(
+    @Request() req: RequestWithUser,
+    @Body() dto: UpdateProfileDto,
+  ): Promise<UserResponseDto> {
+    const user = await this.updateProfileUseCase.execute(
+      req.user.id,
+      dto.fullName,
+      dto.avatarPublicId,
+    );
     return user as UserResponseDto;
   }
 

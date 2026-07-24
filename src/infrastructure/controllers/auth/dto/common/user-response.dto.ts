@@ -10,7 +10,7 @@ export class UserResponseDto {
   @ApiProperty({ example: 'Dat Ngo', required: false })
   full_name?: string;
   @ApiProperty({ example: 'https://example.com/avatar.jpg', required: false })
-  avatar_url?: string;
+  avatar_public_id?: string;
   @ApiProperty({ example: 'active' })
   status?: string;
   @ApiProperty({ example: true })

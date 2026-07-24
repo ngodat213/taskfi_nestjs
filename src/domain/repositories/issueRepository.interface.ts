@@ -1,8 +1,15 @@
 import { Issue } from '@/domain/model/issue';
+import { Project } from '@/domain/model/project';
+import { WorkspaceConfig } from '@/domain/model/workspace-config';
 
 export interface IIssueRepository {
   create(issue: Issue): Promise<Issue>;
   findById(id: string): Promise<Issue | null>;
+  findIssueWithProjectAndConfig(id: string): Promise<{
+    issue: Issue;
+    project: Project;
+    config: WorkspaceConfig;
+  } | null>;
   findByProjectId(
     projectId: string,
     skip: number,
@@ -15,8 +22,11 @@ export interface IIssueRepository {
       type?: string;
       status?: string;
       priority?: string;
+      hasParent?: boolean;
+      childType?: string;
     },
   ): Promise<{ data: Issue[]; total: number }>;
+  findChildrenByIssueId(issueId: string): Promise<Issue[]>;
   getStatistics(
     projectId: string,
     filters?: {

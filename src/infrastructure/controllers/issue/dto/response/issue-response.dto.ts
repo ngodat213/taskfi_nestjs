@@ -22,7 +22,7 @@ export class IssueResponseDto {
   @ApiPropertyOptional()
   priority?: string;
   @ApiPropertyOptional()
-  parentId?: string;
+  parentId?: string | null;
   @ApiPropertyOptional()
   sprintId?: string;
   @ApiPropertyOptional()

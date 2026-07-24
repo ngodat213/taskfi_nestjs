@@ -4,7 +4,7 @@ export class Issue {
   teamId?: string;
   issueKey!: string;
   type!: string;
-  parentId?: string;
+  parentId?: string | null;
   sprintId?: string;
   summary!: string;
   description?: string;

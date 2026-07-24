@@ -1,5 +1,11 @@
-import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, Max } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+} from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -43,4 +49,17 @@ export class GetIssuesQueryDto {
   @IsOptional()
   @IsString()
   priority?: string;
+  @ApiPropertyOptional({
+    description: 'Filter issues by whether they have a parent',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true')
+  @IsBoolean()
+  hasParent?: boolean;
+  @ApiPropertyOptional({
+    description: 'Get only issues that can be parents for this child type',
+  })
+  @IsOptional()
+  @IsString()
+  childType?: string;
 }

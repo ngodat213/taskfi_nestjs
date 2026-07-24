@@ -41,6 +41,7 @@ import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.u
 import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
 import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
 import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetIssueChildrenUseCase } from '@/usecases/issue/get-issue-children/get-issue-children.usecase';
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
 import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
@@ -66,6 +67,8 @@ export class IssueController {
     private readonly getIssueStatsUseCase: GetIssueStatsUseCase,
     @Inject(UsecasesProxyModule.GET_ISSUE_PROXY)
     private readonly getIssueUseCase: GetIssueUseCase,
+    @Inject(UsecasesProxyModule.GET_ISSUE_CHILDREN_PROXY)
+    private readonly getIssueChildrenUseCase: GetIssueChildrenUseCase,
     @Inject(UsecasesProxyModule.UPDATE_ISSUE_PROXY)
     private readonly updateIssueUseCase: UpdateIssueUseCase,
     @Inject(UsecasesProxyModule.DELETE_ISSUE_PROXY)
@@ -162,6 +165,8 @@ export class IssueController {
       type: query.type,
       status: query.status,
       priority: query.priority,
+      hasParent: query.hasParent,
+      childType: query.childType,
     };
 
     const paginatedIssues = await this.getIssuesUseCase.execute(
@@ -224,6 +229,26 @@ export class IssueController {
   ): Promise<IssueResponseDto> {
     const issue = await this.getIssueUseCase.execute(issueId);
     return this.mapIssueToDto(issue);
+  }
+
+  // ===========================================================================
+  // [GET] /projects/:projectId/issues/:issueId/children
+  // Retrieves the children (subtasks) of a specific issue.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Get children of an issue',
+    responseType: [IssueResponseDto],
+    responseDesc: 'Children retrieved successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Get('projects/:projectId/issues/:issueId/children')
+  async getIssueChildren(
+    @Param('issueId') issueId: string,
+    @Request() _req: RequestWithUser,
+  ): Promise<IssueResponseDto[]> {
+    const children = await this.getIssueChildrenUseCase.execute(issueId);
+    return children.map((child) => this.mapIssueToDto(child));
   }
 
   // ===========================================================================

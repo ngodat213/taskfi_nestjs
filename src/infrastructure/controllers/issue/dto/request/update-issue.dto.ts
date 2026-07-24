@@ -1,12 +1,30 @@
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
   IsNumber,
   IsOptional,
   IsString,
+  ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class AttachmentDto {
+  @ApiProperty()
+  @IsString()
+  uploaderId!: string;
+
+  @ApiProperty()
+  @IsString()
+  fileUrl!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  fileSize?: number;
+}
 
 export class UpdateIssueDto {
   @ApiPropertyOptional()
@@ -35,8 +53,9 @@ export class UpdateIssueDto {
   priority?: string;
   @ApiPropertyOptional()
   @IsOptional()
+  @ValidateIf((object, value) => value !== null)
   @IsString()
-  parentId?: string;
+  parentId?: string | null;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -65,8 +84,10 @@ export class UpdateIssueDto {
   @IsOptional()
   @IsArray()
   links?: unknown[];
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ type: [AttachmentDto] })
   @IsOptional()
   @IsArray()
-  attachments?: unknown[];
+  @ValidateNested({ each: true })
+  @Type(() => AttachmentDto)
+  attachments?: AttachmentDto[];
 }

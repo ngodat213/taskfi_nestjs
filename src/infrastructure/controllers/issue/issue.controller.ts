@@ -29,6 +29,7 @@ import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { CreateIssueLinkDto } from '@/infrastructure/controllers/issue/dto/request/create-issue-link.dto';
 import { CreateIssueDto } from '@/infrastructure/controllers/issue/dto/request/create-issue.dto';
 import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
 import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
@@ -45,6 +46,8 @@ import { GetIssueChildrenUseCase } from '@/usecases/issue/get-issue-children/get
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
 import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { LinkIssueUseCase } from '@/usecases/issue/link-issue/link-issue.usecase';
+import { UnlinkIssueUseCase } from '@/usecases/issue/unlink-issue/unlink-issue.usecase';
 import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
 
 export class AddCommentDto {
@@ -73,6 +76,10 @@ export class IssueController {
     private readonly updateIssueUseCase: UpdateIssueUseCase,
     @Inject(UsecasesProxyModule.DELETE_ISSUE_PROXY)
     private readonly deleteIssueUseCase: DeleteIssueUseCase,
+    @Inject(UsecasesProxyModule.LINK_ISSUE_PROXY)
+    private readonly linkIssueUseCase: LinkIssueUseCase,
+    @Inject(UsecasesProxyModule.UNLINK_ISSUE_PROXY)
+    private readonly unlinkIssueUseCase: UnlinkIssueUseCase,
     @Inject(UsecasesProxyModule.ADD_COMMENT_PROXY)
     private readonly addCommentUseCase: AddCommentUseCases,
     @Inject(UsecasesProxyModule.GET_COMMENTS_PROXY)
@@ -302,6 +309,67 @@ export class IssueController {
     @Request() req: RequestWithUser,
   ): Promise<void> {
     await this.deleteIssueUseCase.execute(issueId, req.user.id);
+  }
+
+  // ===========================================================================
+  // [POST] /issues/:issueId/links
+  // Adds a bidirectional link to another issue.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Link issue to another issue bidirectionally',
+    responseType: IssueResponseDto,
+    responseDesc: 'Issue linked successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Post('issues/:issueId/links')
+  @RequirePermissions({
+    scope: ResourceScope.ISSUE,
+    paramKey: 'issueId',
+    permissions: ['task:update'],
+  })
+  async linkIssue(
+    @Param('issueId') issueId: string,
+    @Body() dto: CreateIssueLinkDto,
+    @Request() req: RequestWithUser,
+  ): Promise<IssueResponseDto> {
+    const updated = await this.linkIssueUseCase.execute(
+      issueId,
+      dto.targetIssueId,
+      dto.type,
+      req.user.id,
+    );
+    return this.mapIssueToDto(updated);
+  }
+
+  // ===========================================================================
+  // [DELETE] /issues/:issueId/links/:targetIssueId
+  // Removes a bidirectional link between two issues.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Remove bidirectional link between issues',
+    responseType: IssueResponseDto,
+    responseDesc: 'Issue unlinked successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Delete('issues/:issueId/links/:targetIssueId')
+  @RequirePermissions({
+    scope: ResourceScope.ISSUE,
+    paramKey: 'issueId',
+    permissions: ['task:update'],
+  })
+  async unlinkIssue(
+    @Param('issueId') issueId: string,
+    @Param('targetIssueId') targetIssueId: string,
+    @Request() req: RequestWithUser,
+  ): Promise<IssueResponseDto> {
+    const updated = await this.unlinkIssueUseCase.execute(
+      issueId,
+      targetIssueId,
+      req.user.id,
+    );
+    return this.mapIssueToDto(updated);
   }
 
   // --- COMMENTS & ACTIVITIES ---

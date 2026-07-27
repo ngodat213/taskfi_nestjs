@@ -15,7 +15,7 @@ describe('GetIssueStatsUseCase', () => {
       getStatistics: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-    };
+    } as unknown as jest.Mocked<IIssueRepository>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

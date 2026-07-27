@@ -43,6 +43,11 @@ describe('SignupUseCases', () => {
         .mockImplementation((data?: { message?: string }) => {
           throw new Error(data?.message ?? 'BadRequestException');
         }),
+      conflictException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'ConflictException');
+        }),
     } as unknown as jest.Mocked<IException>;
 
     signupUseCases = new SignupUseCases(
@@ -62,7 +67,7 @@ describe('SignupUseCases', () => {
   });
 
   describe('execute', () => {
-    it('should throw BadRequestException if user already exists and is verified', async () => {
+    it('should throw ConflictException if user already exists and is verified', async () => {
       const verifiedUser = new User();
       verifiedUser.is_email_verified = true;
       userRepositoryMock.findByEmail.mockResolvedValue(verifiedUser);
@@ -75,7 +80,7 @@ describe('SignupUseCases', () => {
       await expect(signupUseCases.execute(dto)).rejects.toThrow(
         'auth.error.USER_ALREADY_EXISTS',
       );
-      expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
+      expect(exceptionsServiceMock.conflictException).toHaveBeenCalledWith({
         message: 'auth.error.USER_ALREADY_EXISTS',
       });
       expect(userRepositoryMock.insert).not.toHaveBeenCalled();

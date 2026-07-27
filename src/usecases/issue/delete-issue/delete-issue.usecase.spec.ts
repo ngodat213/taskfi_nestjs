@@ -18,7 +18,7 @@ describe('DeleteIssueUseCase', () => {
       getStatistics: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-    };
+    } as unknown as jest.Mocked<IIssueRepository>;
 
     auditLogRepoMock = {
       insert: jest.fn(),

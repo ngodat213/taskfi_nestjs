@@ -131,6 +131,7 @@ describe('UploadImageUseCase', () => {
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
       message: 'media.error.UPLOAD_FAILED',
+      detail: 'Upload server down',
     });
     expect(mediaRepoMock.create).not.toHaveBeenCalled();
   });

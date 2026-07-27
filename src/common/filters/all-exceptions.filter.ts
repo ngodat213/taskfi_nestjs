@@ -40,6 +40,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let validationErrors: Record<string, string[]> | undefined;
 
+    const i18n = I18nContext.current();
+
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
@@ -56,12 +58,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
           const errors = res.message as string[];
           errors.forEach((err) => {
-            const parts = err.split(' ');
+            const translated =
+              i18n && typeof err === 'string' && err.includes('.')
+                ? String(i18n.t(err))
+                : err;
+            const parts = translated.split(' ');
             const field = parts[0];
             if (errs[field] === undefined) {
               errs[field] = [];
             }
-            errs[field].push(err);
+            errs[field].push(translated);
           });
           validationErrors = errs;
         }
@@ -73,9 +79,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     // Attempt to translate the message if it looks like an i18n key
-    const i18n = I18nContext.current();
     if (i18n && typeof message === 'string' && message.includes('.')) {
-      message = (i18n.t(message as any) as string) ?? message;
+      message = String(i18n.t(message));
     }
 
     const errorResponse = new ApiResponseDto({

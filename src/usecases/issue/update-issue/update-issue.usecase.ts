@@ -111,7 +111,10 @@ export class UpdateIssueUseCase {
       }
     }
 
-    const updated = await this.issueRepository.update(id, updateData);
+    const updated = await this.issueRepository.update(
+      id,
+      updateData as unknown as Partial<Issue>,
+    );
     if (!updated) {
       throw new BadRequestException('issue.error.UPDATE_FAILED');
     }

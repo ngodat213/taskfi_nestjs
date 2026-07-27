@@ -16,7 +16,7 @@ describe('GetIssueUseCase', () => {
       getStatistics: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-    };
+    } as unknown as jest.Mocked<IIssueRepository>;
 
     useCase = new GetIssueUseCase(issueRepoMock);
   });

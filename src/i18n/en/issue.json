@@ -5,6 +5,8 @@
     "STATUS_NOT_CONFIGURED": "Status is not configured for this workspace",
     "UPDATE_FAILED": "Failed to update issue",
     "ASSIGNEE_NOT_IN_PROJECT": "Assignee is not a member of the project",
-    "INVALID_PARENT_TYPE": "Invalid parent issue type"
+    "INVALID_PARENT_TYPE": "Invalid parent issue type",
+    "CANNOT_LINK_SELF": "Cannot link an issue to itself",
+    "TARGET_NOT_FOUND": "Target issue to link was not found"
   }
 }

@@ -3,7 +3,10 @@ import { Model, Types } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import {
+  WorkspaceMember,
+  WorkspaceMemberStatus,
+} from '@/domain/model/workspaceMember';
 import {
   IWorkspaceMemberRepository,
   MemberStatsDto,
@@ -34,7 +37,7 @@ export class WorkspaceMemberRepository implements IWorkspaceMemberRepository {
     member.employmentTypeId = doc.employment_type_id?.toString();
     member.skills = doc.skills;
     member.personalNote = doc.personalNote;
-    member.status = doc.status;
+    member.status = doc.status as WorkspaceMemberStatus;
     member.createdAt = doc.createdAt as Date;
     member.updatedAt = doc.updatedAt as Date;
     member.deletedAt = doc.deletedAt;

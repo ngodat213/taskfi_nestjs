@@ -1,10 +1,12 @@
+export type ProjectType = 'scrum' | 'kanban' | 'waterfall' | (string & {});
+
 export class Project {
   id?: string;
   workspaceId!: string;
   groupId!: string;
   key!: string;
   name!: string;
-  projectType?: string;
+  projectType?: ProjectType;
   description?: string;
   logoPublicId?: string;
   leadId?: string;

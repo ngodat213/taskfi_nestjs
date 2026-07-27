@@ -1,3 +1,6 @@
+export type UserStatus =
+  'active' | 'suspended' | 'pending' | 'blocked' | 'banned';
+
 export class User {
   id?: string;
   team_id?: string;
@@ -16,7 +19,7 @@ export class User {
   locale?: string;
   mfa_enabled?: boolean;
   mfa_secret?: string;
-  status?: string;
+  status?: UserStatus;
   preferences?: Record<string, unknown>;
   global_role?: string;
   fcm_tokens?: string[];

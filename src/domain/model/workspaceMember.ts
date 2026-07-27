@@ -1,3 +1,6 @@
+export type WorkspaceMemberStatus =
+  'active' | 'pending' | 'invited' | 'rejected' | 'suspended' | (string & {});
+
 export class WorkspaceMember {
   id!: string;
   workspaceId!: string;
@@ -11,7 +14,7 @@ export class WorkspaceMember {
   employmentTypeId?: string;
   skills?: string;
   personalNote?: string;
-  status?: string;
+  status?: WorkspaceMemberStatus;
   createdAt!: Date;
   updatedAt!: Date;
   deletedAt?: Date;

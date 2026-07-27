@@ -1,3 +1,5 @@
+export type SprintState = 'future' | 'active' | 'closed' | (string & {});
+
 export class Sprint {
   id?: string;
   boardId!: string;
@@ -5,7 +7,7 @@ export class Sprint {
   goal?: string;
   startDate?: Date;
   endDate?: Date;
-  state?: string;
+  state?: SprintState;
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -17,6 +17,10 @@ import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository'
 import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
+import { RetroCommentRepositoryImpl } from '@/infrastructure/repositories/retro-comment/retro-comment.repository';
+import { RetroItemRepositoryImpl } from '@/infrastructure/repositories/retro-item/retro-item.repository';
+import { RetroSessionRepositoryImpl } from '@/infrastructure/repositories/retro-session/retro-session.repository';
+import { RetroVoteRepositoryImpl } from '@/infrastructure/repositories/retro-vote/retro-vote.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
 import { SystemConfigRepositoryImpl } from '@/infrastructure/repositories/system-config/system-config.repository';
@@ -66,6 +70,8 @@ import { GetIssueChildrenUseCase } from '@/usecases/issue/get-issue-children/get
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
 import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { LinkIssueUseCase } from '@/usecases/issue/link-issue/link-issue.usecase';
+import { UnlinkIssueUseCase } from '@/usecases/issue/unlink-issue/unlink-issue.usecase';
 import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
 import { CleanupOrphanedMediaUseCase } from '@/usecases/media/cleanup-orphaned-media/cleanup-orphaned-media.usecase';
 import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
@@ -77,6 +83,16 @@ import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-p
 import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
 import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
 import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
+import { AddRetroCommentUseCase } from '@/usecases/retro/add-retro-comment/add-retro-comment.usecase';
+import { CreateRetroItemUseCase } from '@/usecases/retro/create-retro-item/create-retro-item.usecase';
+import { CreateRetroSessionUseCase } from '@/usecases/retro/create-retro-session/create-retro-session.usecase';
+import { DeleteRetroItemUseCase } from '@/usecases/retro/delete-retro-item/delete-retro-item.usecase';
+import { GetRetroCommentsUseCase } from '@/usecases/retro/get-retro-comments/get-retro-comments.usecase';
+import { GetRetroSessionDetailUseCase } from '@/usecases/retro/get-retro-session-detail/get-retro-session-detail.usecase';
+import { GetRetroSessionsUseCase } from '@/usecases/retro/get-retro-sessions/get-retro-sessions.usecase';
+import { ToggleRetroVoteUseCase } from '@/usecases/retro/toggle-retro-vote/toggle-retro-vote.usecase';
+import { UpdateRetroItemUseCase } from '@/usecases/retro/update-retro-item/update-retro-item.usecase';
+import { UpdateRetroSessionUseCase } from '@/usecases/retro/update-retro-session/update-retro-session.usecase';
 import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
 import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
 import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
@@ -172,9 +188,21 @@ export class UsecasesProxyModule {
   static GET_ISSUE_CHILDREN_PROXY = 'GetIssueChildrenUseCaseProxy';
   static UPDATE_ISSUE_PROXY = 'UpdateIssueUseCaseProxy';
   static DELETE_ISSUE_PROXY = 'DeleteIssueUseCaseProxy';
+  static LINK_ISSUE_PROXY = 'LinkIssueUseCaseProxy';
+  static UNLINK_ISSUE_PROXY = 'UnlinkIssueUseCaseProxy';
   static ADD_COMMENT_PROXY = 'AddCommentUseCaseProxy';
   static GET_COMMENTS_PROXY = 'GetCommentsUseCaseProxy';
   static GET_ACTIVITIES_PROXY = 'GetActivitiesUseCaseProxy';
+  static CREATE_RETRO_SESSION_PROXY = 'CreateRetroSessionUseCaseProxy';
+  static GET_RETRO_SESSIONS_PROXY = 'GetRetroSessionsUseCaseProxy';
+  static GET_RETRO_SESSION_DETAIL_PROXY = 'GetRetroSessionDetailUseCaseProxy';
+  static UPDATE_RETRO_SESSION_PROXY = 'UpdateRetroSessionUseCaseProxy';
+  static CREATE_RETRO_ITEM_PROXY = 'CreateRetroItemUseCaseProxy';
+  static UPDATE_RETRO_ITEM_PROXY = 'UpdateRetroItemUseCaseProxy';
+  static DELETE_RETRO_ITEM_PROXY = 'DeleteRetroItemUseCaseProxy';
+  static TOGGLE_RETRO_VOTE_PROXY = 'ToggleRetroVoteUseCaseProxy';
+  static GET_RETRO_COMMENTS_PROXY = 'GetRetroCommentsUseCaseProxy';
+  static ADD_RETRO_COMMENT_PROXY = 'AddRetroCommentUseCaseProxy';
   static register(): DynamicModule {
     return {
       module: UsecasesProxyModule,
@@ -429,6 +457,22 @@ export class UsecasesProxyModule {
           inject: [IssueRepositoryImpl, AuditLogRepository],
         },
         {
+          provide: UsecasesProxyModule.LINK_ISSUE_PROXY,
+          useFactory: (
+            issueRepo: IssueRepositoryImpl,
+            auditLogRepo: AuditLogRepository,
+          ) => new LinkIssueUseCase(issueRepo, auditLogRepo),
+          inject: [IssueRepositoryImpl, AuditLogRepository],
+        },
+        {
+          provide: UsecasesProxyModule.UNLINK_ISSUE_PROXY,
+          useFactory: (
+            issueRepo: IssueRepositoryImpl,
+            auditLogRepo: AuditLogRepository,
+          ) => new UnlinkIssueUseCase(issueRepo, auditLogRepo),
+          inject: [IssueRepositoryImpl, AuditLogRepository],
+        },
+        {
           provide: UsecasesProxyModule.ADD_COMMENT_PROXY,
           useFactory: (
             commentRepo: CommentRepository,
@@ -451,6 +495,83 @@ export class UsecasesProxyModule {
             issueRepo: IssueRepositoryImpl,
           ) => new GetActivitiesUseCases(auditLogRepo, issueRepo),
           inject: [AuditLogRepository, IssueRepositoryImpl],
+        },
+
+        {
+          provide: UsecasesProxyModule.CREATE_RETRO_SESSION_PROXY,
+          useFactory: (
+            sessionRepo: RetroSessionRepositoryImpl,
+            projectRepo: ProjectRepository,
+          ) => new CreateRetroSessionUseCase(sessionRepo, projectRepo),
+          inject: [RetroSessionRepositoryImpl, ProjectRepository],
+        },
+        {
+          provide: UsecasesProxyModule.GET_RETRO_SESSIONS_PROXY,
+          useFactory: (sessionRepo: RetroSessionRepositoryImpl) =>
+            new GetRetroSessionsUseCase(sessionRepo),
+          inject: [RetroSessionRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_RETRO_SESSION_DETAIL_PROXY,
+          useFactory: (
+            sessionRepo: RetroSessionRepositoryImpl,
+            itemRepo: RetroItemRepositoryImpl,
+            voteRepo: RetroVoteRepositoryImpl,
+          ) =>
+            new GetRetroSessionDetailUseCase(sessionRepo, itemRepo, voteRepo),
+          inject: [
+            RetroSessionRepositoryImpl,
+            RetroItemRepositoryImpl,
+            RetroVoteRepositoryImpl,
+          ],
+        },
+        {
+          provide: UsecasesProxyModule.UPDATE_RETRO_SESSION_PROXY,
+          useFactory: (sessionRepo: RetroSessionRepositoryImpl) =>
+            new UpdateRetroSessionUseCase(sessionRepo),
+          inject: [RetroSessionRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.CREATE_RETRO_ITEM_PROXY,
+          useFactory: (
+            itemRepo: RetroItemRepositoryImpl,
+            sessionRepo: RetroSessionRepositoryImpl,
+          ) => new CreateRetroItemUseCase(itemRepo, sessionRepo),
+          inject: [RetroItemRepositoryImpl, RetroSessionRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.UPDATE_RETRO_ITEM_PROXY,
+          useFactory: (itemRepo: RetroItemRepositoryImpl) =>
+            new UpdateRetroItemUseCase(itemRepo),
+          inject: [RetroItemRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.DELETE_RETRO_ITEM_PROXY,
+          useFactory: (itemRepo: RetroItemRepositoryImpl) =>
+            new DeleteRetroItemUseCase(itemRepo),
+          inject: [RetroItemRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.TOGGLE_RETRO_VOTE_PROXY,
+          useFactory: (
+            itemRepo: RetroItemRepositoryImpl,
+            voteRepo: RetroVoteRepositoryImpl,
+          ) => new ToggleRetroVoteUseCase(itemRepo, voteRepo),
+          inject: [RetroItemRepositoryImpl, RetroVoteRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.GET_RETRO_COMMENTS_PROXY,
+          useFactory: (commentRepo: RetroCommentRepositoryImpl) =>
+            new GetRetroCommentsUseCase(commentRepo),
+          inject: [RetroCommentRepositoryImpl],
+        },
+        {
+          provide: UsecasesProxyModule.ADD_RETRO_COMMENT_PROXY,
+          useFactory: (
+            commentRepo: RetroCommentRepositoryImpl,
+            itemRepo: RetroItemRepositoryImpl,
+          ) => new AddRetroCommentUseCase(commentRepo, itemRepo),
+          inject: [RetroCommentRepositoryImpl, RetroItemRepositoryImpl],
         },
 
         {
@@ -964,6 +1085,8 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.GET_ISSUE_CHILDREN_PROXY,
         UsecasesProxyModule.UPDATE_ISSUE_PROXY,
         UsecasesProxyModule.DELETE_ISSUE_PROXY,
+        UsecasesProxyModule.LINK_ISSUE_PROXY,
+        UsecasesProxyModule.UNLINK_ISSUE_PROXY,
         UsecasesProxyModule.ADD_COMMENT_PROXY,
         UsecasesProxyModule.GET_COMMENTS_PROXY,
         UsecasesProxyModule.GET_ACTIVITIES_PROXY,
@@ -1001,6 +1124,16 @@ export class UsecasesProxyModule {
         UsecasesProxyModule.CREATE_TEAM_PROXY,
         UsecasesProxyModule.ASSIGN_USER_TO_TEAM_PROXY,
         UsecasesProxyModule.DELETE_TEAM_PROXY,
+        UsecasesProxyModule.CREATE_RETRO_SESSION_PROXY,
+        UsecasesProxyModule.GET_RETRO_SESSIONS_PROXY,
+        UsecasesProxyModule.GET_RETRO_SESSION_DETAIL_PROXY,
+        UsecasesProxyModule.UPDATE_RETRO_SESSION_PROXY,
+        UsecasesProxyModule.CREATE_RETRO_ITEM_PROXY,
+        UsecasesProxyModule.UPDATE_RETRO_ITEM_PROXY,
+        UsecasesProxyModule.DELETE_RETRO_ITEM_PROXY,
+        UsecasesProxyModule.TOGGLE_RETRO_VOTE_PROXY,
+        UsecasesProxyModule.GET_RETRO_COMMENTS_PROXY,
+        UsecasesProxyModule.ADD_RETRO_COMMENT_PROXY,
       ],
     };
   }

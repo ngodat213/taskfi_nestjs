@@ -1,5 +1,6 @@
 export interface IFormatExceptionMessage {
   message: string;
+  detail?: string;
   error?: string;
   args?: Record<string, unknown>;
 }

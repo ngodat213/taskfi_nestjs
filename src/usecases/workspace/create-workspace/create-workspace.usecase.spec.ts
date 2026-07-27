@@ -127,7 +127,7 @@ describe('CreateWorkspaceUseCase', () => {
     expect(workspaceRepo.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'My Workspace',
-        logoPublicId: 'logo123',
+        logoPublicId: 'https://logo.com',
       }),
     );
     expect(result).toEqual(mockWorkspace);

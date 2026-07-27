@@ -78,8 +78,8 @@ export class UploadController {
       'application/zip',
     ];
 
-    const isAllowed = allowedMimeTypes.some((type) =>
-      file.mimetype.startsWith(type) || file.mimetype === type,
+    const isAllowed = allowedMimeTypes.some(
+      (type) => file.mimetype.startsWith(type) || file.mimetype === type,
     );
 
     if (!isAllowed) {
@@ -100,6 +100,9 @@ export class UploadController {
         folder: response.folder,
       };
     } catch (error: unknown) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
       throw new BadRequestException(
         'Image upload failed: ' +
           (error instanceof Error ? error.message : String(error)),

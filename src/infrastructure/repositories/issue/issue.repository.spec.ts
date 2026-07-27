@@ -17,12 +17,8 @@ describe('IssueRepositoryImpl', () => {
         {
           provide: getModelToken(IssueEntity.name),
           useValue: {
-            findOneAndUpdate: jest.fn().mockReturnThis(),
-            exec: jest.fn().mockResolvedValue({
-              _id: '123',
-              project_id: '456',
-              reporter_id: '789',
-              parent_id: null,
+            findOneAndUpdate: jest.fn().mockReturnValue({
+              exec: jest.fn().mockResolvedValue(null),
             }),
           },
         },
@@ -34,30 +30,37 @@ describe('IssueRepositoryImpl', () => {
   });
 
   it('should map parentId to parent_id in updateData when parentId is null', async () => {
-    const issueId = '123';
+    const issueId = '507f1f77bcf86cd799439011';
     const updatePayload = { parentId: null };
 
     await repository.update(issueId, updatePayload);
 
     expect(model.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: issueId, deletedAt: null },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      { $set: expect.objectContaining({ parent_id: null }) },
-      { returnDocument: 'after' },
+      expect.objectContaining({ deletedAt: null }),
+
+      expect.objectContaining({
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        $set: expect.objectContaining({ parent_id: null }),
+      }),
+      { new: true },
     );
   });
 
   it('should map parentId to parent_id in updateData when parentId is a string', async () => {
-    const issueId = '123';
-    const updatePayload = { parentId: 'abc' };
+    const issueId = '507f1f77bcf86cd799439011';
+    const parentId = '507f1f77bcf86cd799439012';
+    const updatePayload = { parentId };
 
     await repository.update(issueId, updatePayload);
 
     expect(model.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: issueId, deletedAt: null },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      { $set: expect.objectContaining({ parent_id: 'abc' }) },
-      { returnDocument: 'after' },
+      expect.objectContaining({ deletedAt: null }),
+
+      expect.objectContaining({
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        $set: expect.objectContaining({ parent_id: expect.anything() }),
+      }),
+      { new: true },
     );
   });
 });

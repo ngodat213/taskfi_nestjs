@@ -35,10 +35,12 @@ export class UploadImageUseCase {
 
       return await this.mediaRepository.create(media);
     } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error('[UploadImageUseCase Error]:', errorMsg, error);
       this.exceptionsService.badRequestException({
-        message: 'media.error.UPLOAD_FAILED',
+        message: `media.error.UPLOAD_FAILED`,
+        detail: errorMsg,
       });
-      throw error;
     }
   }
 }

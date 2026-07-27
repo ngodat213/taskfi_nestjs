@@ -13,6 +13,10 @@ import { NotificationRepository } from '@/infrastructure/repositories/notificati
 import { OtpRepository } from '@/infrastructure/repositories/otp/otp.repository';
 import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { RetroCommentRepositoryImpl } from '@/infrastructure/repositories/retro-comment/retro-comment.repository';
+import { RetroItemRepositoryImpl } from '@/infrastructure/repositories/retro-item/retro-item.repository';
+import { RetroSessionRepositoryImpl } from '@/infrastructure/repositories/retro-session/retro-session.repository';
+import { RetroVoteRepositoryImpl } from '@/infrastructure/repositories/retro-vote/retro-vote.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { SprintRepository } from '@/infrastructure/repositories/sprint/sprint.repository';
 import { SystemConfigRepositoryImpl } from '@/infrastructure/repositories/system-config/system-config.repository';
@@ -67,6 +71,22 @@ import {
   ProjectEntity,
   ProjectSchema,
 } from '@/infrastructure/schemas/project.schema';
+import {
+  RetroCommentEntity,
+  RetroCommentSchema,
+} from '@/infrastructure/schemas/retro-comment.schema';
+import {
+  RetroItemEntity,
+  RetroItemSchema,
+} from '@/infrastructure/schemas/retro-item.schema';
+import {
+  RetroSessionEntity,
+  RetroSessionSchema,
+} from '@/infrastructure/schemas/retro-session.schema';
+import {
+  RetroVoteEntity,
+  RetroVoteSchema,
+} from '@/infrastructure/schemas/retro-vote.schema';
 import { RoleEntity, RoleSchema } from '@/infrastructure/schemas/role.schema';
 import {
   SprintEntity,
@@ -119,6 +139,10 @@ import {
       { name: DepartmentEntity.name, schema: DepartmentSchema },
       { name: EmploymentTypeEntity.name, schema: EmploymentTypeSchema },
       { name: SystemConfigEntity.name, schema: SystemConfigSchema },
+      { name: RetroSessionEntity.name, schema: RetroSessionSchema },
+      { name: RetroItemEntity.name, schema: RetroItemSchema },
+      { name: RetroVoteEntity.name, schema: RetroVoteSchema },
+      { name: RetroCommentEntity.name, schema: RetroCommentSchema },
     ]),
   ],
   providers: [
@@ -143,6 +167,10 @@ import {
     DepartmentRepository,
     EmploymentTypeRepository,
     SystemConfigRepositoryImpl,
+    RetroSessionRepositoryImpl,
+    RetroItemRepositoryImpl,
+    RetroVoteRepositoryImpl,
+    RetroCommentRepositoryImpl,
   ],
   exports: [
     RoleRepository,
@@ -166,6 +194,10 @@ import {
     DepartmentRepository,
     EmploymentTypeRepository,
     SystemConfigRepositoryImpl,
+    RetroSessionRepositoryImpl,
+    RetroItemRepositoryImpl,
+    RetroVoteRepositoryImpl,
+    RetroCommentRepositoryImpl,
   ],
 })
 export class RepositoriesModule {}

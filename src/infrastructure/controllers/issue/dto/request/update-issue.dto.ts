@@ -11,6 +11,9 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { IssuePriority, IssueStatus, IssueType } from '@/domain/model/issue';
+import { CreateIssueLinkDto } from '@/infrastructure/controllers/issue/dto/request/create-issue-link.dto';
+
 export class AttachmentDto {
   @ApiProperty()
   @IsString()
@@ -34,11 +37,11 @@ export class UpdateIssueDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  type?: string;
+  type?: IssueType;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  status?: string;
+  status?: IssueStatus;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -50,7 +53,7 @@ export class UpdateIssueDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  priority?: string;
+  priority?: IssuePriority;
   @ApiPropertyOptional()
   @IsOptional()
   @ValidateIf((object, value) => value !== null)
@@ -80,10 +83,12 @@ export class UpdateIssueDto {
   @IsOptional()
   @IsDateString()
   dueDate?: Date;
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ type: [CreateIssueLinkDto] })
   @IsOptional()
   @IsArray()
-  links?: unknown[];
+  @ValidateNested({ each: true })
+  @Type(() => CreateIssueLinkDto)
+  links?: CreateIssueLinkDto[];
   @ApiPropertyOptional({ type: [AttachmentDto] })
   @IsOptional()
   @IsArray()

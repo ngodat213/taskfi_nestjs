@@ -43,7 +43,7 @@ export class SignupUseCases {
       savedUser = await this.userRepository.insert(newUser);
     }
 
-    const isDev = process.env.NODE_ENV === 'development';
+    const isDev = process.env.NODE_ENV !== 'production';
     const otp = isDev
       ? '000000'
       : Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits

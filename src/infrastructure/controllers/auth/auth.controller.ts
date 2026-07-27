@@ -203,8 +203,15 @@ export class AuthController implements IAuthController {
     isProtected: true,
   })
   @Post('logout')
-  async logout(@Request() req: RequestWithUser): Promise<StatusResponseDto> {
-    return await this.logoutUseCase.execute(req.user.token ?? '', req.user.exp);
+  async logout(
+    @Request() req: RequestWithUser,
+    @Body() body?: { refreshToken?: string },
+  ): Promise<StatusResponseDto> {
+    return await this.logoutUseCase.execute(
+      req.user.token ?? '',
+      req.user.exp,
+      body?.refreshToken,
+    );
   }
 
   // ===========================================================================

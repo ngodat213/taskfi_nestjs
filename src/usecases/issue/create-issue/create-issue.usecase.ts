@@ -6,7 +6,12 @@ import {
 
 import { isValidParent } from '@/domain/constants/issue-hierarchy';
 import { AuditLog } from '@/domain/model/audit-log';
-import { Issue } from '@/domain/model/issue';
+import {
+  Issue,
+  IssuePriority,
+  IssueStatus,
+  IssueType,
+} from '@/domain/model/issue';
 import { Notification } from '@/domain/model/notification';
 import { IssueTypeConfig, StatusConfig } from '@/domain/model/workspace-config';
 import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
@@ -19,11 +24,11 @@ import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMembe
 
 export interface CreateIssueData {
   summary: string;
-  type: string;
-  status: string;
+  type: IssueType;
+  status: IssueStatus;
   description?: string;
   assigneeId?: string;
-  priority?: string;
+  priority?: IssuePriority;
   parentId?: string;
   sprintId?: string;
   storyPoints?: number;

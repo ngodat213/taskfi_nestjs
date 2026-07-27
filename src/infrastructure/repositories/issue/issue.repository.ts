@@ -4,7 +4,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { getValidParentTypes } from '@/domain/constants/issue-hierarchy';
-import { Issue } from '@/domain/model/issue';
+import {
+  Issue,
+  IssueLinkType,
+  IssuePriority,
+  IssueStatus,
+  IssueType,
+} from '@/domain/model/issue';
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
@@ -25,15 +31,15 @@ export class IssueRepositoryImpl implements IIssueRepository {
       projectId: entity.project_id.toString(),
       teamId: entity.team_id?.toString(),
       issueKey: entity.issue_key,
-      type: entity.type,
+      type: entity.type as IssueType,
       parentId: entity.parent_id?.toString(),
       sprintId: entity.sprint_id?.toString(),
       summary: entity.summary,
       description: entity.description,
-      status: entity.status,
+      status: entity.status as IssueStatus,
       reporterId: entity.reporter_id.toString(),
       assigneeId: entity.assignee_id?.toString(),
-      priority: entity.priority,
+      priority: entity.priority as IssuePriority,
       storyPoints: entity.story_points,
       originalEstimateSeconds: entity.original_estimate_seconds,
       remainingEstimateSeconds: entity.remaining_estimate_seconds,
@@ -42,7 +48,7 @@ export class IssueRepositoryImpl implements IIssueRepository {
       dueDate: entity.due_date,
       links: entity.links?.map((link) => ({
         targetIssueId: link.target_issue_id?.toString(),
-        type: link.type,
+        type: link.type as IssueLinkType,
       })),
       attachments: entity.attachments?.map((att) => ({
         uploaderId: att.uploader_id?.toString(),
@@ -58,22 +64,36 @@ export class IssueRepositoryImpl implements IIssueRepository {
   async create(issue: Issue): Promise<Issue> {
     const created = new this.issueModel({
       project_id: new Types.ObjectId(issue.projectId),
-      team_id: issue.teamId ? new Types.ObjectId(issue.teamId) : undefined,
+      team_id:
+        issue.teamId !== undefined &&
+        issue.teamId !== null &&
+        issue.teamId !== ''
+          ? new Types.ObjectId(issue.teamId)
+          : undefined,
       issue_key: issue.issueKey,
       type: issue.type,
-      parent_id: issue.parentId
-        ? new Types.ObjectId(issue.parentId)
-        : undefined,
-      sprint_id: issue.sprintId
-        ? new Types.ObjectId(issue.sprintId)
-        : undefined,
+      parent_id:
+        issue.parentId !== undefined &&
+        issue.parentId !== null &&
+        issue.parentId !== ''
+          ? new Types.ObjectId(issue.parentId)
+          : undefined,
+      sprint_id:
+        issue.sprintId !== undefined &&
+        issue.sprintId !== null &&
+        issue.sprintId !== ''
+          ? new Types.ObjectId(issue.sprintId)
+          : undefined,
       summary: issue.summary,
       description: issue.description,
       status: issue.status,
       reporter_id: new Types.ObjectId(issue.reporterId),
-      assignee_id: issue.assigneeId
-        ? new Types.ObjectId(issue.assigneeId)
-        : undefined,
+      assignee_id:
+        issue.assigneeId !== undefined &&
+        issue.assigneeId !== null &&
+        issue.assigneeId !== ''
+          ? new Types.ObjectId(issue.assigneeId)
+          : undefined,
       priority: issue.priority,
       story_points: issue.storyPoints,
       original_estimate_seconds: issue.originalEstimateSeconds,
@@ -280,27 +300,31 @@ export class IssueRepositoryImpl implements IIssueRepository {
       updatePayload.$set.status = issue.status;
     }
     if (issue.assigneeId !== undefined) {
-      updatePayload.$set.assignee_id = issue.assigneeId
-        ? new Types.ObjectId(issue.assigneeId)
-        : null;
+      updatePayload.$set.assignee_id =
+        issue.assigneeId !== null && issue.assigneeId !== ''
+          ? new Types.ObjectId(issue.assigneeId)
+          : null;
     }
     if (issue.priority !== undefined) {
       updatePayload.$set.priority = issue.priority;
     }
     if (issue.parentId !== undefined) {
-      updatePayload.$set.parent_id = issue.parentId
-        ? new Types.ObjectId(issue.parentId)
-        : null;
+      updatePayload.$set.parent_id =
+        issue.parentId !== null && issue.parentId !== ''
+          ? new Types.ObjectId(issue.parentId)
+          : null;
     }
     if (issue.sprintId !== undefined) {
-      updatePayload.$set.sprint_id = issue.sprintId
-        ? new Types.ObjectId(issue.sprintId)
-        : null;
+      updatePayload.$set.sprint_id =
+        issue.sprintId !== null && issue.sprintId !== ''
+          ? new Types.ObjectId(issue.sprintId)
+          : null;
     }
     if (issue.teamId !== undefined) {
-      updatePayload.$set.team_id = issue.teamId
-        ? new Types.ObjectId(issue.teamId)
-        : null;
+      updatePayload.$set.team_id =
+        issue.teamId !== null && issue.teamId !== ''
+          ? new Types.ObjectId(issue.teamId)
+          : null;
     }
     if (issue.storyPoints !== undefined) {
       updatePayload.$set.story_points = issue.storyPoints;
@@ -432,5 +456,50 @@ export class IssueRepositoryImpl implements IIssueRepository {
       statuses: formatStats(stats.statuses ?? []),
       priorities: formatStats(stats.priorities ?? []),
     };
+  }
+
+  async addLink(
+    sourceIssueId: string,
+    targetIssueId: string,
+    type: string,
+  ): Promise<void> {
+    const sourceObjId = new Types.ObjectId(sourceIssueId);
+    const targetObjId = new Types.ObjectId(targetIssueId);
+
+    await this.issueModel
+      .updateOne(
+        { _id: sourceObjId },
+        { $pull: { links: { target_issue_id: targetObjId } } },
+      )
+      .exec();
+
+    await this.issueModel
+      .updateOne(
+        { _id: sourceObjId },
+        {
+          $push: {
+            links: {
+              target_issue_id: targetObjId,
+              type: type,
+            },
+          },
+        },
+      )
+      .exec();
+  }
+
+  async removeLink(
+    sourceIssueId: string,
+    targetIssueId: string,
+  ): Promise<void> {
+    const sourceObjId = new Types.ObjectId(sourceIssueId);
+    const targetObjId = new Types.ObjectId(targetIssueId);
+
+    await this.issueModel
+      .updateOne(
+        { _id: sourceObjId },
+        { $pull: { links: { target_issue_id: targetObjId } } },
+      )
+      .exec();
   }
 }

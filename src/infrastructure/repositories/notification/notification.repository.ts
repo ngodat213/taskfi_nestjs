@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { PageOptionsDto } from '@/common/dto/page-options.dto';
-import { Notification } from '@/domain/model/notification';
+import { Notification, NotificationType } from '@/domain/model/notification';
 import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
 import {
   NotificationDocument,
@@ -22,7 +22,7 @@ export class NotificationRepository implements INotificationRepository {
     const notification = new Notification();
     notification.id = doc._id.toString();
     notification.userId = doc.user_id.toString();
-    notification.type = doc.type;
+    notification.type = doc.type as NotificationType;
     notification.title = doc.title;
     notification.message = doc.message;
     notification.referenceId = doc.reference_id;

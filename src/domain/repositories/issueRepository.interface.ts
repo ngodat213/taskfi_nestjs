@@ -44,5 +44,11 @@ export interface IIssueRepository {
     priorities: { [key: string]: number };
   }>;
   update(id: string, issue: Partial<Issue>): Promise<Issue | null>;
+  addLink(
+    sourceIssueId: string,
+    targetIssueId: string,
+    type: string,
+  ): Promise<void>;
+  removeLink(sourceIssueId: string, targetIssueId: string): Promise<void>;
   delete(id: string): Promise<void>;
 }

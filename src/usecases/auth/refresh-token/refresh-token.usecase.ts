@@ -1,12 +1,12 @@
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
-import { IJwtService } from '@/domain/config/jwt.interface';
+import { IJwtService, IJwtServicePayload } from '@/domain/config/jwt.interface';
+import { permissionsToBitmask } from '@/domain/constants/permissions-mask';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
 import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
 import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
-import { permissionsToBitmask } from '@/domain/constants/permissions-mask';
 
 export class RefreshTokenUseCases {
   constructor(
@@ -33,95 +33,135 @@ export class RefreshTokenUseCases {
       await this.tokenBlacklistRepository.isBlacklisted(refreshToken);
     if (isBlacklisted) {
       this.exceptionsService.unauthorizedException({
-        message: 'auth.error.REFRESH_TOKEN_REVOKED',
+        message: 'auth.error.TOKEN_REUSE_DETECTED',
       });
     }
 
+    let payload: IJwtServicePayload | undefined;
+    const refreshSecret =
+      this.configService.getJwtRefreshSecret() || 'refresh_secret';
+
     try {
-      const refreshSecret =
-        this.configService.getJwtRefreshSecret() || 'refresh_secret';
-      const payload = await this.jwtTokenService.checkToken(
+      payload = await this.jwtTokenService.checkToken(
         refreshToken,
         refreshSecret,
       );
+    } catch {
+      this.exceptionsService.unauthorizedException({
+        message: 'auth.error.INVALID_REFRESH_TOKEN',
+      });
+    }
 
-      const user = await this.userRepository.findByEmail(payload.email);
-      if (!user || user.status !== 'active') {
-        throw new Error('auth.error.USER_NOT_FOUND_OR_INACTIVE');
-      }
+    if (
+      payload === undefined ||
+      typeof payload.email !== 'string' ||
+      payload.email === ''
+    ) {
+      this.exceptionsService.unauthorizedException({
+        message: 'auth.error.INVALID_REFRESH_TOKEN',
+      });
+    }
 
-      const workspaceMemberships = await this.workspaceMemberRepo.findByUser(user.id as string);
-      const projectMemberships = await this.projectMemberRepo.findByUser(user.id as string);
-      
-      const wp: Record<string, number> = {};
-      const pp: Record<string, number> = {};
+    const email = payload.email;
+    const user = await this.userRepository.findByEmail(email);
+    if (!user) {
+      this.exceptionsService.unauthorizedException({
+        message: 'auth.error.USER_NOT_FOUND',
+      });
+    }
 
-      for (const wm of workspaceMemberships) {
-        const role = await this.roleRepo.findById(wm.roleId);
-        if (role?.permissions) {
-          wp[wm.workspaceId] = permissionsToBitmask(role.permissions);
-        }
-      }
-
-      for (const pm of projectMemberships) {
-        const role = await this.roleRepo.findById(pm.roleId);
-        if (role?.permissions) {
-          pp[pm.projectId] = permissionsToBitmask(role.permissions);
-        }
-      }
-
-      const newPayload = {
-        userId: user.id as string,
-        email: user.email,
-        roles: [
-          user.global_role !== undefined &&
-          user.global_role !== null &&
-          user.global_role !== ''
-            ? user.global_role
-            : 'user',
-        ],
-        wp,
-        pp,
-      };
-
-      const secret = this.configService.getJwtSecret() || 'secret';
-      const expiresIn = this.configService.getJwtExpirationTime() || '1h';
-      const token = this.jwtTokenService.createToken(
-        newPayload,
-        secret,
-        expiresIn,
-      );
-
-      // Optionally, issue a new refresh token (refresh token rotation)
-      const refreshExpiresIn =
-        this.configService.getJwtRefreshExpirationTime() || '7d';
-      const newRefreshToken = this.jwtTokenService.createToken(
-        newPayload,
-        refreshSecret,
-        refreshExpiresIn,
-      );
-
-      // If we do rotation, we should blacklist the old one
+    if (
+      user.status === 'suspended' ||
+      user.status === 'banned' ||
+      user.status === 'blocked'
+    ) {
+      // Security Mitigation: Blacklist current token if account is suspended/blocked
       const decoded = this.jwtTokenService.decodeToken(refreshToken) as {
         exp?: number;
       };
-      if (
-        decoded !== null &&
-        decoded !== undefined &&
-        decoded.exp !== undefined &&
-        decoded.exp !== null
-      ) {
+      if (typeof decoded?.exp === 'number') {
         await this.tokenBlacklistRepository.insert(
           refreshToken,
           new Date(decoded.exp * 1000),
         );
       }
 
-      return { token, refreshToken: newRefreshToken };
-    } catch {
-      this.exceptionsService.unauthorizedException({
-        message: 'auth.error.INVALID_REFRESH_TOKEN',
+      this.exceptionsService.forbiddenException({
+        message: 'auth.error.ACCOUNT_SUSPENDED',
       });
     }
+
+    if (user.status !== 'active') {
+      this.exceptionsService.unauthorizedException({
+        message: 'auth.error.USER_NOT_FOUND_OR_INACTIVE',
+      });
+    }
+
+    const workspaceMemberships = await this.workspaceMemberRepo.findByUser(
+      user.id as string,
+    );
+    const projectMemberships = await this.projectMemberRepo.findByUser(
+      user.id as string,
+    );
+
+    const wp: Record<string, number> = {};
+    const pp: Record<string, number> = {};
+
+    for (const wm of workspaceMemberships) {
+      const role = await this.roleRepo.findById(wm.roleId);
+      if (role?.permissions) {
+        wp[wm.workspaceId] = permissionsToBitmask(role.permissions);
+      }
+    }
+
+    for (const pm of projectMemberships) {
+      const role = await this.roleRepo.findById(pm.roleId);
+      if (role?.permissions) {
+        pp[pm.projectId] = permissionsToBitmask(role.permissions);
+      }
+    }
+
+    const newPayload = {
+      userId: user.id as string,
+      email: user.email,
+      roles: [
+        user.global_role !== undefined &&
+        user.global_role !== null &&
+        user.global_role !== ''
+          ? user.global_role
+          : 'user',
+      ],
+      wp,
+      pp,
+    };
+
+    const secret = this.configService.getJwtSecret() || 'secret';
+    const expiresIn = this.configService.getJwtExpirationTime() || '1h';
+    const token = this.jwtTokenService.createToken(
+      newPayload,
+      secret,
+      expiresIn,
+    );
+
+    const refreshExpiresIn =
+      this.configService.getJwtRefreshExpirationTime() || '7d';
+    const newRefreshToken = this.jwtTokenService.createToken(
+      newPayload,
+      refreshSecret,
+      refreshExpiresIn,
+    );
+
+    // Blacklist the old refresh token (Token Rotation)
+    const decoded = this.jwtTokenService.decodeToken(refreshToken) as {
+      exp?: number;
+    };
+    if (typeof decoded?.exp === 'number') {
+      await this.tokenBlacklistRepository.insert(
+        refreshToken,
+        new Date(decoded.exp * 1000),
+      );
+    }
+
+    return { token, refreshToken: newRefreshToken };
   }
 }

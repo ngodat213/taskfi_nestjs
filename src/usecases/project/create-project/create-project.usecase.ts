@@ -1,5 +1,5 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { Project } from '@/domain/model/project';
+import { Project, ProjectType } from '@/domain/model/project';
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
@@ -73,7 +73,7 @@ export class CreateProjectUseCase {
     project.groupId = groupId;
     project.key = key.toUpperCase();
     project.name = name;
-    project.projectType = projectType;
+    project.projectType = projectType as ProjectType;
     project.description = description;
     project.logoPublicId = logoPublicId;
     project.leadId = leadId ?? userId;

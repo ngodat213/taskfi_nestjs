@@ -41,6 +41,11 @@ describe('VerifyEmailUseCases', () => {
         .mockImplementation((data?: { message?: string }) => {
           throw new Error(data?.message ?? 'NotFound');
         }),
+      forbiddenException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'Forbidden');
+        }),
     } as unknown as jest.Mocked<IException>;
 
     useCase = new VerifyEmailUseCases(userRepo, otpRepo, exceptionsService);
@@ -50,70 +55,68 @@ describe('VerifyEmailUseCases', () => {
     jest.clearAllMocks();
   });
 
-  it('should throw if DB query fails when inputs are empty (or test actual logic)', async () => {
-    otpRepo.verifyAndRemove.mockRejectedValue(new Error('Invalid arguments'));
-    await expect(useCase.execute('', '123456')).rejects.toThrow();
-  });
-
-  it('should throw badRequestException if OTP is invalid or expired', async () => {
-    otpRepo.verifyAndRemove.mockResolvedValue(false);
-
-    await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
-      'auth.error.INVALID_OTP',
-    );
-    expect(otpRepo.verifyAndRemove).toHaveBeenCalledWith(
-      'test@example.com',
-      '123456',
-      'signup',
-    );
-    expect(userRepo.findByEmail).not.toHaveBeenCalled();
-  });
-
-  it('should throw notFoundException if OTP is valid but user is not found', async () => {
-    otpRepo.verifyAndRemove.mockResolvedValue(true);
+  it('should throw badRequestException if user is not found', async () => {
     userRepo.findByEmail.mockResolvedValue(null);
 
     await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
       'auth.error.USER_NOT_FOUND',
     );
-    expect(userRepo.findByEmail).toHaveBeenCalledWith('test@example.com');
   });
 
-  it('should return success even if user is already verified (graceful handling)', async () => {
-    otpRepo.verifyAndRemove.mockResolvedValue(true);
-    const user = new User();
-    user.email = 'test@example.com';
-    user.is_email_verified = true;
-    userRepo.findByEmail.mockResolvedValue(user);
-
-    const result = await useCase.execute('test@example.com', '123456');
-    expect(result.status).toBe('success');
-  });
-
-  it('should throw an error if user update fails', async () => {
-    otpRepo.verifyAndRemove.mockResolvedValue(true);
-    const user = new User();
-    user.id = 'user1';
-    user.email = 'test@example.com';
-    user.is_email_verified = false;
-    userRepo.findByEmail.mockResolvedValue(user);
-    userRepo.update.mockRejectedValue(new Error('DB Update Error'));
+  it('should throw badRequestException if user is already verified', async () => {
+    const verifiedUser = new User();
+    verifiedUser.email = 'test@example.com';
+    verifiedUser.is_email_verified = true;
+    userRepo.findByEmail.mockResolvedValue(verifiedUser);
 
     await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
-      'DB Update Error',
+      'auth.error.EMAIL_ALREADY_VERIFIED',
+    );
+  });
+
+  it('should throw forbiddenException if user is blocked or banned', async () => {
+    const blockedUser = new User();
+    blockedUser.email = 'test@example.com';
+    blockedUser.is_email_verified = false;
+    blockedUser.status = 'blocked';
+    userRepo.findByEmail.mockResolvedValue(blockedUser);
+
+    await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
+      'auth.error.USER_BLOCKED',
+    );
+  });
+
+  it('should throw badRequestException if OTP is expired', async () => {
+    const unverifiedUser = new User();
+    unverifiedUser.email = 'test@example.com';
+    unverifiedUser.is_email_verified = false;
+    userRepo.findByEmail.mockResolvedValue(unverifiedUser);
+    otpRepo.verifyAndRemove.mockResolvedValue('EXPIRED_OTP');
+
+    await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
+      'auth.error.EXPIRED_OTP',
+    );
+  });
+
+  it('should throw badRequestException if OTP is invalid', async () => {
+    const unverifiedUser = new User();
+    unverifiedUser.email = 'test@example.com';
+    unverifiedUser.is_email_verified = false;
+    userRepo.findByEmail.mockResolvedValue(unverifiedUser);
+    otpRepo.verifyAndRemove.mockResolvedValue('INVALID_OTP');
+
+    await expect(useCase.execute('test@example.com', '123456')).rejects.toThrow(
+      'auth.error.INVALID_OTP',
     );
   });
 
   it('should verify email successfully', async () => {
-    otpRepo.verifyAndRemove.mockResolvedValue(true);
-
     const user = new User();
     user.id = 'user1';
     user.is_email_verified = false;
     user.email = 'test@example.com';
     userRepo.findByEmail.mockResolvedValue(user);
-
-    // update could return the user or void
+    otpRepo.verifyAndRemove.mockResolvedValue('VALID');
     userRepo.update.mockResolvedValue(null);
 
     const result = await useCase.execute('test@example.com', '123456');

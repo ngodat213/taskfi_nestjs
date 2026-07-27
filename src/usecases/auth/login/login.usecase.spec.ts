@@ -4,6 +4,9 @@ import { IJwtService } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
 
 describe('LoginUseCases', () => {
@@ -13,9 +16,9 @@ describe('LoginUseCases', () => {
   let jwtTokenServiceMock: jest.Mocked<IJwtService>;
   let configServiceMock: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsServiceMock: jest.Mocked<IException>;
-  let workspaceMemberRepoMock: any;
-  let projectMemberRepoMock: any;
-  let roleRepoMock: any;
+  let workspaceMemberRepoMock: jest.Mocked<WorkspaceMemberRepository>;
+  let projectMemberRepoMock: jest.Mocked<ProjectMemberRepository>;
+  let roleRepoMock: jest.Mocked<RoleRepository>;
 
   beforeEach(() => {
     userRepositoryMock = {
@@ -53,11 +56,24 @@ describe('LoginUseCases', () => {
         .mockImplementation((data?: { message?: string }) => {
           throw new Error(data?.message ?? 'UnauthorizedException');
         }),
+      forbiddenException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'ForbiddenException');
+        }),
     } as unknown as jest.Mocked<IException>;
 
-    workspaceMemberRepoMock = {};
-    projectMemberRepoMock = {};
-    roleRepoMock = {};
+    workspaceMemberRepoMock = {
+      findByUser: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<WorkspaceMemberRepository>;
+
+    projectMemberRepoMock = {
+      findByUser: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<ProjectMemberRepository>;
+
+    roleRepoMock = {
+      findById: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<RoleRepository>;
 
     loginUseCases = new LoginUseCases(
       userRepositoryMock,
@@ -122,6 +138,20 @@ describe('LoginUseCases', () => {
         loginUseCases.execute('test@test.com', 'password'),
       ).rejects.toThrow('auth.error.EMAIL_NOT_VERIFIED');
       expect(exceptionsServiceMock.unauthorizedException).toHaveBeenCalled();
+    });
+
+    it('should throw forbiddenException if user status is suspended, banned or blocked', async () => {
+      const user = new User();
+      user.email = 'test@test.com';
+      user.password_hash = 'hash123';
+      user.is_email_verified = true;
+      user.status = 'suspended';
+      userRepositoryMock.findByEmail.mockResolvedValue(user);
+
+      await expect(
+        loginUseCases.execute('test@test.com', 'password'),
+      ).rejects.toThrow('auth.error.USER_BLOCKED');
+      expect(exceptionsServiceMock.forbiddenException).toHaveBeenCalled();
     });
 
     it('should throw UnauthorizedException if password does not match', async () => {
@@ -191,6 +221,8 @@ describe('LoginUseCases', () => {
         userId: 'user123',
         email: 'test@test.com',
         roles: ['admin'],
+        wp: {},
+        pp: {},
       };
       expect(jwtTokenServiceMock.createToken).toHaveBeenCalledWith(
         expectedPayload,

@@ -45,6 +45,17 @@ export class LoginUseCases {
       });
     }
 
+    if (
+      user.status === 'suspended' ||
+      user.status === 'banned' ||
+      user.status === 'blocked'
+    ) {
+      this.exceptionsService.forbiddenException({
+        message: 'auth.error.USER_BLOCKED',
+        error: 'USER_BLOCKED',
+      });
+    }
+
     const isPasswordMatch = await this.bcryptService.compare(
       pass,
       user.password_hash,

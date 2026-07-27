@@ -17,6 +17,7 @@ import { GroupController } from '@/infrastructure/controllers/group/group.contro
 import { IssueController } from '@/infrastructure/controllers/issue/issue.controller';
 import { NotificationController } from '@/infrastructure/controllers/notification/notification.controller';
 import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
+import { RetroController } from '@/infrastructure/controllers/retro/retro.controller';
 import { SystemConfigController } from '@/infrastructure/controllers/system-config/system-config.controller';
 import { TeamController } from '@/infrastructure/controllers/team/team.controller';
 import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
@@ -85,6 +86,7 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
     IssueController,
     NotificationController,
     SystemConfigController,
+    RetroController,
   ],
   providers: [MediaCronService],
 })

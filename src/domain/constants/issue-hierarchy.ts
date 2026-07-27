@@ -9,7 +9,7 @@ export const ISSUE_HIERARCHY_LEVELS: Record<string, number> = {
 export function getValidParentTypes(childType: string): string[] {
   const childLevel = ISSUE_HIERARCHY_LEVELS[childType.toLowerCase()] || 99;
   return Object.keys(ISSUE_HIERARCHY_LEVELS).filter(
-    (type) => ISSUE_HIERARCHY_LEVELS[type] < childLevel
+    (type) => ISSUE_HIERARCHY_LEVELS[type] < childLevel,
   );
 }
 

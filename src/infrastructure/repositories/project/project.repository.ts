@@ -3,7 +3,7 @@ import { Model, Types } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { Project } from '@/domain/model/project';
+import { Project, ProjectType } from '@/domain/model/project';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import {
   ProjectDocument,
@@ -24,17 +24,13 @@ export class ProjectRepository implements IProjectRepository {
     project.groupId = entity.group_id.toString();
     project.key = entity.key;
     project.name = entity.name;
-    project.projectType = entity.project_type;
+    project.projectType = entity.project_type as ProjectType;
     project.description = entity.description;
     project.logoPublicId = entity.logo_public_id;
     project.leadId = entity.lead_id?.toString();
     project.teamIds = entity.team_ids?.map((id) => id.toString());
     project.issueCount = entity.issue_count;
-    const doc = entity as ProjectDocument & {
-      createdAt?: Date;
-      updatedAt?: Date;
-      deletedAt?: Date;
-    };
+    const doc = entity;
     project.createdAt = doc.createdAt;
     project.updatedAt = doc.updatedAt;
     project.deletedAt = doc.deletedAt;

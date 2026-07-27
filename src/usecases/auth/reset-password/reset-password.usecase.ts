@@ -16,21 +16,38 @@ export class ResetPasswordUseCases {
     otp: string,
     newPassword: string,
   ): Promise<{ status: string; message: string }> {
-    const isValid = await this.otpRepository.verifyAndRemove(
-      email,
-      otp,
-      'forgot_password',
-    );
-    if (!isValid) {
-      this.exceptionsService.badRequestException({
-        message: 'auth.error.INVALID_OTP',
-      });
-    }
-
     const user = await this.userRepository.findByEmail(email);
     if (!user) {
       this.exceptionsService.badRequestException({
         message: 'auth.error.USER_NOT_FOUND',
+      });
+    }
+
+    if (
+      user.status === 'blocked' ||
+      user.status === 'banned' ||
+      user.status === 'suspended'
+    ) {
+      this.exceptionsService.forbiddenException({
+        message: 'auth.error.USER_BLOCKED',
+      });
+    }
+
+    const otpStatus = await this.otpRepository.verifyAndRemove(
+      email,
+      otp,
+      'forgot_password',
+    );
+
+    if (otpStatus === 'EXPIRED_OTP') {
+      this.exceptionsService.badRequestException({
+        message: 'auth.error.EXPIRED_OTP',
+      });
+    }
+
+    if (otpStatus !== 'VALID') {
+      this.exceptionsService.badRequestException({
+        message: 'auth.error.INVALID_OTP',
       });
     }
 

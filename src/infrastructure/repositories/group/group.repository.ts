@@ -1,6 +1,8 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+
 import { Group } from '@/domain/model/group';
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import {
@@ -21,7 +23,7 @@ export class GroupRepository implements IGroupRepository {
     group.workspaceId = doc.workspace_id.toString();
     group.name = doc.name;
     group.description = doc.description;
-    group.logoUrl = doc.logo_url;
+    group.logoPublicId = doc.logo_public_id;
     group.createdAt = doc.createdAt;
     group.updatedAt = doc.updatedAt;
     group.deletedAt = doc.deleted_at;
@@ -33,7 +35,7 @@ export class GroupRepository implements IGroupRepository {
       workspace_id: new Types.ObjectId(group.workspaceId),
       name: group.name,
       description: group.description,
-      logo_url: group.logoUrl,
+      logo_public_id: group.logoPublicId,
     });
     const saved = await created.save();
     return this.mapToDomain(saved);
@@ -77,8 +79,8 @@ export class GroupRepository implements IGroupRepository {
     if (group.description !== undefined) {
       updateData.description = group.description;
     }
-    if (group.logoUrl !== undefined) {
-      updateData.logo_url = group.logoUrl;
+    if (group.logoPublicId !== undefined) {
+      updateData.logo_public_id = group.logoPublicId;
     }
 
     const doc = await this.groupModel

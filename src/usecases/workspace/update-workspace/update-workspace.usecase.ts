@@ -1,7 +1,7 @@
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/update-workspace.dto';
 import { Workspace } from '@/domain/model/workspace';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/update-workspace/update-workspace.dto';
 
 export class UpdateWorkspaceUseCase {
   constructor(
@@ -29,8 +29,8 @@ export class UpdateWorkspaceUseCase {
       workspace.description = data.description;
     }
 
-    if (data.logoUrl !== undefined) {
-      workspace.logoUrl = data.logoUrl;
+    if (data.logoPublicId !== undefined) {
+      workspace.logoPublicId = data.logoPublicId;
     }
 
     const updated = await this.workspaceRepository.update(workspace);

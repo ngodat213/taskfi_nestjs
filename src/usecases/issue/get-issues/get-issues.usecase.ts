@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+
 import { Issue } from '@/domain/model/issue';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 
 @Injectable()
 export class GetIssuesUseCase {
@@ -18,6 +19,8 @@ export class GetIssuesUseCase {
       type?: string;
       status?: string;
       priority?: string;
+      hasParent?: boolean;
+      childType?: string;
     },
   ): Promise<{
     data: Issue[];

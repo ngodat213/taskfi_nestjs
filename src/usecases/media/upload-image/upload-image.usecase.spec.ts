@@ -1,8 +1,8 @@
-import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
-import { IUploadService, IFile } from '@/domain/services/upload.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Media } from '@/domain/model/media';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IFile, IUploadService } from '@/domain/services/upload.interface';
+import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
 
 describe('UploadImageUseCase', () => {
   let useCase: UploadImageUseCase;
@@ -19,7 +19,7 @@ describe('UploadImageUseCase', () => {
     mediaRepoMock = {
       create: jest.fn(),
       findPendingBeforeDate: jest.fn(),
-      updateStatusByUrl: jest.fn(),
+      updateStatusByPublicId: jest.fn(),
       deleteById: jest.fn(),
       findByPublicId: jest.fn(),
     };
@@ -131,6 +131,7 @@ describe('UploadImageUseCase', () => {
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledTimes(1);
     expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
       message: 'media.error.UPLOAD_FAILED',
+      detail: 'Upload server down',
     });
     expect(mediaRepoMock.create).not.toHaveBeenCalled();
   });

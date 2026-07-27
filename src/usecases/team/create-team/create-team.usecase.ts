@@ -1,7 +1,7 @@
+import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Team } from '@/domain/model/team';
 import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
 import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 
 export class CreateTeamUseCase {
   constructor(

@@ -1,5 +1,6 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 export type WorkspaceDocument = HydratedDocument<WorkspaceEntity>;
 
@@ -15,7 +16,7 @@ export class WorkspaceEntity {
   description?: string;
 
   @Prop()
-  logo_url?: string;
+  logo_public_id?: string;
 
   @Prop()
   createdAt?: Date;

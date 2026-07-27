@@ -2,6 +2,10 @@
   "error": {
     "FILE_REQUIRED": "File is required",
     "UPLOAD_FAILED": "Image upload failed: Upload server down",
-    "INVALID_FILE_TYPE": "Only image files are allowed"
+    "INVALID_FILE_TYPE": "Only image files are allowed",
+    "PUBLIC_ID_REQUIRED": "Public ID is required",
+    "NOT_FOUND": "Media not found",
+    "FORBIDDEN_DELETE": "Forbidden to delete media",
+    "DELETE_FAILED": "Failed to delete media"
   }
 }

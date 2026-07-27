@@ -1,6 +1,8 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+
 import { EmploymentType } from '@/domain/model/employmentType';
 import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
 import {

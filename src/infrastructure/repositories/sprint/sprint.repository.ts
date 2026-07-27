@@ -1,11 +1,13 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+
+import { Sprint, SprintState } from '@/domain/model/sprint';
 import { ISprintRepository } from '@/domain/repositories/sprintRepository.interface';
-import { Sprint } from '@/domain/model/sprint';
 import {
-  SprintEntity,
   SprintDocument,
+  SprintEntity,
 } from '@/infrastructure/schemas/sprint.schema';
 
 @Injectable()
@@ -23,7 +25,7 @@ export class SprintRepository implements ISprintRepository {
     sprint.goal = doc.goal;
     sprint.startDate = doc.start_date;
     sprint.endDate = doc.end_date;
-    sprint.state = doc.state;
+    sprint.state = doc.state as SprintState;
     sprint.createdAt = doc.createdAt;
     sprint.updatedAt = doc.updatedAt;
     return sprint;

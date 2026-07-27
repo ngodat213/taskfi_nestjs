@@ -1,6 +1,7 @@
+import { NotFoundException } from '@nestjs/common';
+
 import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { NotFoundException } from '@nestjs/common';
 
 export class DeleteTeamUseCase {
   constructor(

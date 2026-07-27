@@ -1,6 +1,6 @@
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 import { UpdateWorkspaceConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/update-workspace-config.dto';
 
 export class UpdateWorkspaceConfigUseCase {

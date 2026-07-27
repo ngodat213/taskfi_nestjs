@@ -1,7 +1,8 @@
-import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
-import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
-import { EmploymentType } from '@/domain/model/employmentType';
 import { NotFoundException } from '@nestjs/common';
+
+import { EmploymentType } from '@/domain/model/employmentType';
+import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
+import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
 
 describe('DeleteEmploymentTypeUseCase', () => {
   let useCase: DeleteEmploymentTypeUseCase;

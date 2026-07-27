@@ -1,8 +1,8 @@
-import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
 
 describe('DeleteRoleUseCase', () => {
   let useCase: DeleteRoleUseCase;

@@ -1,53 +1,50 @@
 import {
-  Injectable,
   BadRequestException,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
-import { Issue } from '@/domain/model/issue';
+
+import { isValidParent } from '@/domain/constants/issue-hierarchy';
 import { AuditLog } from '@/domain/model/audit-log';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
-import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { Issue } from '@/domain/model/issue';
 import { Notification } from '@/domain/model/notification';
+import { WorkspaceConfig } from '@/domain/model/workspace-config';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { UpdateIssueDto } from '@/infrastructure/controllers/issue/dto/request/update-issue.dto';
 
 @Injectable()
 export class UpdateIssueUseCase {
   constructor(
     private readonly issueRepository: IIssueRepository,
-    private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
-    private readonly projectRepository: IProjectRepository,
     private readonly auditLogRepository: IAuditLogRepository,
-    private readonly projectMemberRepository: IProjectMemberRepository,
+    private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
+    private readonly projectRepository: IProjectRepository,
     private readonly notificationRepository: INotificationRepository,
   ) {}
 
   async execute(
     id: string,
-    updateData: Partial<Issue>,
+    updateData: UpdateIssueDto,
     userId: string,
   ): Promise<Issue> {
-    const existingIssue = await this.issueRepository.findById(id);
-    if (!existingIssue) {
-      throw new NotFoundException('issue.error.NOT_FOUND');
-    }
+    const isStatusOrTypeUpdate =
+      updateData.type !== undefined || updateData.status !== undefined;
 
-    if (updateData.type !== undefined || updateData.status !== undefined) {
-      const project = await this.projectRepository.findById(
-        existingIssue.projectId,
-      );
-      if (!project) {
-        throw new NotFoundException('project.error.NOT_FOUND');
-      }
+    let existingIssue: Issue | null = null;
+    let config: WorkspaceConfig | null = null;
 
-      const config = await this.workspaceConfigRepository.findByWorkspaceId(
-        project.workspaceId,
-      );
-      if (!config) {
-        throw new NotFoundException('workspace.error.CONFIG_NOT_FOUND');
+    if (isStatusOrTypeUpdate) {
+      const joinedData =
+        await this.issueRepository.findIssueWithProjectAndConfig(id);
+      if (!joinedData) {
+        throw new NotFoundException('issue.error.NOT_FOUND');
       }
+      existingIssue = joinedData.issue;
+      config = joinedData.config;
 
       if (updateData.type !== undefined) {
         const isValidType =
@@ -64,6 +61,33 @@ export class UpdateIssueUseCase {
           throw new BadRequestException('issue.error.STATUS_NOT_CONFIGURED');
         }
       }
+    } else {
+      existingIssue = await this.issueRepository.findById(id);
+      if (!existingIssue) {
+        throw new NotFoundException('issue.error.NOT_FOUND');
+      }
+    }
+
+    // Validate Hierarchy
+    const newType =
+      updateData.type !== undefined ? updateData.type : existingIssue.type;
+    const newParentId =
+      updateData.parentId !== undefined
+        ? updateData.parentId
+        : existingIssue.parentId;
+
+    if (
+      newParentId !== null &&
+      newParentId !== undefined &&
+      newParentId !== ''
+    ) {
+      const parentIssue = await this.issueRepository.findById(newParentId);
+      if (!parentIssue) {
+        throw new BadRequestException('issue.error.PARENT_NOT_FOUND');
+      }
+      if (!isValidParent(newType, parentIssue.type)) {
+        throw new BadRequestException('issue.error.INVALID_PARENT_TYPE');
+      }
     }
 
     if (
@@ -71,21 +95,31 @@ export class UpdateIssueUseCase {
       updateData.assigneeId !== null &&
       updateData.assigneeId !== ''
     ) {
-      const isMember = await this.projectMemberRepository.findByProjectAndUser(
+      const project = await this.projectRepository.findById(
         existingIssue.projectId,
-        updateData.assigneeId,
       );
+      if (!project) {
+        throw new NotFoundException('project.error.NOT_FOUND');
+      }
+      const isMember =
+        await this.workspaceMemberRepository.findByWorkspaceAndUser(
+          project.workspaceId,
+          updateData.assigneeId,
+        );
       if (!isMember) {
-        throw new BadRequestException('issue.error.ASSIGNEE_NOT_IN_PROJECT');
+        throw new BadRequestException('issue.error.ASSIGNEE_NOT_IN_WORKSPACE');
       }
     }
 
-    const updated = await this.issueRepository.update(id, updateData);
+    const updated = await this.issueRepository.update(
+      id,
+      updateData as unknown as Partial<Issue>,
+    );
     if (!updated) {
       throw new BadRequestException('issue.error.UPDATE_FAILED');
     }
 
-    // Log activities
+    const auditLogs: Promise<AuditLog>[] = [];
     const existingIssueRecord = existingIssue as unknown as Record<
       string,
       unknown
@@ -116,11 +150,12 @@ export class UpdateIssueUseCase {
           log.newValue = '';
         }
 
-        await this.auditLogRepository.insert(log);
+        auditLogs.push(this.auditLogRepository.insert(log));
       }
     }
 
-    // Handle Notifications
+    // Handle Notifications concurrently
+    const notifications: Promise<Notification>[] = [];
     if (
       updateData.assigneeId !== null &&
       updateData.assigneeId !== existingIssue.assigneeId
@@ -132,7 +167,7 @@ export class UpdateIssueUseCase {
       notification.message = `You have been assigned to task: ${existingIssue.summary}`;
       notification.referenceId = existingIssue.id;
       notification.isRead = false;
-      await this.notificationRepository.insert(notification);
+      notifications.push(this.notificationRepository.insert(notification));
     }
 
     if (
@@ -161,7 +196,7 @@ export class UpdateIssueUseCase {
         notification.message = `Task '${existingIssue.summary}' status changed to ${updateData.status}`;
         notification.referenceId = existingIssue.id;
         notification.isRead = false;
-        await this.notificationRepository.insert(notification);
+        notifications.push(this.notificationRepository.insert(notification));
       }
     }
 

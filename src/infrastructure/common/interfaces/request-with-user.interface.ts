@@ -6,5 +6,7 @@ export interface RequestWithUser extends Request {
     email: string;
     exp?: number;
     token?: string;
+    wp?: Record<string, number>;
+    pp?: Record<string, number>;
   };
 }

@@ -1,31 +1,34 @@
-import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
-import * as path from 'path';
 import {
-  I18nModule,
   AcceptLanguageResolver,
   HeaderResolver,
+  I18nModule,
 } from 'nestjs-i18n';
+import * as path from 'path';
+
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ScheduleModule } from '@nestjs/schedule';
+
+import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
 import { AuthController } from '@/infrastructure/controllers/auth/auth.controller';
-import { WorkspaceController } from '@/infrastructure/controllers/workspace/workspace.controller';
-import { WorkspaceConfigController } from '@/infrastructure/controllers/workspace-config/workspace-config.controller';
 import { GroupController } from '@/infrastructure/controllers/group/group.controller';
-import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
-import { TeamController } from '@/infrastructure/controllers/team/team.controller';
-import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
 import { IssueController } from '@/infrastructure/controllers/issue/issue.controller';
 import { NotificationController } from '@/infrastructure/controllers/notification/notification.controller';
-import { LoggerModule } from '@/infrastructure/logger/logger.module';
+import { ProjectController } from '@/infrastructure/controllers/project/project.controller';
+import { RetroController } from '@/infrastructure/controllers/retro/retro.controller';
+import { SystemConfigController } from '@/infrastructure/controllers/system-config/system-config.controller';
+import { TeamController } from '@/infrastructure/controllers/team/team.controller';
+import { UploadController } from '@/infrastructure/controllers/upload/upload.controller';
+import { WorkspaceConfigController } from '@/infrastructure/controllers/workspace-config/workspace-config.controller';
+import { WorkspaceController } from '@/infrastructure/controllers/workspace/workspace.controller';
+import { MediaCronService } from '@/infrastructure/cron/media-cron.service';
 import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
+import { LoggerModule } from '@/infrastructure/logger/logger.module';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
 import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinary.module';
-import { MediaCronService } from '@/infrastructure/cron/media-cron.service';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
-import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
 
 @Module({
   imports: [
@@ -35,7 +38,7 @@ import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
     CloudinaryModule,
     UsecasesProxyModule.register(),
     ScheduleModule.forRoot(),
-    RedisCacheModule,
+
     JwtStrategyModule,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -44,7 +47,7 @@ import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
-        path: path.join(__dirname, '/i18n/'),
+        path: path.join(__dirname, 'i18n/'),
         watch: true,
       },
       resolvers: [AcceptLanguageResolver, new HeaderResolver(['x-lang'])],
@@ -82,6 +85,8 @@ import { RedisCacheModule } from '@/infrastructure/cache/redis-cache.module';
     UploadController,
     IssueController,
     NotificationController,
+    SystemConfigController,
+    RetroController,
   ],
   providers: [MediaCronService],
 })

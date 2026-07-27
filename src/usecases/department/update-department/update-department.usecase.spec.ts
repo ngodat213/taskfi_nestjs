@@ -1,7 +1,8 @@
-import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
-import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
-import { Department } from '@/domain/model/department';
 import { NotFoundException } from '@nestjs/common';
+
+import { Department } from '@/domain/model/department';
+import { IDepartmentRepository } from '@/domain/repositories/departmentRepository.interface';
+import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
 
 describe('UpdateDepartmentUseCase', () => {
   let useCase: UpdateDepartmentUseCase;

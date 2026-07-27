@@ -1,11 +1,14 @@
-import { Workspace } from '@/domain/model/workspace';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { Role } from '@/domain/model/role';
+import { Workspace } from '@/domain/model/workspace';
+import { IssueTypeConfig, StatusConfig } from '@/domain/model/workspace-config';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { ISystemConfigRepository } from '@/domain/repositories/systemConfigRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class CreateWorkspaceUseCase {
   constructor(
@@ -14,12 +17,14 @@ export class CreateWorkspaceUseCase {
     private readonly mediaRepository: IMediaRepository,
     private readonly roleRepository: IRoleRepository,
     private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
+    private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
+    private readonly systemConfigRepository: ISystemConfigRepository,
   ) {}
 
   async execute(
     name: string,
     ownerId: string,
-    logoUrl?: string,
+    logoPublicId?: string,
     description?: string,
   ): Promise<Workspace> {
     if (!name || name.trim() === '') {
@@ -32,7 +37,7 @@ export class CreateWorkspaceUseCase {
     workspace.name = name.trim();
     workspace.ownerId = ownerId;
     workspace.description = description;
-    workspace.logoUrl = logoUrl;
+    workspace.logoPublicId = logoPublicId;
 
     const createdWorkspace = await this.workspaceRepository.insert(workspace);
 
@@ -45,19 +50,25 @@ export class CreateWorkspaceUseCase {
       'workspace:update',
       'workspace:delete',
       'workspace:invite',
+      'member:read',
       'role:create',
+      'role:read',
       'role:update',
       'role:delete',
       'group:create',
+      'group:read',
       'group:update',
       'group:delete',
       'department:create',
+      'department:read',
       'department:update',
       'department:delete',
       'employmentType:create',
+      'employmentType:read',
       'employmentType:update',
       'employmentType:delete',
       'team:create',
+      'team:read',
       'team:update',
       'team:delete',
       'team:assign',
@@ -80,8 +91,33 @@ export class CreateWorkspaceUseCase {
     member.roleId = createdRole.id;
     await this.workspaceMemberRepository.insert(member);
 
-    if (logoUrl !== undefined && logoUrl !== null && logoUrl.trim() !== '') {
-      await this.mediaRepository.updateStatusByUrl(logoUrl, 'USED');
+    // Initialize Default Workspace Config from SystemConfig
+    const systemConfig =
+      await this.systemConfigRepository.findByKey('WORKSPACE_DEFAULTS');
+
+    const configValue = systemConfig?.value as
+      | {
+          statuses?: StatusConfig[];
+          issueTypes?: IssueTypeConfig[];
+        }
+      | undefined;
+    const defaultStatuses = configValue?.statuses ?? [];
+    const defaultIssueTypes = configValue?.issueTypes ?? [];
+
+    await this.workspaceConfigRepository.createOrUpdate(
+      createdWorkspace.id as string,
+      {
+        statuses: defaultStatuses,
+        issueTypes: defaultIssueTypes,
+      },
+    );
+
+    if (
+      logoPublicId !== undefined &&
+      logoPublicId !== null &&
+      logoPublicId.trim() !== ''
+    ) {
+      await this.mediaRepository.updateStatusByPublicId(logoPublicId, 'USED');
     }
 
     return createdWorkspace;

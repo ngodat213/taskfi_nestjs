@@ -1,11 +1,14 @@
+import { Response } from 'express';
+import { I18nContext } from 'nestjs-i18n';
+
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { Response } from 'express';
+
 import { ApiResponseDto } from '@/common/dto/api-response.dto';
 
 @Catch()
@@ -17,7 +20,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let errorCode = 'internal_error';
+
+    // Set a more appropriate default error code based on the exception type if possible
+    if (exception instanceof HttpException) {
+      status = exception.getStatus();
+      if (status === HttpStatus.UNAUTHORIZED) {
+        errorCode = 'unauthorized';
+      }
+      if (status === HttpStatus.BAD_REQUEST) {
+        errorCode = 'bad_request';
+      }
+      if (status === HttpStatus.FORBIDDEN) {
+        errorCode = 'forbidden';
+      }
+      if (status === HttpStatus.NOT_FOUND) {
+        errorCode = 'not_found';
+      }
+    }
+
     let validationErrors: Record<string, string[]> | undefined;
+
+    const i18n = I18nContext.current();
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -35,12 +58,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
           const errors = res.message as string[];
           errors.forEach((err) => {
-            const parts = err.split(' ');
+            const translated =
+              i18n && typeof err === 'string' && err.includes('.')
+                ? String(i18n.t(err))
+                : err;
+            const parts = translated.split(' ');
             const field = parts[0];
             if (errs[field] === undefined) {
               errs[field] = [];
             }
-            errs[field].push(err);
+            errs[field].push(translated);
           });
           validationErrors = errs;
         }
@@ -51,8 +78,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message = exception.message;
     }
 
+    // Attempt to translate the message if it looks like an i18n key
+    if (i18n && typeof message === 'string' && message.includes('.')) {
+      message = String(i18n.t(message));
+    }
+
     const errorResponse = new ApiResponseDto({
       success: false,
+      statusCode: status,
       message,
       errorCode,
       validationErrors,

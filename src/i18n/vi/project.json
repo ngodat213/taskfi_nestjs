@@ -5,6 +5,9 @@
     "FORBIDDEN_CREATE": "Bạn không có quyền tạo dự án trong không gian làm việc này",
     "FORBIDDEN_UPDATE": "Bạn không có quyền cập nhật dự án này",
     "FORBIDDEN_DELETE": "Bạn không có quyền xóa dự án này",
-    "INVALID_ID": "ID dự án không hợp lệ"
+    "INVALID_ID": "ID dự án không hợp lệ",
+    "FORBIDDEN_INVITE": "Bạn không có quyền mời thành viên",
+    "USER_NOT_IN_WORKSPACE": "Người dùng không thuộc workspace này",
+    "USER_ALREADY_MEMBER": "Người dùng đã là thành viên của dự án này"
   }
 }

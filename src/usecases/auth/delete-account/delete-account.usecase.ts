@@ -1,5 +1,5 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class DeleteAccountUseCases {
   constructor(

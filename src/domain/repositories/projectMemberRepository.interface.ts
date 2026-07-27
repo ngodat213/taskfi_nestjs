@@ -8,6 +8,7 @@ export interface IProjectMemberRepository {
     userId: string,
   ): Promise<ProjectMember | null>;
   findByProjectId(projectId: string): Promise<ProjectMember[]>;
+  findByUser(userId: string): Promise<ProjectMember[]>;
   updateRole(memberId: string, newRoleId: string): Promise<ProjectMember>;
   deleteById(id: string): Promise<boolean>;
   deleteByProjectId(projectId: string): Promise<boolean>;

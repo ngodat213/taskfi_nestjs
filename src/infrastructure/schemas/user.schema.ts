@@ -1,5 +1,8 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+
+import { UserStatus } from '@/domain/model/user';
 
 export type UserDocument = HydratedDocument<UserEntity>;
 
@@ -33,7 +36,7 @@ export class UserEntity {
   display_name?: string;
 
   @Prop()
-  avatar_url?: string;
+  avatar_public_id?: string;
 
   @Prop()
   job_title?: string;
@@ -53,8 +56,11 @@ export class UserEntity {
   @Prop()
   mfa_secret?: string;
 
-  @Prop({ default: 'active', enum: ['active', 'suspended', 'pending'] })
-  status?: string;
+  @Prop({
+    default: 'active',
+    enum: ['active', 'suspended', 'pending', 'blocked', 'banned'],
+  })
+  status?: UserStatus;
 
   @Prop({ type: Object })
   preferences?: Record<string, unknown>;
@@ -67,6 +73,7 @@ export class UserEntity {
 
   @Prop()
   last_login_at?: Date;
+
   @Prop()
   deletedAt?: Date;
 }

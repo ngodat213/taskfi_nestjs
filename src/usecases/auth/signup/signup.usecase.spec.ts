@@ -1,10 +1,10 @@
-import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
+import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IOtpRepository } from '@/domain/repositories/otpRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up/sign-up.dto';
+import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
 
 describe('SignupUseCases', () => {
   let signupUseCases: SignupUseCases;
@@ -43,6 +43,11 @@ describe('SignupUseCases', () => {
         .mockImplementation((data?: { message?: string }) => {
           throw new Error(data?.message ?? 'BadRequestException');
         }),
+      conflictException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'ConflictException');
+        }),
     } as unknown as jest.Mocked<IException>;
 
     signupUseCases = new SignupUseCases(
@@ -62,8 +67,10 @@ describe('SignupUseCases', () => {
   });
 
   describe('execute', () => {
-    it('should throw BadRequestException if user already exists', async () => {
-      userRepositoryMock.findByEmail.mockResolvedValue(new User());
+    it('should throw ConflictException if user already exists and is verified', async () => {
+      const verifiedUser = new User();
+      verifiedUser.is_email_verified = true;
+      userRepositoryMock.findByEmail.mockResolvedValue(verifiedUser);
 
       const dto = new SignUpDto();
       dto.email = 'test@example.com';
@@ -73,10 +80,43 @@ describe('SignupUseCases', () => {
       await expect(signupUseCases.execute(dto)).rejects.toThrow(
         'auth.error.USER_ALREADY_EXISTS',
       );
-      expect(exceptionsServiceMock.badRequestException).toHaveBeenCalledWith({
+      expect(exceptionsServiceMock.conflictException).toHaveBeenCalledWith({
         message: 'auth.error.USER_ALREADY_EXISTS',
       });
       expect(userRepositoryMock.insert).not.toHaveBeenCalled();
+      expect(userRepositoryMock.insert).not.toHaveBeenCalled();
+    });
+
+    it('should update user and send OTP if user exists but is not verified', async () => {
+      const unverifiedUser = new User();
+      unverifiedUser.id = 'existing-user-id';
+      unverifiedUser.email = 'test@example.com';
+      unverifiedUser.is_email_verified = false;
+      userRepositoryMock.findByEmail.mockResolvedValue(unverifiedUser);
+      bcryptServiceMock.hash.mockResolvedValue('newHashedPassword');
+      userRepositoryMock.update.mockResolvedValue({
+        ...unverifiedUser,
+        password_hash: 'newHashedPassword',
+        full_name: 'Test',
+      });
+
+      const dto = new SignUpDto();
+      dto.email = 'test@example.com';
+      dto.password = 'password123';
+      dto.full_name = 'Test';
+
+      const result = await signupUseCases.execute(dto);
+
+      expect(userRepositoryMock.update).toHaveBeenCalledWith(
+        'existing-user-id',
+        {
+          password_hash: 'newHashedPassword',
+          full_name: 'Test',
+        },
+      );
+      expect(otpRepositoryMock.insert).toHaveBeenCalled();
+      expect(result.status).toBe('success');
+      expect(result.userId).toBe('existing-user-id');
     });
 
     it('should throw BadRequestException if payload is missing email', async () => {

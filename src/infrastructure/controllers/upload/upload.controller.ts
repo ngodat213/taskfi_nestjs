@@ -1,25 +1,26 @@
 import {
-  Controller,
-  Post,
-  UploadedFile,
-  UseInterceptors,
-  UseGuards,
   BadRequestException,
+  Controller,
   Delete,
+  Post,
   Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { Inject, Request } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
-import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { Request, Inject } from '@nestjs/common';
-import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
-import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+
 import { IFile } from '@/domain/services/upload.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { UploadResponseDto } from '@/infrastructure/controllers/upload/dto/request/upload.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { DeleteImageUseCase } from '@/usecases/media/delete-image/delete-image.usecase';
+import { UploadImageUseCase } from '@/usecases/media/upload-image/upload-image.usecase';
 
 @ApiTags('Uploads')
 @Controller('uploads')
@@ -65,8 +66,23 @@ export class UploadController {
       throw new BadRequestException('media.error.FILE_REQUIRED');
     }
 
-    // Allow basic image validations here if needed (size, mimetype)
-    if (!file.mimetype.startsWith('image/')) {
+    const allowedMimeTypes = [
+      'image/',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // docx
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // xlsx
+      'text/plain',
+      'text/csv',
+      'application/zip',
+    ];
+
+    const isAllowed = allowedMimeTypes.some(
+      (type) => file.mimetype.startsWith(type) || file.mimetype === type,
+    );
+
+    if (!isAllowed) {
       throw new BadRequestException('media.error.INVALID_FILE_TYPE');
     }
 
@@ -84,6 +100,9 @@ export class UploadController {
         folder: response.folder,
       };
     } catch (error: unknown) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
       throw new BadRequestException(
         'Image upload failed: ' +
           (error instanceof Error ? error.message : String(error)),

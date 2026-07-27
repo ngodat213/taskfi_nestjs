@@ -1,10 +1,10 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { Project, ProjectType } from '@/domain/model/project';
 import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
-import { Project } from '@/domain/model/project';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class CreateProjectUseCase {
   constructor(
@@ -22,6 +22,9 @@ export class CreateProjectUseCase {
     key: string,
     name: string,
     projectType?: string,
+    description?: string,
+    logoPublicId?: string,
+    leadId?: string,
   ): Promise<Project> {
     const group = await this.groupRepository.findById(groupId);
     if (!group) {
@@ -70,8 +73,10 @@ export class CreateProjectUseCase {
     project.groupId = groupId;
     project.key = key.toUpperCase();
     project.name = name;
-    project.projectType = projectType;
-    project.leadId = userId;
+    project.projectType = projectType as ProjectType;
+    project.description = description;
+    project.logoPublicId = logoPublicId;
+    project.leadId = leadId ?? userId;
     const savedProject = await this.projectRepository.insert(project);
     return savedProject;
   }

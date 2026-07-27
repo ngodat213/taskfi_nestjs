@@ -1,11 +1,13 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+
 import { ProjectMember } from '@/domain/model/project-member';
+import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
 import {
-  ProjectMemberEntity,
   ProjectMemberDocument,
+  ProjectMemberEntity,
 } from '@/infrastructure/schemas/project-member.schema';
 
 @Injectable()
@@ -62,6 +64,16 @@ export class ProjectMemberRepository implements IProjectMemberRepository {
     const docs = await this.projectMemberModel
       .find({
         project_id: projectId,
+        deletedAt: null,
+      })
+      .exec();
+    return docs.map((doc) => this.toDomain(doc));
+  }
+
+  async findByUser(userId: string): Promise<ProjectMember[]> {
+    const docs = await this.projectMemberModel
+      .find({
+        user_id: userId,
         deletedAt: null,
       })
       .exec();

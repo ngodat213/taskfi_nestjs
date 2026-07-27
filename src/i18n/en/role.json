@@ -9,6 +9,7 @@
     "CANNOT_MODIFY_OWNER": "Cannot modify the Owner role",
     "CANNOT_DELETE_OWNER": "Cannot delete the Owner role",
     "ROLE_IN_USE": "Cannot delete role because it is assigned to members",
-    "INVALID_ROLE": "Invalid role for this workspace"
+    "INVALID_ROLE": "Invalid role for this workspace",
+    "INVALID_PROJECT_ROLE": "Invalid project role"
   }
 }

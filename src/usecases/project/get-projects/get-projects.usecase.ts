@@ -1,11 +1,10 @@
-import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
-import { Project } from '@/domain/model/project';
-
 import { PaginationDto } from '@/common/dto/pagination.dto';
+import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Project } from '@/domain/model/project';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class GetProjectsUseCase {
   constructor(

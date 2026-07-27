@@ -1,11 +1,13 @@
-import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { Workspace } from '@/domain/model/workspace';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { ISystemConfigRepository } from '@/domain/repositories/systemConfigRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
 
 describe('CreateWorkspaceUseCase', () => {
   let useCase: CreateWorkspaceUseCase;
@@ -14,6 +16,8 @@ describe('CreateWorkspaceUseCase', () => {
   let mediaRepo: jest.Mocked<IMediaRepository>;
   let roleRepo: jest.Mocked<IRoleRepository>;
   let memberRepo: jest.Mocked<IWorkspaceMemberRepository>;
+  let workspaceConfigRepo: jest.Mocked<IWorkspaceConfigRepository>;
+  let systemConfigRepo: jest.Mocked<ISystemConfigRepository>;
 
   beforeEach(() => {
     workspaceRepo = {
@@ -27,7 +31,7 @@ describe('CreateWorkspaceUseCase', () => {
 
     mediaRepo = {
       create: jest.fn(),
-      updateStatusByUrl: jest.fn(),
+      updateStatusByPublicId: jest.fn(),
       findPendingBeforeDate: jest.fn(),
       deleteById: jest.fn(),
       findByPublicId: jest.fn(),
@@ -45,12 +49,24 @@ describe('CreateWorkspaceUseCase', () => {
 
     memberRepo = {
       insert: jest.fn(),
+      update: jest.fn(),
+      getMemberStats: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),
       deleteByWorkspaceAndUser: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
+    };
+
+    workspaceConfigRepo = {
+      findByWorkspaceId: jest.fn(),
+      createOrUpdate: jest.fn(),
+    };
+
+    systemConfigRepo = {
+      findByKey: jest.fn(),
+      createOrUpdate: jest.fn(),
     };
 
     exceptionsService = {
@@ -71,6 +87,8 @@ describe('CreateWorkspaceUseCase', () => {
       mediaRepo,
       roleRepo,
       memberRepo,
+      workspaceConfigRepo,
+      systemConfigRepo,
     );
   });
 
@@ -92,7 +110,7 @@ describe('CreateWorkspaceUseCase', () => {
     mockWorkspace.id = 'w-1';
     mockWorkspace.name = 'My Workspace';
     mockWorkspace.ownerId = 'owner-1';
-    mockWorkspace.logoUrl = 'https://logo.com';
+    mockWorkspace.logoPublicId = 'logo123';
 
     workspaceRepo.insert.mockResolvedValue(mockWorkspace);
     const newRole = new Role();
@@ -109,7 +127,7 @@ describe('CreateWorkspaceUseCase', () => {
     expect(workspaceRepo.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'My Workspace',
-        logoUrl: 'https://logo.com',
+        logoPublicId: 'https://logo.com',
       }),
     );
     expect(result).toEqual(mockWorkspace);

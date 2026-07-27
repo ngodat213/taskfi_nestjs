@@ -1,9 +1,11 @@
+import { Request } from 'express';
+import { ExtractJwt, Strategy } from 'passport-jwt';
+
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Request } from 'express';
-import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
+
 import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
+import { TokenBlacklistRepository } from '@/infrastructure/repositories/token-blacklist/token-blacklist.repository';
 
 interface JwtPayload {
   sub?: string;
@@ -11,6 +13,8 @@ interface JwtPayload {
   email: string;
   exp?: number;
   iat?: number;
+  wp?: Record<string, number>;
+  pp?: Record<string, number>;
 }
 
 @Injectable()
@@ -35,6 +39,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     email: string;
     exp?: number;
     token?: string;
+    wp?: Record<string, number>;
+    pp?: Record<string, number>;
   }> {
     const userId =
       payload.sub !== undefined && payload.sub !== null && payload.sub !== ''
@@ -69,6 +75,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: payload.email,
       exp: payload.exp,
       token,
+      wp: payload.wp,
+      pp: payload.pp,
     };
   }
 }

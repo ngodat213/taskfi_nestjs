@@ -1,9 +1,11 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+
 import { User } from '@/domain/model/user';
-import { UserEntity, UserDocument } from '@/infrastructure/schemas/user.schema';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { UserDocument, UserEntity } from '@/infrastructure/schemas/user.schema';
 
 @Injectable()
 export class UserRepository implements IUserRepository {
@@ -18,7 +20,7 @@ export class UserRepository implements IUserRepository {
     user.email = userDoc.email;
     user.password_hash = userDoc.password_hash;
     user.full_name = userDoc.full_name;
-    user.avatar_url = userDoc.avatar_url;
+    user.avatarPublicId = userDoc.avatar_public_id;
     user.status = userDoc.status;
     user.is_email_verified = userDoc.is_email_verified;
     user.team_id = userDoc.team_id?.toString();
@@ -32,6 +34,7 @@ export class UserRepository implements IUserRepository {
   async insert(user: User): Promise<User> {
     const createdUser = new this.userModel({
       email: user.email,
+      avatar_public_id: user.avatarPublicId,
       password_hash: user.password_hash,
       full_name: user.full_name,
     });

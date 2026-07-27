@@ -1,25 +1,34 @@
 import {
-  Injectable,
   BadRequestException,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
-import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { Issue } from '@/domain/model/issue';
-import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
-import { Notification } from '@/domain/model/notification';
-import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+
+import { isValidParent } from '@/domain/constants/issue-hierarchy';
 import { AuditLog } from '@/domain/model/audit-log';
-import { IProjectMemberRepository } from '@/domain/repositories/projectMemberRepository.interface';
+import {
+  Issue,
+  IssuePriority,
+  IssueStatus,
+  IssueType,
+} from '@/domain/model/issue';
+import { Notification } from '@/domain/model/notification';
+import { IssueTypeConfig, StatusConfig } from '@/domain/model/workspace-config';
+import { IAuditLogRepository } from '@/domain/repositories/auditLogRepository.interface';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { INotificationRepository } from '@/domain/repositories/notificationRepository.interface';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { ISystemConfigRepository } from '@/domain/repositories/systemConfigRepository.interface';
+import { IWorkspaceConfigRepository } from '@/domain/repositories/workspaceConfigRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 
 export interface CreateIssueData {
   summary: string;
-  type: string;
-  status: string;
+  type: IssueType;
+  status: IssueStatus;
   description?: string;
   assigneeId?: string;
-  priority?: string;
+  priority?: IssuePriority;
   parentId?: string;
   sprintId?: string;
   storyPoints?: number;
@@ -37,8 +46,9 @@ export class CreateIssueUseCase {
     private readonly workspaceConfigRepository: IWorkspaceConfigRepository,
     private readonly projectRepository: IProjectRepository,
     private readonly auditLogRepository: IAuditLogRepository,
-    private readonly projectMemberRepository: IProjectMemberRepository,
+    private readonly workspaceMemberRepository: IWorkspaceMemberRepository,
     private readonly notificationRepository: INotificationRepository,
+    private readonly systemConfigRepository: ISystemConfigRepository,
   ) {}
 
   async execute(
@@ -51,25 +61,56 @@ export class CreateIssueUseCase {
       throw new NotFoundException('project.error.NOT_FOUND');
     }
 
-    const config = await this.workspaceConfigRepository.findByWorkspaceId(
+    let config = await this.workspaceConfigRepository.findByWorkspaceId(
       project.workspaceId,
     );
     if (!config) {
-      throw new BadRequestException('workspace.error.CONFIG_NOT_FOUND');
+      const systemConfig =
+        await this.systemConfigRepository.findByKey('WORKSPACE_DEFAULTS');
+      const configValue = systemConfig?.value as
+        | {
+            statuses?: StatusConfig[];
+            issueTypes?: IssueTypeConfig[];
+          }
+        | undefined;
+      const defaultStatuses = configValue?.statuses ?? [];
+      const defaultIssueTypes = configValue?.issueTypes ?? [];
+
+      config = await this.workspaceConfigRepository.createOrUpdate(
+        project.workspaceId,
+        {
+          statuses: defaultStatuses,
+          issueTypes: defaultIssueTypes,
+        },
+      );
     }
 
     // Validate type
+    const normalizedType = data.type?.trim().toLowerCase();
     const isValidType =
-      config.issueTypes?.some((t) => t.name === data.type) ?? false;
+      config.issueTypes?.some((t) => t.name.toLowerCase() === normalizedType) ??
+      false;
     if (!isValidType) {
       throw new BadRequestException('issue.error.TYPE_NOT_CONFIGURED');
     }
 
     // Validate status
+    const normalizedStatus = data.status?.trim().toLowerCase();
     const isValidStatus =
-      config.statuses?.some((s) => s.name === data.status) ?? false;
+      config.statuses?.some((s) => s.name.toLowerCase() === normalizedStatus) ??
+      false;
     if (!isValidStatus) {
       throw new BadRequestException('issue.error.STATUS_NOT_CONFIGURED');
+    }
+
+    if (data.parentId !== undefined && data.parentId !== null) {
+      const parentIssue = await this.issueRepository.findById(data.parentId);
+      if (!parentIssue) {
+        throw new BadRequestException('issue.error.PARENT_NOT_FOUND');
+      }
+      if (!isValidParent(data.type, parentIssue.type)) {
+        throw new BadRequestException('issue.error.INVALID_PARENT_TYPE');
+      }
     }
 
     // Validate assignee
@@ -78,12 +119,13 @@ export class CreateIssueUseCase {
       data.assigneeId !== null &&
       data.assigneeId !== ''
     ) {
-      const isMember = await this.projectMemberRepository.findByProjectAndUser(
-        projectId,
-        data.assigneeId,
-      );
+      const isMember =
+        await this.workspaceMemberRepository.findByWorkspaceAndUser(
+          project.workspaceId,
+          data.assigneeId,
+        );
       if (!isMember) {
-        throw new BadRequestException('issue.error.ASSIGNEE_NOT_IN_PROJECT');
+        throw new BadRequestException('issue.error.ASSIGNEE_NOT_IN_WORKSPACE');
       }
     }
 

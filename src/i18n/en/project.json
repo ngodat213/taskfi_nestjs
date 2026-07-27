@@ -5,6 +5,9 @@
     "FORBIDDEN_CREATE": "You do not have permission to create projects in this workspace",
     "FORBIDDEN_UPDATE": "You do not have permission to update this project",
     "FORBIDDEN_DELETE": "You do not have permission to delete this project",
-    "INVALID_ID": "Invalid project ID"
+    "INVALID_ID": "Invalid project ID",
+    "FORBIDDEN_INVITE": "You do not have permission to invite members",
+    "USER_NOT_IN_WORKSPACE": "User is not a member of the workspace",
+    "USER_ALREADY_MEMBER": "User is already a member of this project"
   }
 }

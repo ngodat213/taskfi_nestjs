@@ -3,7 +3,7 @@ export class Workspace {
   name!: string;
   ownerId!: string;
   description?: string;
-  logoUrl?: string;
+  logoPublicId?: string;
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date;

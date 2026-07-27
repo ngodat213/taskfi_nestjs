@@ -1,67 +1,72 @@
 import {
-  Controller,
-  Post,
   Body,
-  Inject,
-  Get,
+  Controller,
   Delete,
+  Get,
   HttpStatus,
-  UseGuards,
+  Inject,
+  Post,
+  Put,
   Request,
+  UseGuards,
 } from '@nestjs/common';
-import { LoginDto } from '@/infrastructure/controllers/auth/dto/request/login.dto';
-import { SignUpDto } from '@/infrastructure/controllers/auth/dto/request/sign-up.dto';
-import { RefreshTokenDto } from '@/infrastructure/controllers/auth/dto/request/refresh-token.dto';
-import { ForgotPasswordDto } from '@/infrastructure/controllers/auth/dto/request/forgot-password.dto';
-import { PasswordResetDto } from '@/infrastructure/controllers/auth/dto/request/password-reset.dto';
-import { VerifySignupOtpDto } from '@/infrastructure/controllers/auth/dto/request/verify-signup-otp.dto';
-import { ResendSignupOtpDto } from '@/infrastructure/controllers/auth/dto/request/resend-signup-otp.dto';
-import { RegisterFcmDto } from '@/infrastructure/controllers/auth/dto/request/register-fcm.dto';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
+
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-
-import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
-import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
-import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
-import { LogoutUseCases } from '@/usecases/auth/logout/logout.usecase';
-import { ForgotPasswordUseCases } from '@/usecases/auth/forgot-password/forgot-password.usecase';
-import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
-import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
-import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
-import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
-import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.usecase';
-import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-account.usecase';
-
+import { IAuthController } from '@/infrastructure/controllers/auth/auth.controller.interface';
+import { TokenResponseDto } from '@/infrastructure/controllers/auth/dto/common/token-response.dto';
+import { UserResponseDto } from '@/infrastructure/controllers/auth/dto/common/user-response.dto';
+import { WrappedTokenResponseDto } from '@/infrastructure/controllers/auth/dto/common/wrapped-token-response.dto';
+import { WrappedUserResponseDto } from '@/infrastructure/controllers/auth/dto/common/wrapped-user-response.dto';
+import { ForgotPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/forgot-password/forgot-password-error-response.dto';
+import { ForgotPasswordDto } from '@/infrastructure/controllers/auth/dto/forgot-password/forgot-password.dto';
+import { LoginErrorResponseDto } from '@/infrastructure/controllers/auth/dto/login/login-error-response.dto';
+import { LoginDto } from '@/infrastructure/controllers/auth/dto/login/login.dto';
+import { RefreshErrorResponseDto } from '@/infrastructure/controllers/auth/dto/refresh-token/refresh-error-response.dto';
+import { RefreshTokenDto } from '@/infrastructure/controllers/auth/dto/refresh-token/refresh-token.dto';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { RegisterFcmDto } from '@/infrastructure/controllers/auth/dto/register-fcm/register-fcm.dto';
+import { ResendOtpErrorResponseDto } from '@/infrastructure/controllers/auth/dto/resend-signup-otp/resend-otp-error-response.dto';
+import { ResendSignupOtpDto } from '@/infrastructure/controllers/auth/dto/resend-signup-otp/resend-signup-otp.dto';
+import { PasswordResetDto } from '@/infrastructure/controllers/auth/dto/reset-password/password-reset.dto';
+import { ResetPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/reset-password/reset-password-error-response.dto';
+import { SignUpDto } from '@/infrastructure/controllers/auth/dto/sign-up/sign-up.dto';
+import { SignupErrorResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/signup-error-response.dto';
+import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/signup-response.dto';
+import { WrappedSignupResponseDto } from '@/infrastructure/controllers/auth/dto/sign-up/wrapped-signup-response.dto';
+import { UpdateProfileDto } from '@/infrastructure/controllers/auth/dto/update-profile/update-profile.dto';
+import { VerifyEmailErrorResponseDto } from '@/infrastructure/controllers/auth/dto/verify-email/verify-email-error-response.dto';
+import { VerifySignupOtpDto } from '@/infrastructure/controllers/auth/dto/verify-signup-otp/verify-signup-otp.dto';
+import { ConflictErrorResponseDto } from '@/infrastructure/controllers/common/dto/conflict-error-response.dto';
+import { NotFoundErrorResponseDto } from '@/infrastructure/controllers/common/dto/not-found-error-response.dto';
+import { StatusMessageResponseDto } from '@/infrastructure/controllers/common/dto/status-message-response.dto';
+import { StatusResponseDto } from '@/infrastructure/controllers/common/dto/status-response.dto';
+import { WrappedStatusMessageResponseDto } from '@/infrastructure/controllers/common/dto/wrapped-status-message-response.dto';
+import { WrappedStatusResponseDto } from '@/infrastructure/controllers/common/dto/wrapped-status-response.dto';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { ApiTags, ApiHeader } from '@nestjs/swagger';
-import { TokenResponseDto } from '@/infrastructure/controllers/auth/dto/response/token-response.dto';
-import { SignupResponseDto } from '@/infrastructure/controllers/auth/dto/response/signup-response.dto';
-import { StatusMessageResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-message-response.dto';
-import { StatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/status-response.dto';
-import { UserResponseDto } from '@/infrastructure/controllers/auth/dto/response/user-response.dto';
-import { WrappedTokenResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-token-response.dto';
-import { WrappedSignupResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-signup-response.dto';
-import { WrappedStatusMessageResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-message-response.dto';
-import { WrappedStatusResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-status-response.dto';
-import { WrappedUserResponseDto } from '@/infrastructure/controllers/auth/dto/response/wrapped-user-response.dto';
-import { LoginErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/login-error-response.dto';
-import { SignupErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/signup-error-response.dto';
-import { VerifyEmailErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/verify-email-error-response.dto';
-import { ResendOtpErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/resend-otp-error-response.dto';
-import { RefreshErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/refresh-error-response.dto';
-import { ForgotPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/forgot-password-error-response.dto';
-import { ResetPasswordErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/reset-password-error-response.dto';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
+import { DeleteAccountUseCases } from '@/usecases/auth/delete-account/delete-account.usecase';
+import { ForgotPasswordUseCases } from '@/usecases/auth/forgot-password/forgot-password.usecase';
+import { GetCurrentUserUseCases } from '@/usecases/auth/get-current-user/get-current-user.usecase';
+import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
+import { LogoutUseCases } from '@/usecases/auth/logout/logout.usecase';
+import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
+import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.usecase';
+import { ResendSignupOtpUseCases } from '@/usecases/auth/resend-signup-otp/resend-signup-otp.usecase';
+import { ResetPasswordUseCases } from '@/usecases/auth/reset-password/reset-password.usecase';
+import { SignupUseCases } from '@/usecases/auth/signup/signup.usecase';
+import { UpdateProfileUseCases } from '@/usecases/auth/update-profile/update-profile.usecase';
+import { VerifyEmailUseCases } from '@/usecases/auth/verify-email/verify-email.usecase';
 
-@ApiTags('auth')
+@ApiTags('Auth')
 @ApiHeader({
   name: 'Accept-Language',
   description: 'Language code (en, vi)',
   required: false,
 })
 @Controller('auth')
-export class AuthController {
+export class AuthController implements IAuthController {
   constructor(
     @Inject(UsecasesProxyModule.LOGIN_USECASES_PROXY)
     private readonly loginUseCase: LoginUseCases,
@@ -85,6 +90,8 @@ export class AuthController {
     private readonly registerFcmUseCase: RegisterFcmUseCases,
     @Inject(UsecasesProxyModule.DELETE_ACCOUNT_PROXY)
     private readonly deleteAccountUseCase: DeleteAccountUseCases,
+    @Inject(UsecasesProxyModule.UPDATE_PROFILE_PROXY)
+    private readonly updateProfileUseCase: UpdateProfileUseCases,
   ) {}
 
   // ===========================================================================
@@ -96,7 +103,9 @@ export class AuthController {
     responseType: WrappedTokenResponseDto,
     responseDesc: 'Return JWT token and refresh token.',
     badRequestType: LoginErrorResponseDto,
-    badRequestDesc: 'Invalid credentials or unverified email',
+    badRequestDesc: 'Validation failed',
+    unauthorizedType: LoginErrorResponseDto,
+    unauthorizedDesc: 'Invalid credentials',
   })
   @Post('login')
   async login(@Body() loginDto: LoginDto): Promise<TokenResponseDto> {
@@ -113,7 +122,9 @@ export class AuthController {
     responseType: WrappedSignupResponseDto,
     responseDesc: 'User successfully created.',
     badRequestType: SignupErrorResponseDto,
-    badRequestDesc: 'Email already exists or validation failed',
+    badRequestDesc: 'Validation failed',
+    conflictType: ConflictErrorResponseDto,
+    conflictDesc: 'Email already exists',
   })
   @Post('signup')
   async signup(@Body() signUpDto: SignUpDto): Promise<SignupResponseDto> {
@@ -150,7 +161,9 @@ export class AuthController {
     responseType: WrappedStatusMessageResponseDto,
     responseDesc: 'OTP resent successfully.',
     badRequestType: ResendOtpErrorResponseDto,
-    badRequestDesc: 'User already verified or not found',
+    badRequestDesc: 'User already verified',
+    notFoundType: NotFoundErrorResponseDto,
+    notFoundDesc: 'User not found',
   })
   @Post('resend-signup-otp')
   async resendSignupOtp(
@@ -168,7 +181,9 @@ export class AuthController {
     responseType: WrappedTokenResponseDto,
     responseDesc: 'Return new JWT token and refresh token.',
     badRequestType: RefreshErrorResponseDto,
-    badRequestDesc: 'Invalid refresh token',
+    badRequestDesc: 'Validation failed',
+    unauthorizedType: RefreshErrorResponseDto,
+    unauthorizedDesc: 'Invalid refresh token',
   })
   @Post('refresh')
   async refresh(
@@ -184,11 +199,19 @@ export class AuthController {
     responseDesc: 'Token blacklisted.',
     badRequestType: FcmErrorResponseDto,
     badRequestDesc: 'Validation failed',
+    notFoundType: NotFoundErrorResponseDto,
     isProtected: true,
   })
   @Post('logout')
-  async logout(@Request() req: RequestWithUser): Promise<StatusResponseDto> {
-    return await this.logoutUseCase.execute(req.user.token ?? '', req.user.exp);
+  async logout(
+    @Request() req: RequestWithUser,
+    @Body() body?: { refreshToken?: string },
+  ): Promise<StatusResponseDto> {
+    return await this.logoutUseCase.execute(
+      req.user.token ?? '',
+      req.user.exp,
+      body?.refreshToken,
+    );
   }
 
   // ===========================================================================
@@ -200,7 +223,9 @@ export class AuthController {
     responseType: WrappedStatusMessageResponseDto,
     responseDesc: 'OTP sent to email.',
     badRequestType: ForgotPasswordErrorResponseDto,
-    badRequestDesc: 'User not found',
+    badRequestDesc: 'Validation failed',
+    notFoundType: NotFoundErrorResponseDto,
+    notFoundDesc: 'User not found',
   })
   @Post('forgot-password')
   async forgotPassword(
@@ -240,6 +265,7 @@ export class AuthController {
     summary: 'Get current user profile',
     responseType: WrappedUserResponseDto,
     responseDesc: 'Return user profile.',
+    notFoundType: NotFoundErrorResponseDto,
     isProtected: true,
   })
   @Get('me')
@@ -247,6 +273,31 @@ export class AuthController {
     @Request() req: RequestWithUser,
   ): Promise<UserResponseDto> {
     const user = await this.getCurrentUserUseCase.execute(req.user.id);
+    return user as UserResponseDto;
+  }
+
+  // ===========================================================================
+  // [PUT] /auth/me
+  // Updates the profile information of the currently authenticated user.
+  // ===========================================================================
+  @UseGuards(JwtAuthGuard)
+  @AuthEndpoint({
+    summary: 'Update current user profile',
+    responseType: WrappedUserResponseDto,
+    responseDesc: 'Return updated user profile.',
+    notFoundType: NotFoundErrorResponseDto,
+    isProtected: true,
+  })
+  @Put('me')
+  async updateProfile(
+    @Request() req: RequestWithUser,
+    @Body() dto: UpdateProfileDto,
+  ): Promise<UserResponseDto> {
+    const user = await this.updateProfileUseCase.execute(
+      req.user.id,
+      dto.fullName,
+      dto.avatarPublicId,
+    );
     return user as UserResponseDto;
   }
 
@@ -261,6 +312,7 @@ export class AuthController {
     responseDesc: 'FCM Token registered.',
     badRequestType: FcmErrorResponseDto,
     badRequestDesc: 'Validation failed',
+    notFoundType: NotFoundErrorResponseDto,
     isProtected: true,
   })
   @Post('fcm-token')
@@ -280,6 +332,7 @@ export class AuthController {
     summary: 'Delete current account',
     responseType: WrappedStatusResponseDto,
     responseDesc: 'Account deleted.',
+    notFoundType: NotFoundErrorResponseDto,
     isProtected: true,
   })
   @Delete('account')

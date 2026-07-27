@@ -1,7 +1,8 @@
-import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
-import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
-import { EmploymentType } from '@/domain/model/employmentType';
 import { NotFoundException } from '@nestjs/common';
+
+import { EmploymentType } from '@/domain/model/employmentType';
+import { IEmploymentTypeRepository } from '@/domain/repositories/employmentTypeRepository.interface';
+import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
 
 describe('UpdateEmploymentTypeUseCase', () => {
   let useCase: UpdateEmploymentTypeUseCase;

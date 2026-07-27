@@ -1,6 +1,6 @@
+import { IException } from '@/domain/exceptions/exceptions.interface';
 import { ITeamRepository } from '@/domain/repositories/teamRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { IException } from '@/domain/exceptions/exceptions.interface';
 
 export class AssignUserToTeamUseCase {
   constructor(

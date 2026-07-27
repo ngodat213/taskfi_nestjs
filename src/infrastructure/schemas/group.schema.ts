@@ -1,5 +1,6 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 export type GroupDocument = GroupEntity & Document;
 
@@ -15,7 +16,7 @@ export class GroupEntity {
   description?: string;
 
   @Prop({ type: String })
-  logo_url?: string;
+  logo_public_id?: string;
 
   @Prop({ type: Date })
   deleted_at?: Date;

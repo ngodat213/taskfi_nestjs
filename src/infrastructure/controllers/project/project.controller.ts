@@ -13,30 +13,29 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
-import { Project } from '@/domain/model/project';
 import { PaginationDto } from '@/common/dto/pagination.dto';
-import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
-import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
-import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
-import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
-import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
-import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
+import { Project } from '@/domain/model/project';
 import { Sprint } from '@/domain/model/sprint';
-import { CreateProjectDto } from '@/infrastructure/controllers/project/dto/request/create-project.dto';
-import { UpdateProjectDto } from '@/infrastructure/controllers/project/dto/request/update-project.dto';
-import { ProjectResponseDto } from '@/infrastructure/controllers/project/dto/response/project-response.dto';
-import { GetProjectsQueryDto } from '@/infrastructure/controllers/project/dto/request/get-projects-query.dto';
-
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import {
   RequirePermissions,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { CreateProjectDto } from '@/infrastructure/controllers/project/dto/request/create-project.dto';
+import { GetProjectsQueryDto } from '@/infrastructure/controllers/project/dto/request/get-projects-query.dto';
+import { UpdateProjectDto } from '@/infrastructure/controllers/project/dto/request/update-project.dto';
+import { ProjectResponseDto } from '@/infrastructure/controllers/project/dto/response/project-response.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { CreateProjectUseCase } from '@/usecases/project/create-project/create-project.usecase';
+import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
+import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
+import { GetProjectsUseCase } from '@/usecases/project/get-projects/get-projects.usecase';
+import { UpdateProjectUseCase } from '@/usecases/project/update-project/update-project.usecase';
+import { StartSprintUseCase } from '@/usecases/sprint/start-sprint/start-sprint.usecase';
 
 @ApiTags('Project')
 @Controller()
@@ -65,6 +64,8 @@ export class ProjectController {
       key: project.key,
       name: project.name,
       projectType: project.projectType,
+      description: project.description,
+      logoPublicId: project.logoPublicId,
       leadId: project.leadId,
       createdAt: project.createdAt ?? new Date(),
       updatedAt: project.updatedAt ?? new Date(),
@@ -96,6 +97,9 @@ export class ProjectController {
       dto.key,
       dto.name,
       dto.projectType,
+      dto.description,
+      dto.logoPublicId,
+      dto.leadId,
     );
     return this.mapToDto(project);
   }
@@ -180,6 +184,8 @@ export class ProjectController {
       id,
       dto.name,
       dto.projectType,
+      dto.description,
+      dto.logoPublicId,
       dto.leadId,
     );
     return this.mapToDto(project);

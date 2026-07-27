@@ -1,7 +1,7 @@
-import { IUploadService, IFile } from '@/domain/services/upload.interface';
-import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
-import { Media } from '@/domain/model/media';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { Media } from '@/domain/model/media';
+import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
+import { IFile, IUploadService } from '@/domain/services/upload.interface';
 
 export class UploadImageUseCase {
   constructor(
@@ -35,10 +35,12 @@ export class UploadImageUseCase {
 
       return await this.mediaRepository.create(media);
     } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error('[UploadImageUseCase Error]:', errorMsg, error);
       this.exceptionsService.badRequestException({
-        message: 'media.error.UPLOAD_FAILED',
+        message: `media.error.UPLOAD_FAILED`,
+        detail: errorMsg,
       });
-      throw error;
     }
   }
 }

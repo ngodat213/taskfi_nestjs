@@ -1,16 +1,19 @@
+import { I18nContext } from 'nestjs-i18n';
+
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+
 import {
   IException,
   IFormatExceptionMessage,
 } from '@/domain/exceptions/exceptions.interface';
-import { I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class ExceptionsService implements IException {
@@ -54,6 +57,13 @@ export class ExceptionsService implements IException {
   }
   notFoundException(data?: IFormatExceptionMessage): never {
     throw new NotFoundException(
+      data
+        ? { ...data, message: this.translateMessage(data.message) }
+        : undefined,
+    );
+  }
+  conflictException(data?: IFormatExceptionMessage): never {
+    throw new ConflictException(
       data
         ? { ...data, message: this.translateMessage(data.message) }
         : undefined,

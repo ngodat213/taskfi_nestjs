@@ -1,12 +1,14 @@
+import { Model, Types } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+
+import { Project, ProjectType } from '@/domain/model/project';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import {
-  ProjectEntity,
   ProjectDocument,
+  ProjectEntity,
 } from '@/infrastructure/schemas/project.schema';
-import { Project } from '@/domain/model/project';
 
 @Injectable()
 export class ProjectRepository implements IProjectRepository {
@@ -22,15 +24,13 @@ export class ProjectRepository implements IProjectRepository {
     project.groupId = entity.group_id.toString();
     project.key = entity.key;
     project.name = entity.name;
-    project.projectType = entity.project_type;
+    project.projectType = entity.project_type as ProjectType;
+    project.description = entity.description;
+    project.logoPublicId = entity.logo_public_id;
     project.leadId = entity.lead_id?.toString();
     project.teamIds = entity.team_ids?.map((id) => id.toString());
     project.issueCount = entity.issue_count;
-    const doc = entity as ProjectDocument & {
-      createdAt?: Date;
-      updatedAt?: Date;
-      deletedAt?: Date;
-    };
+    const doc = entity;
     project.createdAt = doc.createdAt;
     project.updatedAt = doc.updatedAt;
     project.deletedAt = doc.deletedAt;
@@ -44,6 +44,8 @@ export class ProjectRepository implements IProjectRepository {
       key: project.key,
       name: project.name,
       project_type: project.projectType,
+      description: project.description,
+      logo_public_id: project.logoPublicId,
       lead_id:
         project.leadId !== undefined &&
         project.leadId !== null &&
@@ -139,6 +141,12 @@ export class ProjectRepository implements IProjectRepository {
       name: project.name,
       project_type: project.projectType,
     };
+    if (project.description !== undefined) {
+      updateData.description = project.description;
+    }
+    if (project.logoPublicId !== undefined) {
+      updateData.logo_public_id = project.logoPublicId;
+    }
 
     if (
       project.leadId !== undefined &&

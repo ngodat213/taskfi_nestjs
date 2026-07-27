@@ -1,11 +1,13 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+
 import { Workspace } from '@/domain/model/workspace';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import {
-  WorkspaceEntity,
   WorkspaceDocument,
+  WorkspaceEntity,
 } from '@/infrastructure/schemas/workspace.schema';
 
 @Injectable()
@@ -21,7 +23,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
     workspace.name = doc.name;
     workspace.ownerId = doc.ownerId;
     workspace.description = doc.description;
-    workspace.logoUrl = doc.logo_url;
+    workspace.logoPublicId = doc.logo_public_id;
     workspace.createdAt = doc.createdAt;
     workspace.updatedAt = doc.updatedAt;
     workspace.deletedAt = doc.deletedAt;
@@ -33,7 +35,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
       name: workspace.name,
       ownerId: workspace.ownerId,
       description: workspace.description,
-      logo_url: workspace.logoUrl,
+      logo_public_id: workspace.logoPublicId,
     });
     const saved = await created.save();
     return this.toDomain(saved);
@@ -91,7 +93,7 @@ export class WorkspaceRepository implements IWorkspaceRepository {
         {
           name: workspace.name,
           description: workspace.description,
-          logo_url: workspace.logoUrl,
+          logo_public_id: workspace.logoPublicId,
         },
         { returnDocument: 'after' },
       )

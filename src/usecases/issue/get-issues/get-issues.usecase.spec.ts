@@ -1,6 +1,6 @@
-import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
-import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
 import { Issue } from '@/domain/model/issue';
+import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
 
 describe('GetIssuesUseCase', () => {
   let useCase: GetIssuesUseCase;
@@ -14,7 +14,7 @@ describe('GetIssuesUseCase', () => {
       getStatistics: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-    };
+    } as unknown as jest.Mocked<IIssueRepository>;
 
     useCase = new GetIssuesUseCase(issueRepoMock);
   });

@@ -1,7 +1,7 @@
-import { Workspace } from '@/domain/model/workspace';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { PaginationDto } from '@/common/dto/pagination.dto';
+import { Workspace } from '@/domain/model/workspace';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class GetWorkspacesUseCase {
   constructor(

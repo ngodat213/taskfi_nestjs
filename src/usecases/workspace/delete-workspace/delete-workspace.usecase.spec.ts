@@ -1,7 +1,7 @@
-import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Workspace } from '@/domain/model/workspace';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
 
 describe('DeleteWorkspaceUseCase', () => {
   let useCase: DeleteWorkspaceUseCase;

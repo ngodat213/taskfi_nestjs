@@ -1,5 +1,5 @@
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
 
 export class DeleteWorkspaceUseCase {
   constructor(

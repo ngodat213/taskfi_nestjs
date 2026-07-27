@@ -1,9 +1,9 @@
-import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Project } from '@/domain/model/project';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { GetProjectUseCase } from '@/usecases/project/get-project/get-project.usecase';
 
 describe('GetProjectUseCase', () => {
   let useCase: GetProjectUseCase;
@@ -26,12 +26,14 @@ describe('GetProjectUseCase', () => {
 
     memberRepoMock = {
       insert: jest.fn(),
+      update: jest.fn(),
       findByWorkspaceAndUser: jest.fn(),
       findByUser: jest.fn(),
       findByRole: jest.fn(),
       deleteByWorkspaceAndUser: jest.fn(),
       findByWorkspaceId: jest.fn(),
       findWithPagination: jest.fn(),
+      getMemberStats: jest.fn(),
     };
 
     exceptionsServiceMock = {

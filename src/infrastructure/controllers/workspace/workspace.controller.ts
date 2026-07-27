@@ -8,67 +8,81 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Delete, Param, Put } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-member-response.dto';
-import { InviteWorkspaceMemberDto } from '@/infrastructure/controllers/workspace/dto/request/invite-workspace-member.dto';
-import { GetMembersQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-members-query.dto';
-import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
-import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
-
-import {
-  CreateRoleDto,
-  UpdateRoleDto,
-  RoleResponseDto,
-  GetRolesQueryDto,
-} from '@/infrastructure/controllers/workspace/dto/request/role.dto';
-import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
-import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
-import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
-import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
-import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import { PaginationDto } from '@/common/dto/pagination.dto';
-import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
-import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
-import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
-import { Param, Delete, Put } from '@nestjs/common';
-import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
-import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
-import { CreateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/create-workspace.dto';
-import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/request/update-workspace.dto';
-import { WorkspaceResponseDto } from '@/infrastructure/controllers/workspace/dto/response/workspace-response.dto';
-import { GetWorkspacesQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-workspaces-query.dto';
-import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
-import {
-  CreateDepartmentDto,
-  UpdateDepartmentDto,
-} from '@/infrastructure/controllers/workspace/dto/request/department.dto';
-import { GetDepartmentsQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-departments-query.dto';
-import { DepartmentResponseDto } from '@/infrastructure/controllers/workspace/dto/response/department-response.dto';
-import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
-import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
-import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
-import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
-import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
-import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
-import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
-import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
 import {
   RequirePermissions,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
+import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
-import { CreateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/request/create-employment-type.dto';
-import { EmploymentTypeResponseDto } from '@/infrastructure/controllers/workspace/dto/response/employment-type-response.dto';
-import { UpdateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/request/update-employment-type.dto';
-import { GetEmploymentTypesQueryDto } from '@/infrastructure/controllers/workspace/dto/request/get-employment-types-query.dto';
+import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { ConflictErrorResponseDto } from '@/infrastructure/controllers/common/dto/conflict-error-response.dto';
+import { ForbiddenErrorResponseDto } from '@/infrastructure/controllers/common/dto/forbidden-error-response.dto';
+import { DepartmentNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/department-not-found-error-response.dto';
+import { DepartmentResponseDto } from '@/infrastructure/controllers/workspace/dto/common/department-response.dto';
+import { EmploymentTypeNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/employment-type-not-found-error-response.dto';
+import { EmploymentTypeResponseDto } from '@/infrastructure/controllers/workspace/dto/common/employment-type-response.dto';
+import { RoleNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/role-not-found-error-response.dto';
+import { RoleResponseDto } from '@/infrastructure/controllers/workspace/dto/common/role-response.dto';
+import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/common/workspace-member-response.dto';
+import { WorkspaceNotFoundErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/common/workspace-not-found-error-response.dto';
+import { WorkspaceResponseDto } from '@/infrastructure/controllers/workspace/dto/common/workspace-response.dto';
+import { CreateDepartmentErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/create-department/create-department-error-response.dto';
+import { CreateDepartmentDto } from '@/infrastructure/controllers/workspace/dto/create-department/create-department.dto';
+import { CreateEmploymentTypeErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/create-employment-type/create-employment-type-error-response.dto';
+import { CreateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/create-employment-type/create-employment-type.dto';
+import { CreateRoleErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/create-role/create-role-error-response.dto';
+import { CreateRoleDto } from '@/infrastructure/controllers/workspace/dto/create-role/create-role.dto';
+import { CreateWorkspaceErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/create-workspace/create-workspace-error-response.dto';
+import { CreateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/create-workspace/create-workspace.dto';
+import { GetDepartmentsQueryDto } from '@/infrastructure/controllers/workspace/dto/get-departments/get-departments-query.dto';
+import { GetEmploymentTypesQueryDto } from '@/infrastructure/controllers/workspace/dto/get-employment-types/get-employment-types-query.dto';
+import { GetRolesQueryDto } from '@/infrastructure/controllers/workspace/dto/get-roles/get-roles-query.dto';
+import { GetMembersQueryDto } from '@/infrastructure/controllers/workspace/dto/get-workspace-members/get-members-query.dto';
+import { GetWorkspacesQueryDto } from '@/infrastructure/controllers/workspace/dto/get-workspaces/get-workspaces-query.dto';
+import { InviteWorkspaceMemberErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/invite-workspace-member/invite-workspace-member-error-response.dto';
+import { InviteWorkspaceMemberDto } from '@/infrastructure/controllers/workspace/dto/invite-workspace-member/invite-workspace-member.dto';
+import { UpdateDepartmentErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-department/update-department-error-response.dto';
+import { UpdateDepartmentDto } from '@/infrastructure/controllers/workspace/dto/update-department/update-department.dto';
+import { UpdateEmploymentTypeErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-employment-type/update-employment-type-error-response.dto';
+import { UpdateEmploymentTypeDto } from '@/infrastructure/controllers/workspace/dto/update-employment-type/update-employment-type.dto';
+import { UpdateRoleErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-role/update-role-error-response.dto';
+import { UpdateRoleDto } from '@/infrastructure/controllers/workspace/dto/update-role/update-role.dto';
+import { UpdateWorkspaceMemberErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-workspace-member/update-workspace-member-error-response.dto';
+import { UpdateWorkspaceMemberDto } from '@/infrastructure/controllers/workspace/dto/update-workspace-member/update-workspace-member.dto';
+import { UpdateWorkspaceErrorResponseDto } from '@/infrastructure/controllers/workspace/dto/update-workspace/update-workspace-error-response.dto';
+import { UpdateWorkspaceDto } from '@/infrastructure/controllers/workspace/dto/update-workspace/update-workspace.dto';
+import { IWorkspaceController } from '@/infrastructure/controllers/workspace/workspace.controller.interface';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { CreateDepartmentUseCase } from '@/usecases/department/create-department/create-department.usecase';
+import { DeleteDepartmentUseCase } from '@/usecases/department/delete-department/delete-department.usecase';
+import { GetDepartmentsUseCase } from '@/usecases/department/get-departments/get-departments.usecase';
+import { UpdateDepartmentUseCase } from '@/usecases/department/update-department/update-department.usecase';
+import { CreateEmploymentTypeUseCase } from '@/usecases/employment-type/create-employment-type/create-employment-type.usecase';
+import { DeleteEmploymentTypeUseCase } from '@/usecases/employment-type/delete-employment-type/delete-employment-type.usecase';
+import { GetEmploymentTypesUseCase } from '@/usecases/employment-type/get-employment-types/get-employment-types.usecase';
+import { UpdateEmploymentTypeUseCase } from '@/usecases/employment-type/update-employment-type/update-employment-type.usecase';
+import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
+import { DeleteRoleUseCase } from '@/usecases/role/delete-role/delete-role.usecase';
+import { GetRolesUseCase } from '@/usecases/role/get-roles/get-roles.usecase';
+import { UpdateRoleUseCase } from '@/usecases/role/update-role/update-role.usecase';
+import { CreateWorkspaceUseCase } from '@/usecases/workspace/create-workspace/create-workspace.usecase';
+import { DeleteWorkspaceMemberUseCase } from '@/usecases/workspace/delete-workspace-member/delete-workspace-member.usecase';
+import { DeleteWorkspaceUseCase } from '@/usecases/workspace/delete-workspace/delete-workspace.usecase';
+import { GetWorkspaceMembersUseCase } from '@/usecases/workspace/get-workspace-members/get-workspace-members.usecase';
+import { GetWorkspacesUseCase } from '@/usecases/workspace/get-workspaces/get-workspaces.usecase';
+import { InviteWorkspaceMemberUseCase } from '@/usecases/workspace/invite-workspace-member/invite-workspace-member.usecase';
+import { UpdateWorkspaceMemberUseCase } from '@/usecases/workspace/update-workspace-member/update-workspace-member.usecase';
+import { UpdateWorkspaceUseCase } from '@/usecases/workspace/update-workspace/update-workspace.usecase';
 
 @ApiTags('Workspace')
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
-export class WorkspaceController {
+export class WorkspaceController implements IWorkspaceController {
   constructor(
     @Inject(UsecasesProxyModule.CREATE_WORKSPACE_PROXY)
     private readonly createWorkspaceUseCase: CreateWorkspaceUseCase,
@@ -90,6 +104,10 @@ export class WorkspaceController {
     private readonly deleteRoleUseCase: DeleteRoleUseCase,
     @Inject(UsecasesProxyModule.GET_WORKSPACE_MEMBERS_PROXY)
     private readonly getWorkspaceMembersUseCase: GetWorkspaceMembersUseCase,
+    @Inject(UsecasesProxyModule.UPDATE_WORKSPACE_MEMBER_PROXY)
+    private readonly updateWorkspaceMemberUseCase: UpdateWorkspaceMemberUseCase,
+    @Inject(UsecasesProxyModule.DELETE_WORKSPACE_MEMBER_PROXY)
+    private readonly deleteWorkspaceMemberUseCase: DeleteWorkspaceMemberUseCase,
     @Inject(UsecasesProxyModule.CREATE_DEPARTMENT_PROXY)
     private readonly createDepartmentUseCase: CreateDepartmentUseCase,
     @Inject(UsecasesProxyModule.GET_DEPARTMENTS_PROXY)
@@ -116,7 +134,7 @@ export class WorkspaceController {
     summary: 'Create a new workspace',
     responseType: WorkspaceResponseDto,
     responseDesc: 'Workspace created successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: CreateWorkspaceErrorResponseDto,
     isProtected: true,
   })
   @Post()
@@ -127,13 +145,13 @@ export class WorkspaceController {
     const workspace = await this.createWorkspaceUseCase.execute(
       dto.name,
       req.user.id,
-      dto.logoUrl,
+      dto.logoPublicId,
     );
     return {
       id: workspace.id ?? '',
       name: workspace.name,
       ownerId: workspace.ownerId,
-      logoUrl: workspace.logoUrl,
+      logoPublicId: workspace.logoPublicId,
       createdAt: workspace.createdAt ?? new Date(),
       updatedAt: workspace.updatedAt ?? new Date(),
     };
@@ -171,7 +189,7 @@ export class WorkspaceController {
         id: w.id ?? '',
         name: w.name,
         ownerId: w.ownerId,
-        logoUrl: w.logoUrl,
+        logoPublicId: w.logoPublicId,
         createdAt: w.createdAt ?? new Date(),
         updatedAt: w.updatedAt ?? new Date(),
       })),
@@ -186,7 +204,8 @@ export class WorkspaceController {
     summary: 'Delete a workspace',
     responseType: String, // Or any default type if Void is not supported
     responseDesc: 'Workspace deleted successfully',
-    badRequestType: FcmErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   @Delete(':id')
@@ -213,7 +232,9 @@ export class WorkspaceController {
     summary: 'Update a workspace',
     responseType: WorkspaceResponseDto,
     responseDesc: 'Workspace updated successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: UpdateWorkspaceErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async updateWorkspace(
@@ -225,7 +246,7 @@ export class WorkspaceController {
       id: workspace.id ?? '',
       name: workspace.name,
       ownerId: workspace.ownerId,
-      logoUrl: workspace.logoUrl,
+      logoPublicId: workspace.logoPublicId,
       createdAt: workspace.createdAt ?? new Date(),
       updatedAt: workspace.updatedAt ?? new Date(),
     };
@@ -239,7 +260,7 @@ export class WorkspaceController {
     summary: 'Invite a new member to the workspace',
     responseType: WorkspaceMemberResponseDto,
     responseDesc: 'Member invited successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: InviteWorkspaceMemberErrorResponseDto,
     isProtected: true,
   })
   @Post(':id/members/invite')
@@ -258,6 +279,14 @@ export class WorkspaceController {
       req.user.id,
       dto.email,
       dto.roleId,
+      dto.username,
+      dto.phone,
+      dto.location,
+      dto.jobTitle,
+      dto.departmentId,
+      dto.employmentTypeId,
+      dto.skills,
+      dto.personalNote,
     );
 
     return {
@@ -286,7 +315,7 @@ export class WorkspaceController {
     summary: 'Create a role in the workspace',
     responseType: RoleResponseDto,
     responseDesc: 'Role created successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: CreateRoleErrorResponseDto,
     isProtected: true,
   })
   async createRole(
@@ -319,6 +348,11 @@ export class WorkspaceController {
   // Retrieves a paginated list of all roles within the workspace.
   // ===========================================================================
   @Get(':id/roles')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['role:read'],
+  })
   @AuthEndpoint({
     summary: 'Get all roles in the workspace',
     responseType: RoleResponseDto,
@@ -371,7 +405,7 @@ export class WorkspaceController {
     summary: 'Update a role in the workspace',
     responseType: RoleResponseDto,
     responseDesc: 'Role updated successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: UpdateRoleErrorResponseDto,
     isProtected: true,
   })
   async updateRole(
@@ -412,7 +446,7 @@ export class WorkspaceController {
     summary: 'Delete a role from the workspace',
     responseType: String,
     responseDesc: 'Role deleted successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: RoleNotFoundErrorResponseDto,
     isProtected: true,
   })
   async deleteRole(
@@ -428,6 +462,11 @@ export class WorkspaceController {
   // Retrieves a paginated list of all members in the workspace.
   // ===========================================================================
   @Get(':id/members')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['member:read'],
+  })
   @AuthEndpoint({
     summary: 'Get all members in the workspace',
     responseType: WorkspaceMemberResponseDto,
@@ -449,6 +488,9 @@ export class WorkspaceController {
       page,
       limit,
       query.search,
+      query.roleId,
+      query.departmentId,
+      query.employmentTypeId,
     );
   }
   // ===========================================================================
@@ -465,7 +507,7 @@ export class WorkspaceController {
     summary: 'Create a new department in the workspace',
     responseType: DepartmentResponseDto,
     responseDesc: 'Department created successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: CreateDepartmentErrorResponseDto,
     isProtected: true,
   })
   async createDepartment(
@@ -489,7 +531,7 @@ export class WorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: [], // Assuming all members can view departments, or restrict to specific permissions if needed.
+    permissions: ['department:read'],
   })
   @AuthEndpoint({
     summary: 'Get all departments in the workspace',
@@ -523,7 +565,7 @@ export class WorkspaceController {
     summary: 'Update a department in the workspace',
     responseType: DepartmentResponseDto,
     responseDesc: 'Department updated successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: UpdateDepartmentErrorResponseDto,
     isProtected: true,
   })
   async updateDepartment(
@@ -554,7 +596,7 @@ export class WorkspaceController {
     summary: 'Delete a department from the workspace',
     responseType: String,
     responseDesc: 'Department deleted successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: DepartmentNotFoundErrorResponseDto,
     isProtected: true,
   })
   async deleteDepartment(
@@ -579,7 +621,7 @@ export class WorkspaceController {
     summary: 'Create a new employment type in the workspace',
     responseType: EmploymentTypeResponseDto,
     responseDesc: 'Employment type created successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: CreateEmploymentTypeErrorResponseDto,
     isProtected: true,
   })
   async createEmploymentType(
@@ -603,7 +645,7 @@ export class WorkspaceController {
   @RequirePermissions({
     scope: ResourceScope.WORKSPACE,
     paramKey: 'id',
-    permissions: [],
+    permissions: ['employmentType:read'],
   })
   @AuthEndpoint({
     summary: 'Get all employment types in the workspace',
@@ -637,7 +679,9 @@ export class WorkspaceController {
     summary: 'Update an employment type',
     responseType: EmploymentTypeResponseDto,
     responseDesc: 'Employment type updated successfully',
-    badRequestType: FcmErrorResponseDto,
+    badRequestType: UpdateEmploymentTypeErrorResponseDto,
+    notFoundType: EmploymentTypeNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async updateEmploymentType(
@@ -666,7 +710,11 @@ export class WorkspaceController {
   })
   @AuthEndpoint({
     summary: 'Delete an employment type',
+    responseType: String,
     responseDesc: 'Employment type deleted successfully',
+    notFoundType: EmploymentTypeNotFoundErrorResponseDto,
+    conflictType: ConflictErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
     isProtected: true,
   })
   async deleteEmploymentType(
@@ -675,5 +723,123 @@ export class WorkspaceController {
     @Param('employmentTypeId') employmentTypeId: string,
   ): Promise<void> {
     await this.deleteEmploymentTypeUseCase.execute(employmentTypeId);
+  }
+
+  // ===========================================================================
+  // [PUT] /workspaces/:id/members/me/status
+  // Accept/Reject Invitation
+  // ===========================================================================
+  @Put(':id/members/me/status')
+  @ApiOperation({ summary: 'Accept or reject workspace invitation' })
+  @ApiResponse({
+    status: 200,
+    description: 'Invitation status updated',
+  })
+  async updateMyStatus(
+    @Request() req: RequestWithUser,
+    @Param('id') workspaceId: string,
+    @Body() dto: { status: 'active' | 'rejected' },
+  ): Promise<{ status: string; message: string } | WorkspaceMemberResponseDto> {
+    if (dto.status === 'rejected') {
+      await this.deleteWorkspaceMemberUseCase.execute(workspaceId, req.user.id);
+      return { status: 'success', message: 'workspace.message.REJECTED' };
+    }
+    const member = await this.updateWorkspaceMemberUseCase.execute(
+      workspaceId,
+      req.user.id,
+      { status: dto.status },
+    );
+    return {
+      id: member.id ?? '',
+      workspaceId: member.workspaceId,
+      userId: member.userId,
+      roleId: member.roleId,
+      username: member.username ?? '',
+      email: '',
+      roleName: '',
+      phone: member.phone,
+      location: member.location,
+      jobTitle: member.jobTitle,
+      departmentId: member.departmentId,
+      employmentTypeId: member.employmentTypeId,
+      skills: member.skills,
+      personalNote: member.personalNote,
+      status: member.status,
+      createdAt: member.createdAt ?? new Date(),
+    };
+  }
+
+  // ===========================================================================
+  // [PUT] /workspaces/:id/members/:userId
+  // Update a workspace member
+  // ===========================================================================
+  @Put(':id/members/:userId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:update'],
+  })
+  @AuthEndpoint({
+    summary: 'Update a workspace member',
+    responseType: WorkspaceMemberResponseDto,
+    responseDesc: 'Workspace member successfully updated',
+    badRequestType: UpdateWorkspaceMemberErrorResponseDto,
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
+    isProtected: true,
+  })
+  async updateWorkspaceMember(
+    @Param('id') workspaceId: string,
+    @Param('userId') userId: string,
+    @Body() dto: UpdateWorkspaceMemberDto,
+  ): Promise<WorkspaceMemberResponseDto> {
+    const member = await this.updateWorkspaceMemberUseCase.execute(
+      workspaceId,
+      userId,
+      dto,
+    );
+    return {
+      id: member.id ?? '',
+      workspaceId: member.workspaceId,
+      userId: member.userId,
+      roleId: member.roleId,
+      username: member.username ?? '',
+      email: '',
+      roleName: '',
+      phone: member.phone,
+      location: member.location,
+      jobTitle: member.jobTitle,
+      departmentId: member.departmentId,
+      employmentTypeId: member.employmentTypeId,
+      skills: member.skills,
+      personalNote: member.personalNote,
+      status: member.status,
+      createdAt: member.createdAt ?? new Date(),
+    };
+  }
+
+  // ===========================================================================
+  // [DELETE] /workspaces/:id/members/:userId
+  // Remove a workspace member
+  // ===========================================================================
+  @Delete(':id/members/:userId')
+  @RequirePermissions({
+    scope: ResourceScope.WORKSPACE,
+    paramKey: 'id',
+    permissions: ['workspace:delete'],
+  })
+  @AuthEndpoint({
+    summary: 'Remove a workspace member',
+    responseDesc: 'Workspace member successfully removed',
+    notFoundType: WorkspaceNotFoundErrorResponseDto,
+    forbiddenType: ForbiddenErrorResponseDto,
+    isProtected: true,
+  })
+  async removeWorkspaceMember(
+    @Param('id') workspaceId: string,
+    @Param('userId') userId: string,
+  ): Promise<{ status: string; message: string }> {
+    await this.deleteWorkspaceMemberUseCase.execute(workspaceId, userId);
+    return { status: 'success', message: 'workspace.message.MEMBER_REMOVED' };
   }
 }

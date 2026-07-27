@@ -1,17 +1,19 @@
-import { Injectable } from '@nestjs/common';
 import {
-  v2 as cloudinary,
-  UploadApiResponse,
   UploadApiErrorResponse,
+  UploadApiResponse,
+  v2 as cloudinary,
 } from 'cloudinary';
 import * as streamifier from 'streamifier';
+
+import { Injectable } from '@nestjs/common';
+
 import { UploadConstants } from '@/domain/constants/upload.constants';
-import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 import {
   IFile,
   IUploadResponse,
   IUploadService,
 } from '@/domain/services/upload.interface';
+import { EnvironmentConfigService } from '@/infrastructure/config/environment-config/environment-config.service';
 
 @Injectable()
 export class CloudinaryService implements IUploadService {
@@ -26,16 +28,26 @@ export class CloudinaryService implements IUploadService {
   async uploadImage(file: IFile, folder?: string): Promise<IUploadResponse> {
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
-        { folder: folder ?? UploadConstants.DEFAULT_FOLDER },
+        {
+          folder: folder ?? UploadConstants.DEFAULT_FOLDER,
+          resource_type: 'auto',
+        },
         (
           error: UploadApiErrorResponse | undefined,
           result: UploadApiResponse | undefined,
         ) => {
           if (error) {
-            return reject(new Error(error.message));
+            console.error('[Cloudinary SDK Error]:', error);
+            return reject(
+              new Error(
+                `Cloudinary Error (${error.http_code ?? 400}): ${error.message}`,
+              ),
+            );
           }
           if (!result) {
-            return reject(new Error('Upload result is undefined'));
+            return reject(
+              new Error('Upload result is undefined from Cloudinary'),
+            );
           }
           resolve({
             publicId: result.public_id,

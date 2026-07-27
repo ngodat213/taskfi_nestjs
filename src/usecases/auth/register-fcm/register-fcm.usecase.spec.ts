@@ -1,7 +1,7 @@
-import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { RegisterFcmUseCases } from '@/usecases/auth/register-fcm/register-fcm.usecase';
 
 describe('RegisterFcmUseCases', () => {
   let useCase: RegisterFcmUseCases;

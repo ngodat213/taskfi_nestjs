@@ -1,6 +1,6 @@
-import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
-import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
 import { Group } from '@/domain/model/group';
+import { IGroupRepository } from '@/domain/repositories/groupRepository.interface';
+import { GetGroupUseCase } from '@/usecases/group/get-group/get-group.usecase';
 
 describe('GetGroupUseCase', () => {
   let useCase: GetGroupUseCase;

@@ -1,5 +1,6 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 export type WorkspaceConfigDocument = HydratedDocument<WorkspaceConfigEntity>;
 
@@ -39,6 +40,9 @@ export class WorkspaceConfigEntity {
 
   @Prop({ type: [IssueTypeConfig], default: [] })
   issue_types?: IssueTypeConfig[];
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const WorkspaceConfigSchema = SchemaFactory.createForClass(

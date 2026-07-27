@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { BcryptService } from '@/infrastructure/services/bcrypt.service';
 
 @Module({

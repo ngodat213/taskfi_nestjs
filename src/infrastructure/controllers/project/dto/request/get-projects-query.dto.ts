@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsNumber, Max } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString, Max } from 'class-validator';
+
+import { ApiProperty } from '@nestjs/swagger';
 
 export class GetProjectsQueryDto {
   @ApiProperty({ required: false, type: Number, default: 1 })

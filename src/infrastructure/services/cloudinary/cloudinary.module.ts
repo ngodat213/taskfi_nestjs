@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudinary.service';
+
 import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
+import { CloudinaryService } from '@/infrastructure/services/cloudinary/cloudinary.service';
 
 @Module({
   imports: [EnvironmentConfigModule],

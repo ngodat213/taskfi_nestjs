@@ -1,11 +1,33 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
-  IsOptional,
-  IsString,
-  IsNumber,
   IsArray,
   IsDateString,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { IssuePriority, IssueStatus, IssueType } from '@/domain/model/issue';
+import { CreateIssueLinkDto } from '@/infrastructure/controllers/issue/dto/request/create-issue-link.dto';
+
+export class AttachmentDto {
+  @ApiProperty()
+  @IsString()
+  uploaderId!: string;
+
+  @ApiProperty()
+  @IsString()
+  fileUrl!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  fileSize?: number;
+}
 
 export class UpdateIssueDto {
   @ApiPropertyOptional()
@@ -15,11 +37,11 @@ export class UpdateIssueDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  type?: string;
+  type?: IssueType;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  status?: string;
+  status?: IssueStatus;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -31,11 +53,12 @@ export class UpdateIssueDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  priority?: string;
+  priority?: IssuePriority;
   @ApiPropertyOptional()
   @IsOptional()
+  @ValidateIf((object, value) => value !== null)
   @IsString()
-  parentId?: string;
+  parentId?: string | null;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -60,12 +83,16 @@ export class UpdateIssueDto {
   @IsOptional()
   @IsDateString()
   dueDate?: Date;
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ type: [CreateIssueLinkDto] })
   @IsOptional()
   @IsArray()
-  links?: unknown[];
-  @ApiPropertyOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CreateIssueLinkDto)
+  links?: CreateIssueLinkDto[];
+  @ApiPropertyOptional({ type: [AttachmentDto] })
   @IsOptional()
   @IsArray()
-  attachments?: unknown[];
+  @ValidateNested({ each: true })
+  @Type(() => AttachmentDto)
+  attachments?: AttachmentDto[];
 }

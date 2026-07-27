@@ -1,5 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
+
+import { ApiProperty } from '@nestjs/swagger';
 
 export class ProjectResponseDto {
   @ApiProperty({ example: 'proj-123' })
@@ -17,6 +18,10 @@ export class ProjectResponseDto {
   name!: string;
   @ApiProperty({ example: 'SOFTWARE', required: false })
   projectType?: string;
+  @ApiProperty({ example: 'This is a description', required: false })
+  description?: string;
+  @ApiProperty({ example: 'https://example.com/logo.png', required: false })
+  logoPublicId?: string;
   @ApiProperty({ example: 'user-123', required: false })
   leadId?: string;
   @ApiProperty()

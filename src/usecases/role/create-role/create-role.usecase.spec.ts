@@ -1,11 +1,11 @@
-import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
-import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
-import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
-import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Role } from '@/domain/model/role';
 import { Workspace } from '@/domain/model/workspace';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
+import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { IWorkspaceRepository } from '@/domain/repositories/workspaceRepository.interface';
+import { CreateRoleUseCase } from '@/usecases/role/create-role/create-role.usecase';
 
 describe('CreateRoleUseCase', () => {
   let useCase: CreateRoleUseCase;

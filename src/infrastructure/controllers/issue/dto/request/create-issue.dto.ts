@@ -1,26 +1,29 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsNumber,
   IsArray,
   IsDateString,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
 } from 'class-validator';
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { IssuePriority, IssueStatus, IssueType } from '@/domain/model/issue';
 
 export class CreateIssueDto {
   @ApiProperty({ example: 'Fix login bug' })
   @IsNotEmpty()
   @IsString()
   summary!: string;
-  @ApiProperty({ example: 'Bug' })
+  @ApiProperty({ example: 'BUG' })
   @IsNotEmpty()
   @IsString()
-  type!: string;
-  @ApiProperty({ example: 'To Do' })
+  type!: IssueType;
+  @ApiProperty({ example: 'TODO' })
   @IsNotEmpty()
   @IsString()
-  status!: string;
+  status!: IssueStatus;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -32,7 +35,7 @@ export class CreateIssueDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  priority?: string;
+  priority?: IssuePriority;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

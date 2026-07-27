@@ -1,11 +1,14 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from '@/app.module';
-import { Logger } from '@nestjs/common';
-import { TransformInterceptor } from '@/common/interceptors/transform.interceptor';
-import { ResponseSanitizerInterceptor } from '@/common/interceptors/response-sanitizer.interceptor';
-import { AllExceptionsFilter } from '@/common/filters/all-exceptions.filter';
 import { I18nValidationExceptionFilter, I18nValidationPipe } from 'nestjs-i18n';
-import { SwaggerModule, DocumentBuilder, OpenAPIObject } from '@nestjs/swagger';
+
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+
+import { AppModule } from '@/app.module';
+import { AllExceptionsFilter } from '@/common/filters/all-exceptions.filter';
+import { LoggingInterceptor } from '@/common/interceptors/logging.interceptor';
+import { ResponseSanitizerInterceptor } from '@/common/interceptors/response-sanitizer.interceptor';
+import { TransformInterceptor } from '@/common/interceptors/transform.interceptor';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -32,6 +35,7 @@ async function bootstrap(): Promise<void> {
   );
 
   app.useGlobalInterceptors(
+    new LoggingInterceptor(),
     new ResponseSanitizerInterceptor(),
     new TransformInterceptor(),
   );

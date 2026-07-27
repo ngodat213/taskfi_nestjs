@@ -1,10 +1,18 @@
+export type NotificationType =
+  | 'ISSUE_CREATED'
+  | 'ISSUE_ASSIGNED'
+  | 'ISSUE_STATUS_UPDATED'
+  | 'COMMENT_ADDED'
+  | 'RETRO_INVITE'
+  | (string & {});
+
 export class Notification {
   id?: string;
   userId!: string;
-  type!: string; // e.g. 'ISSUE_CREATED', 'ISSUE_ASSIGNED', 'ISSUE_STATUS_UPDATED'
+  type!: NotificationType;
   title!: string;
   message!: string;
-  referenceId?: string; // e.g. Issue ID
+  referenceId?: string;
   isRead!: boolean;
   createdAt?: Date;
   updatedAt?: Date;

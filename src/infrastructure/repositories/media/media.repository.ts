@@ -1,6 +1,8 @@
+import { Model } from 'mongoose';
+
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+
 import { Media } from '@/domain/model/media';
 import { IMediaRepository } from '@/domain/repositories/mediaRepository.interface';
 import {
@@ -52,11 +54,11 @@ export class MediaRepository implements IMediaRepository {
     return this.toDomain(saved);
   }
 
-  async updateStatusByUrl(
-    url: string,
+  async updateStatusByPublicId(
+    publicId: string,
     status: 'PENDING' | 'USED',
   ): Promise<void> {
-    await this.mediaModel.updateOne({ url }, { status }).exec();
+    await this.mediaModel.updateOne({ publicId }, { status }).exec();
   }
 
   async findPendingBeforeDate(date: Date): Promise<Media[]> {

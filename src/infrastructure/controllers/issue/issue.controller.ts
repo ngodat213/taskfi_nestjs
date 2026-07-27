@@ -1,3 +1,5 @@
+import { IsNotEmpty, IsString } from 'class-validator';
+
 import {
   Body,
   Controller,
@@ -12,33 +14,41 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
+import { PaginationDto } from '@/common/dto/pagination.dto';
+import { AuditLog } from '@/domain/model/audit-log';
+import { Comment } from '@/domain/model/comment';
+import { Issue } from '@/domain/model/issue';
 import { AuthEndpoint } from '@/infrastructure/common/decorators/auth-swagger.decorator';
+import {
+  RequirePermissions,
+  ResourceScope,
+} from '@/infrastructure/common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
+import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/response/error/fcm-error-response.dto';
-import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
+import { CreateIssueLinkDto } from '@/infrastructure/controllers/issue/dto/request/create-issue-link.dto';
 import { CreateIssueDto } from '@/infrastructure/controllers/issue/dto/request/create-issue.dto';
+import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
+import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
 import { UpdateIssueDto } from '@/infrastructure/controllers/issue/dto/request/update-issue.dto';
 import { IssueResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-response.dto';
-import { GetIssuesQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issues-query.dto';
-import { GetIssueStatsQueryDto } from '@/infrastructure/controllers/issue/dto/request/get-issue-stats-query.dto';
 import { IssueStatsResponseDto } from '@/infrastructure/controllers/issue/dto/response/issue-stats-response.dto';
-import { PaginationDto } from '@/common/dto/pagination.dto';
+import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
 import { CreateIssueUseCase } from '@/usecases/issue/create-issue/create-issue.usecase';
-import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
+import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
+import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
+import { GetIssueChildrenUseCase } from '@/usecases/issue/get-issue-children/get-issue-children.usecase';
 import { GetIssueStatsUseCase } from '@/usecases/issue/get-issue-stats/get-issue-stats.usecase';
 import { GetIssueUseCase } from '@/usecases/issue/get-issue/get-issue.usecase';
+import { GetIssuesUseCase } from '@/usecases/issue/get-issues/get-issues.usecase';
+import { LinkIssueUseCase } from '@/usecases/issue/link-issue/link-issue.usecase';
+import { UnlinkIssueUseCase } from '@/usecases/issue/unlink-issue/unlink-issue.usecase';
 import { UpdateIssueUseCase } from '@/usecases/issue/update-issue/update-issue.usecase';
-import { DeleteIssueUseCase } from '@/usecases/issue/delete-issue/delete-issue.usecase';
-import { AddCommentUseCases } from '@/usecases/issue/add-comment/add-comment.usecase';
-import { GetCommentsUseCases } from '@/usecases/issue/get-comments/get-comments.usecase';
-import { GetActivitiesUseCases } from '@/usecases/issue/get-activities/get-activities.usecase';
-import { Issue } from '@/domain/model/issue';
-import { Comment } from '@/domain/model/comment';
-import { AuditLog } from '@/domain/model/audit-log';
-import { IsNotEmpty, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class AddCommentDto {
   @ApiProperty({ description: 'Comment body' })
@@ -46,12 +56,6 @@ export class AddCommentDto {
   @IsString()
   body!: string;
 }
-
-import {
-  RequirePermissions,
-  ResourceScope,
-} from '@/infrastructure/common/decorators/permissions.decorator';
-import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 
 @ApiTags('Issue')
 @Controller()
@@ -66,10 +70,16 @@ export class IssueController {
     private readonly getIssueStatsUseCase: GetIssueStatsUseCase,
     @Inject(UsecasesProxyModule.GET_ISSUE_PROXY)
     private readonly getIssueUseCase: GetIssueUseCase,
+    @Inject(UsecasesProxyModule.GET_ISSUE_CHILDREN_PROXY)
+    private readonly getIssueChildrenUseCase: GetIssueChildrenUseCase,
     @Inject(UsecasesProxyModule.UPDATE_ISSUE_PROXY)
     private readonly updateIssueUseCase: UpdateIssueUseCase,
     @Inject(UsecasesProxyModule.DELETE_ISSUE_PROXY)
     private readonly deleteIssueUseCase: DeleteIssueUseCase,
+    @Inject(UsecasesProxyModule.LINK_ISSUE_PROXY)
+    private readonly linkIssueUseCase: LinkIssueUseCase,
+    @Inject(UsecasesProxyModule.UNLINK_ISSUE_PROXY)
+    private readonly unlinkIssueUseCase: UnlinkIssueUseCase,
     @Inject(UsecasesProxyModule.ADD_COMMENT_PROXY)
     private readonly addCommentUseCase: AddCommentUseCases,
     @Inject(UsecasesProxyModule.GET_COMMENTS_PROXY)
@@ -162,6 +172,8 @@ export class IssueController {
       type: query.type,
       status: query.status,
       priority: query.priority,
+      hasParent: query.hasParent,
+      childType: query.childType,
     };
 
     const paginatedIssues = await this.getIssuesUseCase.execute(
@@ -227,6 +239,26 @@ export class IssueController {
   }
 
   // ===========================================================================
+  // [GET] /projects/:projectId/issues/:issueId/children
+  // Retrieves the children (subtasks) of a specific issue.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Get children of an issue',
+    responseType: [IssueResponseDto],
+    responseDesc: 'Children retrieved successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Get('projects/:projectId/issues/:issueId/children')
+  async getIssueChildren(
+    @Param('issueId') issueId: string,
+    @Request() _req: RequestWithUser,
+  ): Promise<IssueResponseDto[]> {
+    const children = await this.getIssueChildrenUseCase.execute(issueId);
+    return children.map((child) => this.mapIssueToDto(child));
+  }
+
+  // ===========================================================================
   // [PUT] /projects/:projectId/issues/:issueId
   // Updates the details of a specific issue.
   // ===========================================================================
@@ -277,6 +309,67 @@ export class IssueController {
     @Request() req: RequestWithUser,
   ): Promise<void> {
     await this.deleteIssueUseCase.execute(issueId, req.user.id);
+  }
+
+  // ===========================================================================
+  // [POST] /issues/:issueId/links
+  // Adds a bidirectional link to another issue.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Link issue to another issue bidirectionally',
+    responseType: IssueResponseDto,
+    responseDesc: 'Issue linked successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Post('issues/:issueId/links')
+  @RequirePermissions({
+    scope: ResourceScope.ISSUE,
+    paramKey: 'issueId',
+    permissions: ['task:update'],
+  })
+  async linkIssue(
+    @Param('issueId') issueId: string,
+    @Body() dto: CreateIssueLinkDto,
+    @Request() req: RequestWithUser,
+  ): Promise<IssueResponseDto> {
+    const updated = await this.linkIssueUseCase.execute(
+      issueId,
+      dto.targetIssueId,
+      dto.type,
+      req.user.id,
+    );
+    return this.mapIssueToDto(updated);
+  }
+
+  // ===========================================================================
+  // [DELETE] /issues/:issueId/links/:targetIssueId
+  // Removes a bidirectional link between two issues.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Remove bidirectional link between issues',
+    responseType: IssueResponseDto,
+    responseDesc: 'Issue unlinked successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Delete('issues/:issueId/links/:targetIssueId')
+  @RequirePermissions({
+    scope: ResourceScope.ISSUE,
+    paramKey: 'issueId',
+    permissions: ['task:update'],
+  })
+  async unlinkIssue(
+    @Param('issueId') issueId: string,
+    @Param('targetIssueId') targetIssueId: string,
+    @Request() req: RequestWithUser,
+  ): Promise<IssueResponseDto> {
+    const updated = await this.unlinkIssueUseCase.execute(
+      issueId,
+      targetIssueId,
+      req.user.id,
+    );
+    return this.mapIssueToDto(updated);
   }
 
   // --- COMMENTS & ACTIVITIES ---

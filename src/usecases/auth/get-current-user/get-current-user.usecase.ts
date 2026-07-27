@@ -1,6 +1,6 @@
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 
 export class GetCurrentUserUseCases {
   constructor(

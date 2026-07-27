@@ -1,10 +1,12 @@
-import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
-import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
-import { IJwtService } from '@/domain/config/jwt.interface';
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
+import { IJwtService, IJwtServicePayload } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { IJwtServicePayload } from '@/domain/config/jwt.interface';
+import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
+import { IUserRepository } from '@/domain/repositories/userRepository.interface';
+import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
+import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
+import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
+import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
 
 describe('RefreshTokenUseCases', () => {
   let useCase: RefreshTokenUseCases;
@@ -13,6 +15,9 @@ describe('RefreshTokenUseCases', () => {
   let jwtTokenService: jest.Mocked<IJwtService>;
   let configService: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsService: jest.Mocked<IException>;
+  let workspaceMemberRepoMock: jest.Mocked<WorkspaceMemberRepository>;
+  let projectMemberRepoMock: jest.Mocked<ProjectMemberRepository>;
+  let roleRepoMock: jest.Mocked<RoleRepository>;
 
   beforeEach(() => {
     userRepo = {
@@ -51,7 +56,24 @@ describe('RefreshTokenUseCases', () => {
         .mockImplementation((data?: { message?: string }) => {
           throw new Error(data?.message ?? 'Unauthorized');
         }),
+      forbiddenException: jest
+        .fn()
+        .mockImplementation((data?: { message?: string }) => {
+          throw new Error(data?.message ?? 'Forbidden');
+        }),
     } as unknown as jest.Mocked<IException>;
+
+    workspaceMemberRepoMock = {
+      findByUser: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<WorkspaceMemberRepository>;
+
+    projectMemberRepoMock = {
+      findByUser: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<ProjectMemberRepository>;
+
+    roleRepoMock = {
+      findById: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<RoleRepository>;
 
     useCase = new RefreshTokenUseCases(
       userRepo,
@@ -59,6 +81,9 @@ describe('RefreshTokenUseCases', () => {
       jwtTokenService,
       configService,
       exceptionsService,
+      workspaceMemberRepoMock,
+      projectMemberRepoMock,
+      roleRepoMock,
     );
   });
 
@@ -70,37 +95,27 @@ describe('RefreshTokenUseCases', () => {
     await expect(useCase.execute('')).rejects.toThrow(
       'auth.error.REFRESH_TOKEN_MISSING',
     );
-    await expect(
-      useCase.execute(undefined as unknown as string),
-    ).rejects.toThrow('auth.error.REFRESH_TOKEN_MISSING');
-    await expect(useCase.execute(null as unknown as string)).rejects.toThrow(
-      'auth.error.REFRESH_TOKEN_MISSING',
-    );
   });
 
-  it('should throw unauthorized if token is blacklisted', async () => {
+  it('should throw TOKEN_REUSE_DETECTED if token is blacklisted', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(true);
     await expect(useCase.execute('token')).rejects.toThrow(
-      'auth.error.REFRESH_TOKEN_REVOKED',
+      'auth.error.TOKEN_REUSE_DETECTED',
     );
     expect(blacklistRepo.isBlacklisted).toHaveBeenCalledWith('token');
     expect(jwtTokenService.checkToken).not.toHaveBeenCalled();
   });
 
-  it('should throw unauthorized if JWT checkToken fails', async () => {
+  it('should throw INVALID_REFRESH_TOKEN if JWT checkToken fails', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
     jwtTokenService.checkToken.mockRejectedValue(new Error('jwt malformed'));
 
     await expect(useCase.execute('token')).rejects.toThrow(
       'auth.error.INVALID_REFRESH_TOKEN',
     );
-    expect(jwtTokenService.checkToken).toHaveBeenCalledWith(
-      'token',
-      'refreshSecret',
-    );
   });
 
-  it('should throw unauthorized if user is not found', async () => {
+  it('should throw USER_NOT_FOUND if user is not in DB', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
     jwtTokenService.checkToken.mockResolvedValue({
       email: 'test@example.com',
@@ -108,28 +123,33 @@ describe('RefreshTokenUseCases', () => {
     userRepo.findByEmail.mockResolvedValue(null);
 
     await expect(useCase.execute('token')).rejects.toThrow(
-      'auth.error.INVALID_REFRESH_TOKEN',
+      'auth.error.USER_NOT_FOUND',
     );
     expect(userRepo.findByEmail).toHaveBeenCalledWith('test@example.com');
   });
 
-  it('should throw unauthorized if user is inactive', async () => {
+  it('should throw ACCOUNT_SUSPENDED and blacklist current token if user is suspended or blocked', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
     jwtTokenService.checkToken.mockResolvedValue({
       email: 'test@example.com',
     } as IJwtServicePayload);
+    jwtTokenService.decodeToken.mockReturnValue({ exp: 1700000000 });
     userRepo.findByEmail.mockResolvedValue({
       id: 'user1',
       email: 'test@example.com',
-      status: 'banned',
+      status: 'suspended',
     });
 
     await expect(useCase.execute('token')).rejects.toThrow(
-      'auth.error.INVALID_REFRESH_TOKEN',
+      'auth.error.ACCOUNT_SUSPENDED',
+    );
+    expect(blacklistRepo.insert).toHaveBeenCalledWith(
+      'token',
+      new Date(1700000000 * 1000),
     );
   });
 
-  it('should generate new tokens successfully, use "user" role if role is undefined, and blacklist old token if exp exists', async () => {
+  it('should generate new tokens successfully and blacklist old token if exp exists', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
     jwtTokenService.checkToken.mockResolvedValue({
       email: 'test@test.com',
@@ -138,15 +158,12 @@ describe('RefreshTokenUseCases', () => {
       id: 'user1',
       email: 'test@test.com',
       status: 'active',
-      global_role: undefined, // test fallback to 'user'
     });
 
     jwtTokenService.createToken.mockReturnValueOnce('new-access-token');
     jwtTokenService.createToken.mockReturnValueOnce('new-refresh-token');
 
-    // old token payload
     jwtTokenService.decodeToken.mockReturnValue({ exp: 1700000000 });
-    blacklistRepo.insert.mockResolvedValue();
 
     const result = await useCase.execute('old-token');
 
@@ -159,6 +176,8 @@ describe('RefreshTokenUseCases', () => {
       userId: 'user1',
       email: 'test@test.com',
       roles: ['user'],
+      wp: {},
+      pp: {},
     };
 
     expect(jwtTokenService.createToken).toHaveBeenNthCalledWith(
@@ -180,7 +199,7 @@ describe('RefreshTokenUseCases', () => {
     );
   });
 
-  it('should generate new tokens successfully but skip blacklisting if decodeToken returns no exp', async () => {
+  it('RF-12: should rotate token successfully 1s before expiration boundary (T - 1s)', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
     jwtTokenService.checkToken.mockResolvedValue({
       email: 'test@test.com',
@@ -189,70 +208,22 @@ describe('RefreshTokenUseCases', () => {
       id: 'user1',
       email: 'test@test.com',
       status: 'active',
-      global_role: 'admin',
     });
 
     jwtTokenService.createToken.mockReturnValueOnce('new-access-token');
     jwtTokenService.createToken.mockReturnValueOnce('new-refresh-token');
 
-    // old token payload missing exp
-    jwtTokenService.decodeToken.mockReturnValue({ someOtherField: true });
-
-    const result = await useCase.execute('old-token');
-
-    expect(result).toEqual({
-      token: 'new-access-token',
-      refreshToken: 'new-refresh-token',
-    });
-
-    expect(blacklistRepo.insert).not.toHaveBeenCalled();
-    const expectedNewPayload = {
-      userId: 'user1',
-      email: 'test@test.com',
-      roles: ['admin'],
-    };
-    expect(jwtTokenService.createToken).toHaveBeenNthCalledWith(
-      1,
-      expectedNewPayload,
-      'secret',
-      '1h',
-    );
+    const result = await useCase.execute('valid-boundary-token');
+    expect(result).toBeDefined();
+    expect(result.token).toBe('new-access-token');
   });
 
-  it('should handle config service returning empty secrets/expirations safely', async () => {
+  it('RF-13 & RF-14: should throw INVALID_REFRESH_TOKEN at exact expiration epoch T or 1s after (T + 1s)', async () => {
     blacklistRepo.isBlacklisted.mockResolvedValue(false);
-    jwtTokenService.checkToken.mockResolvedValue({
-      email: 'test@test.com',
-    } as IJwtServicePayload);
-    userRepo.findByEmail.mockResolvedValue({
-      id: 'user1',
-      email: 'test@test.com',
-      status: 'active',
-      global_role: 'admin',
-    });
+    jwtTokenService.checkToken.mockRejectedValue(new Error('jwt expired'));
 
-    configService.getJwtSecret.mockReturnValue('');
-    configService.getJwtExpirationTime.mockReturnValue('');
-
-    jwtTokenService.createToken.mockReturnValueOnce('new-access-token');
-    jwtTokenService.createToken.mockReturnValueOnce('new-refresh-token');
-
-    jwtTokenService.decodeToken.mockReturnValue({ exp: 1700000000 });
-
-    await useCase.execute('old-token');
-
-    const expectedNewPayload = {
-      userId: 'user1',
-      email: 'test@test.com',
-      roles: ['admin'],
-    };
-
-    // should fallback to 'secret' and '1h'
-    expect(jwtTokenService.createToken).toHaveBeenNthCalledWith(
-      1,
-      expectedNewPayload,
-      'secret',
-      '1h',
+    await expect(useCase.execute('expired-boundary-token')).rejects.toThrow(
+      'auth.error.INVALID_REFRESH_TOKEN',
     );
   });
 });

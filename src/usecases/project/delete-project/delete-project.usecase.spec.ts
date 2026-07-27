@@ -1,9 +1,9 @@
-import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
-import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Project } from '@/domain/model/project';
-import { WorkspaceMember } from '@/domain/model/workspaceMember';
 import { Role } from '@/domain/model/role';
+import { WorkspaceMember } from '@/domain/model/workspaceMember';
+import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
+import { DeleteProjectUseCase } from '@/usecases/project/delete-project/delete-project.usecase';
 
 describe('DeleteProjectUseCase', () => {
   let useCase: DeleteProjectUseCase;

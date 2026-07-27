@@ -31,6 +31,9 @@ export class CloudinaryService implements IUploadService {
         {
           folder: folder ?? UploadConstants.DEFAULT_FOLDER,
           resource_type: 'auto',
+          use_filename: true,
+          unique_filename: true,
+          filename_override: file.originalname,
         },
         (
           error: UploadApiErrorResponse | undefined,
@@ -49,13 +52,17 @@ export class CloudinaryService implements IUploadService {
               new Error('Upload result is undefined from Cloudinary'),
             );
           }
+          const ext = file.originalname
+            ? file.originalname.split('.').pop()
+            : 'raw';
           resolve({
             publicId: result.public_id,
             url: result.secure_url,
+            originalName: result.original_filename || file.originalname,
             resourceType: result.resource_type,
-            format: result.format,
-            width: result.width,
-            height: result.height,
+            format: result.format || ext || 'raw',
+            width: result.width ?? 0,
+            height: result.height ?? 0,
             bytes: result.bytes,
             duration: (result as UploadApiResponse & { duration?: number })
               .duration,

@@ -17,17 +17,55 @@ export class WorkspaceConfigRepositoryImpl implements IWorkspaceConfigRepository
   private mapToDomain(
     entity: WorkspaceConfigEntity & { _id: unknown },
   ): WorkspaceConfig {
-    return {
-      workspaceId: entity.workspace_id.toString(),
-      statuses: entity.statuses?.map((s) => ({
+    const statuses = entity.statuses
+      ?.map((s) => ({
+        id: s.id,
+        key: s.key,
+        no: s.no,
         name: s.name,
         color: s.color,
         category: s.category,
-      })),
-      issueTypes: entity.issue_types?.map((t) => ({
+        isDefault: s.isDefault,
+      }))
+      .sort((a, b) => (a.no ?? 0) - (b.no ?? 0));
+
+    const issueTypes = entity.issue_types
+      ?.map((t) => ({
+        id: t.id,
+        key: t.key,
+        no: t.no,
         name: t.name,
         icon: t.icon,
-      })),
+        isSubtask: t.isSubtask,
+        isDefault: t.isDefault,
+      }))
+      .sort((a, b) => (a.no ?? 0) - (b.no ?? 0));
+
+    const priorities = entity.priorities
+      ?.map((p) => ({
+        id: p.id,
+        key: p.key,
+        no: p.no,
+        name: p.name,
+        color: p.color,
+        icon: p.icon,
+        isDefault: p.isDefault,
+      }))
+      .sort((a, b) => (a.no ?? 0) - (b.no ?? 0));
+
+    const linkTypes = entity.link_types?.map((l) => ({
+      type: l.type,
+      inverseType: l.inverseType,
+      inwardLabel: l.inwardLabel,
+      outwardLabel: l.outwardLabel,
+    }));
+
+    return {
+      workspaceId: entity.workspace_id.toString(),
+      statuses,
+      issueTypes,
+      priorities,
+      linkTypes,
     };
   }
 
@@ -50,6 +88,12 @@ export class WorkspaceConfigRepositoryImpl implements IWorkspaceConfigRepository
     }
     if (config.issueTypes) {
       updateData.issue_types = config.issueTypes;
+    }
+    if (config.priorities) {
+      updateData.priorities = config.priorities;
+    }
+    if (config.linkTypes) {
+      updateData.link_types = config.linkTypes;
     }
 
     const updated = await this.configModel

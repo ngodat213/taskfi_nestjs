@@ -16,6 +16,7 @@ export class GetIssuesUseCase {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;

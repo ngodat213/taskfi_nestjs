@@ -5,6 +5,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
 import { IssueEntity } from '@/infrastructure/schemas/issue.schema';
+import { ProjectEntity } from '@/infrastructure/schemas/project.schema';
+import { WorkspaceMemberEntity } from '@/infrastructure/schemas/workspace-member.schema';
 
 describe('IssueRepositoryImpl', () => {
   let repository: IssueRepositoryImpl;
@@ -18,7 +20,35 @@ describe('IssueRepositoryImpl', () => {
           provide: getModelToken(IssueEntity.name),
           useValue: {
             findOneAndUpdate: jest.fn().mockReturnValue({
-              exec: jest.fn().mockResolvedValue(null),
+              populate: jest.fn().mockReturnValue({
+                populate: jest.fn().mockReturnValue({
+                  exec: jest.fn().mockResolvedValue(null),
+                }),
+              }),
+            }),
+          },
+        },
+        {
+          provide: getModelToken(ProjectEntity.name),
+          useValue: {
+            findById: jest.fn().mockReturnValue({
+              select: jest.fn().mockReturnValue({
+                lean: jest.fn().mockReturnValue({
+                  exec: jest.fn().mockResolvedValue(null),
+                }),
+              }),
+            }),
+          },
+        },
+        {
+          provide: getModelToken(WorkspaceMemberEntity.name),
+          useValue: {
+            find: jest.fn().mockReturnValue({
+              select: jest.fn().mockReturnValue({
+                lean: jest.fn().mockReturnValue({
+                  exec: jest.fn().mockResolvedValue([]),
+                }),
+              }),
             }),
           },
         },

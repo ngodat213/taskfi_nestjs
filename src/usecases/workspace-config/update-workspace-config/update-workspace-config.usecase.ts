@@ -16,10 +16,25 @@ export class UpdateWorkspaceConfigUseCase {
   ): Promise<WorkspaceConfig> {
     const configData: Partial<WorkspaceConfig> = {};
     if (data.statuses !== undefined) {
-      configData.statuses = data.statuses;
+      configData.statuses = data.statuses.map((item, index) => ({
+        ...item,
+        no: item.no !== undefined && item.no !== null ? item.no : index + 1,
+      }));
     }
     if (data.issueTypes !== undefined) {
-      configData.issueTypes = data.issueTypes;
+      configData.issueTypes = data.issueTypes.map((item, index) => ({
+        ...item,
+        no: item.no !== undefined && item.no !== null ? item.no : index + 1,
+      }));
+    }
+    if (data.priorities !== undefined) {
+      configData.priorities = data.priorities.map((item, index) => ({
+        ...item,
+        no: item.no !== undefined && item.no !== null ? item.no : index + 1,
+      }));
+    }
+    if (data.linkTypes !== undefined) {
+      configData.linkTypes = data.linkTypes;
     }
 
     return await this.workspaceConfigRepository.createOrUpdate(

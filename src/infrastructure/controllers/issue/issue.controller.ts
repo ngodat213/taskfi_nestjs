@@ -98,7 +98,9 @@ export class IssueController {
       summary: issue.summary,
       description: issue.description,
       reporterId: issue.reporterId,
+      reporter: issue.reporter,
       assigneeId: issue.assigneeId,
+      assignee: issue.assignee,
       priority: issue.priority,
       parentId: issue.parentId,
       sprintId: issue.sprintId,
@@ -276,6 +278,7 @@ export class IssueController {
     permissions: ['task:update'],
   })
   async updateIssue(
+    @Param('projectId') projectId: string,
     @Param('issueId') issueId: string,
     @Body() dto: UpdateIssueDto,
     @Request() req: RequestWithUser,
@@ -284,6 +287,7 @@ export class IssueController {
       issueId,
       dto,
       req.user.id,
+      projectId,
     );
     return this.mapIssueToDto(updated);
   }

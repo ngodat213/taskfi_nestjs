@@ -10,17 +10,20 @@ export class UploadResponseDto {
   @ApiProperty({ example: 'taskfi_uploads/abc' })
   publicId!: string;
 
+  @ApiProperty({ example: 'screenshot.png', required: false })
+  originalName?: string;
+
   @ApiProperty({ example: 'image' })
   resourceType!: string;
 
-  @ApiProperty({ example: 'png' })
-  format!: string;
+  @ApiProperty({ example: 'png', required: false })
+  format?: string;
 
-  @ApiProperty({ example: 800 })
-  width!: number;
+  @ApiProperty({ example: 800, required: false })
+  width?: number;
 
-  @ApiProperty({ example: 600 })
-  height!: number;
+  @ApiProperty({ example: 600, required: false })
+  height?: number;
 
   @ApiProperty({ example: 102400 })
   bytes!: number;

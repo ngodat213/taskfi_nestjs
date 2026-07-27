@@ -4,113 +4,65 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { getValidParentTypes } from '@/domain/constants/issue-hierarchy';
-import {
-  Issue,
-  IssueLinkType,
-  IssuePriority,
-  IssueStatus,
-  IssueType,
-} from '@/domain/model/issue';
+import { Issue } from '@/domain/model/issue';
 import { Project } from '@/domain/model/project';
 import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { IIssueRepository } from '@/domain/repositories/issueRepository.interface';
+import { IssueMapper } from '@/infrastructure/mappers/issue.mapper';
 import { IssueEntity } from '@/infrastructure/schemas/issue.schema';
-import { ProjectDocument } from '@/infrastructure/schemas/project.schema';
+import {
+  ProjectDocument,
+  ProjectEntity,
+} from '@/infrastructure/schemas/project.schema';
 import { WorkspaceConfigDocument } from '@/infrastructure/schemas/workspace-config.schema';
+import { WorkspaceMemberEntity } from '@/infrastructure/schemas/workspace-member.schema';
 
 @Injectable()
 export class IssueRepositoryImpl implements IIssueRepository {
   constructor(
     @InjectModel(IssueEntity.name)
     private readonly issueModel: Model<IssueEntity>,
+    @InjectModel(ProjectEntity.name)
+    private readonly projectModel: Model<ProjectEntity>,
+    @InjectModel(WorkspaceMemberEntity.name)
+    private readonly workspaceMemberModel: Model<WorkspaceMemberEntity>,
   ) {}
 
-  private mapToDomain(entity: IssueEntity & { _id: Types.ObjectId }): Issue {
-    return {
-      id: entity._id.toString(),
-      projectId: entity.project_id.toString(),
-      teamId: entity.team_id?.toString(),
-      issueKey: entity.issue_key,
-      type: entity.type as IssueType,
-      parentId: entity.parent_id?.toString(),
-      sprintId: entity.sprint_id?.toString(),
-      summary: entity.summary,
-      description: entity.description,
-      status: entity.status as IssueStatus,
-      reporterId: entity.reporter_id.toString(),
-      assigneeId: entity.assignee_id?.toString(),
-      priority: entity.priority as IssuePriority,
-      storyPoints: entity.story_points,
-      originalEstimateSeconds: entity.original_estimate_seconds,
-      remainingEstimateSeconds: entity.remaining_estimate_seconds,
-      timeSpentSeconds: entity.time_spent_seconds,
-      customFields: entity.custom_fields,
-      dueDate: entity.due_date,
-      links: entity.links?.map((link) => ({
-        targetIssueId: link.target_issue_id?.toString(),
-        type: link.type as IssueLinkType,
-      })),
-      attachments: entity.attachments?.map((att) => ({
-        uploaderId: att.uploader_id?.toString(),
-        fileUrl: att.file_url,
-        fileSize: att.file_size,
-      })),
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
-      deletedAt: entity.deletedAt,
-    };
+  private getMemberMap(
+    projectId: string | Types.ObjectId,
+    userDocOrIds: unknown[],
+  ): Promise<Map<string, string>> {
+    return IssueMapper.getMemberMapForIssues(
+      this.projectModel,
+      this.workspaceMemberModel,
+      projectId,
+      userDocOrIds,
+    );
   }
 
   async create(issue: Issue): Promise<Issue> {
-    const created = new this.issueModel({
-      project_id: new Types.ObjectId(issue.projectId),
-      team_id:
-        issue.teamId !== undefined &&
-        issue.teamId !== null &&
-        issue.teamId !== ''
-          ? new Types.ObjectId(issue.teamId)
-          : undefined,
-      issue_key: issue.issueKey,
-      type: issue.type,
-      parent_id:
-        issue.parentId !== undefined &&
-        issue.parentId !== null &&
-        issue.parentId !== ''
-          ? new Types.ObjectId(issue.parentId)
-          : undefined,
-      sprint_id:
-        issue.sprintId !== undefined &&
-        issue.sprintId !== null &&
-        issue.sprintId !== ''
-          ? new Types.ObjectId(issue.sprintId)
-          : undefined,
-      summary: issue.summary,
-      description: issue.description,
-      status: issue.status,
-      reporter_id: new Types.ObjectId(issue.reporterId),
-      assignee_id:
-        issue.assigneeId !== undefined &&
-        issue.assigneeId !== null &&
-        issue.assigneeId !== ''
-          ? new Types.ObjectId(issue.assigneeId)
-          : undefined,
-      priority: issue.priority,
-      story_points: issue.storyPoints,
-      original_estimate_seconds: issue.originalEstimateSeconds,
-      remaining_estimate_seconds: issue.remainingEstimateSeconds,
-      time_spent_seconds: issue.timeSpentSeconds,
-      custom_fields: issue.customFields,
-      due_date: issue.dueDate,
-    });
+    const payload = IssueMapper.toPersistence(issue);
+    const created = new this.issueModel(payload);
     const saved = await created.save();
-    return this.mapToDomain(saved);
+    await saved.populate(['reporter_id', 'assignee_id']);
+    const userDocOrIds: unknown[] = [saved.reporter_id, saved.assignee_id];
+    const memberMap = await this.getMemberMap(saved.project_id, userDocOrIds);
+    return IssueMapper.toDomain(saved, memberMap);
   }
 
   async findById(id: string): Promise<Issue | null> {
     const issue = await this.issueModel
       .findOne({ _id: id, deletedAt: null })
+      .populate('reporter_id')
+      .populate('assignee_id')
+      .lean()
       .exec();
-    return issue ? this.mapToDomain(issue) : null;
+    if (issue === null || issue === undefined) {
+      return null;
+    }
+    const userDocOrIds: unknown[] = [issue.reporter_id, issue.assignee_id];
+    const memberMap = await this.getMemberMap(issue.project_id, userDocOrIds);
+    return IssueMapper.toDomain(issue, memberMap);
   }
 
   async findIssueWithProjectAndConfig(id: string): Promise<{
@@ -153,7 +105,7 @@ export class IssueRepositoryImpl implements IIssueRepository {
     const configData = issueData.config;
 
     return {
-      issue: this.mapToDomain(issueData),
+      issue: IssueMapper.toDomain(issueData),
       project: {
         id: projectData._id.toString(),
         workspaceId: projectData.workspace_id.toString(),
@@ -184,9 +136,12 @@ export class IssueRepositoryImpl implements IIssueRepository {
     };
     const data = await this.issueModel
       .find(filter)
+      .populate('reporter_id')
+      .populate('assignee_id')
       .sort({ createdAt: -1 })
+      .lean()
       .exec();
-    return data.map((item) => this.mapToDomain(item));
+    return data.map((item) => IssueMapper.toDomain(item));
   }
 
   async findByProjectId(
@@ -198,6 +153,7 @@ export class IssueRepositoryImpl implements IIssueRepository {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;
@@ -226,14 +182,29 @@ export class IssueRepositoryImpl implements IIssueRepository {
       if (filters.reporterId !== undefined && filters.reporterId !== '') {
         filter.reporter_id = new Types.ObjectId(filters.reporterId);
       }
+      if (filters.userId !== undefined && filters.userId !== '') {
+        const userObjId = new Types.ObjectId(filters.userId);
+        const userFilter = [
+          { assignee_id: userObjId },
+          { reporter_id: userObjId },
+        ];
+        if (filter.$or !== undefined) {
+          if (filter.$and === undefined) {
+            filter.$and = [];
+          }
+          (filter.$and as Record<string, unknown>[]).push({ $or: userFilter });
+        } else {
+          filter.$or = userFilter;
+        }
+      }
       if (filters.type !== undefined && filters.type !== '') {
-        filter.type = filters.type;
+        filter.type = new RegExp('^' + filters.type.trim() + '$', 'i');
       }
       if (filters.status !== undefined && filters.status !== '') {
-        filter.status = filters.status;
+        filter.status = new RegExp('^' + filters.status.trim() + '$', 'i');
       }
       if (filters.priority !== undefined && filters.priority !== '') {
-        filter.priority = filters.priority;
+        filter.priority = new RegExp('^' + filters.priority.trim() + '$', 'i');
       }
       if (filters.hasParent !== undefined) {
         if (filters.hasParent === false) {
@@ -271,87 +242,37 @@ export class IssueRepositoryImpl implements IIssueRepository {
     const [data, total] = await Promise.all([
       this.issueModel
         .find(filter)
+        .populate('reporter_id')
+        .populate('assignee_id')
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 })
+        .lean()
         .exec(),
       this.issueModel.countDocuments(filter).exec(),
     ]);
 
+    const userDocOrIds: unknown[] = [];
+    data.forEach((item) => {
+      if (item.reporter_id !== null && item.reporter_id !== undefined) {
+        userDocOrIds.push(item.reporter_id);
+      }
+      if (item.assignee_id !== null && item.assignee_id !== undefined) {
+        userDocOrIds.push(item.assignee_id);
+      }
+    });
+
+    const memberMap = await this.getMemberMap(projectId, userDocOrIds);
+
     return {
-      data: data.map((item) => this.mapToDomain(item)),
+      data: data.map((item) => IssueMapper.toDomain(item, memberMap)),
       total,
     };
   }
 
   async update(id: string, issue: Partial<Issue>): Promise<Issue | null> {
-    const updatePayload: { $set: Record<string, unknown> } = { $set: {} };
-
-    if (issue.type !== undefined) {
-      updatePayload.$set.type = issue.type;
-    }
-    if (issue.summary !== undefined) {
-      updatePayload.$set.summary = issue.summary;
-    }
-    if (issue.description !== undefined) {
-      updatePayload.$set.description = issue.description;
-    }
-    if (issue.status !== undefined) {
-      updatePayload.$set.status = issue.status;
-    }
-    if (issue.assigneeId !== undefined) {
-      updatePayload.$set.assignee_id =
-        issue.assigneeId !== null && issue.assigneeId !== ''
-          ? new Types.ObjectId(issue.assigneeId)
-          : null;
-    }
-    if (issue.priority !== undefined) {
-      updatePayload.$set.priority = issue.priority;
-    }
-    if (issue.parentId !== undefined) {
-      updatePayload.$set.parent_id =
-        issue.parentId !== null && issue.parentId !== ''
-          ? new Types.ObjectId(issue.parentId)
-          : null;
-    }
-    if (issue.sprintId !== undefined) {
-      updatePayload.$set.sprint_id =
-        issue.sprintId !== null && issue.sprintId !== ''
-          ? new Types.ObjectId(issue.sprintId)
-          : null;
-    }
-    if (issue.teamId !== undefined) {
-      updatePayload.$set.team_id =
-        issue.teamId !== null && issue.teamId !== ''
-          ? new Types.ObjectId(issue.teamId)
-          : null;
-    }
-    if (issue.storyPoints !== undefined) {
-      updatePayload.$set.story_points = issue.storyPoints;
-    }
-    if (issue.originalEstimateSeconds !== undefined) {
-      updatePayload.$set.original_estimate_seconds =
-        issue.originalEstimateSeconds;
-    }
-    if (issue.remainingEstimateSeconds !== undefined) {
-      updatePayload.$set.remaining_estimate_seconds =
-        issue.remainingEstimateSeconds;
-    }
-    if (issue.timeSpentSeconds !== undefined) {
-      updatePayload.$set.time_spent_seconds = issue.timeSpentSeconds;
-    }
-    if (issue.dueDate !== undefined) {
-      updatePayload.$set.due_date = issue.dueDate;
-    }
-    if (issue.attachments !== undefined) {
-      updatePayload.$set.attachments = issue.attachments.map(
-        (a: { uploaderId: string; fileUrl: string; fileSize?: number }) => ({
-          uploader_id: new Types.ObjectId(a.uploaderId),
-          file_url: a.fileUrl,
-          file_size: a.fileSize,
-        }),
-      );
-    }
+    const setFields = IssueMapper.toUpdatePayload(issue);
+    const updatePayload = { $set: setFields };
 
     const updated = await this.issueModel
       .findOneAndUpdate(
@@ -359,9 +280,17 @@ export class IssueRepositoryImpl implements IIssueRepository {
         updatePayload,
         { new: true },
       )
+      .populate('reporter_id')
+      .populate('assignee_id')
       .exec();
 
-    return updated ? this.mapToDomain(updated) : null;
+    if (updated === null || updated === undefined) {
+      return null;
+    }
+    const userDocOrIds: unknown[] = [updated.reporter_id, updated.assignee_id];
+    const memberMap = await this.getMemberMap(updated.project_id, userDocOrIds);
+
+    return IssueMapper.toDomain(updated, memberMap);
   }
 
   async delete(id: string): Promise<void> {

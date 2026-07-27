@@ -10,6 +10,7 @@ export interface IFile {
 export interface IUploadResponse {
   publicId: string;
   url: string;
+  originalName?: string;
   resourceType: string;
   format: string;
   width: number;

@@ -23,10 +23,14 @@ export class UploadImageUseCase {
       const media = new Media();
       media.url = response.url;
       media.publicId = response.publicId;
-      media.resourceType = response.resourceType;
-      media.format = response.format;
-      media.width = response.width;
-      media.height = response.height;
+      media.originalName = response.originalName ?? file.originalname;
+      const ext = file.originalname
+        ? file.originalname.split('.').pop()
+        : 'raw';
+      media.resourceType = response.resourceType ?? 'raw';
+      media.format = response.format ?? ext ?? 'raw';
+      media.width = response.width ?? 0;
+      media.height = response.height ?? 0;
       media.bytes = response.bytes;
       media.duration = response.duration;
       media.folder = response.folder;

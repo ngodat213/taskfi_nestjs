@@ -27,6 +27,8 @@ export class UserRepository implements IUserRepository {
     user.global_role = userDoc.global_role;
     user.fcm_tokens = userDoc.fcm_tokens;
     user.last_login_at = userDoc.last_login_at;
+    user.createdAt = (userDoc as unknown as { createdAt?: Date }).createdAt;
+    user.updatedAt = (userDoc as unknown as { updatedAt?: Date }).updatedAt;
     user.deletedAt = userDoc.deletedAt;
     return user;
   }
@@ -69,8 +71,18 @@ export class UserRepository implements IUserRepository {
   }
 
   async update(id: string, userData: Partial<User>): Promise<User | null> {
+    const updatePayload: Record<string, unknown> = { ...userData };
+    if (userData.avatarPublicId !== undefined) {
+      updatePayload.avatar_public_id = userData.avatarPublicId;
+      delete updatePayload.avatarPublicId;
+    }
+
     const updated = await this.userModel
-      .findByIdAndUpdate(id, userData, { returnDocument: 'after' })
+      .findByIdAndUpdate(
+        id,
+        { $set: updatePayload },
+        { returnDocument: 'after' },
+      )
       .exec();
     return updated ? this.toDomain(updated) : null;
   }

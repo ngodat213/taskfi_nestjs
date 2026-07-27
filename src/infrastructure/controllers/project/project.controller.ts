@@ -5,6 +5,7 @@ import {
   Get,
   Inject,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -24,6 +25,7 @@ import {
 import { JwtAuthGuard } from '@/infrastructure/common/guards/jwtAuth.guard';
 import { PermissionsGuard } from '@/infrastructure/common/guards/permissions.guard';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
+import { parseMediaAsset } from '@/infrastructure/common/utils/media-asset.util';
 import { FcmErrorResponseDto } from '@/infrastructure/controllers/auth/dto/register-fcm/fcm-error-response.dto';
 import { CreateProjectDto } from '@/infrastructure/controllers/project/dto/request/create-project.dto';
 import { GetProjectsQueryDto } from '@/infrastructure/controllers/project/dto/request/get-projects-query.dto';
@@ -65,7 +67,7 @@ export class ProjectController {
       name: project.name,
       projectType: project.projectType,
       description: project.description,
-      logoPublicId: project.logoPublicId,
+      logo: parseMediaAsset(project.logoPublicId, project.leadId),
       leadId: project.leadId,
       createdAt: project.createdAt ?? new Date(),
       updatedAt: project.updatedAt ?? new Date(),
@@ -164,7 +166,7 @@ export class ProjectController {
   // Updates the details (e.g., name, projectType, leadId) of a specific project.
   // ===========================================================================
   @AuthEndpoint({
-    summary: 'Update a project by ID',
+    summary: 'Update a project by ID (PUT)',
     responseType: ProjectResponseDto,
     responseDesc: 'Project updated successfully',
     badRequestType: FcmErrorResponseDto,
@@ -189,6 +191,26 @@ export class ProjectController {
       dto.leadId,
     );
     return this.mapToDto(project);
+  }
+
+  @AuthEndpoint({
+    summary: 'Update a project by ID (PATCH)',
+    responseType: ProjectResponseDto,
+    responseDesc: 'Project updated successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Patch('projects/:id')
+  @RequirePermissions({
+    scope: ResourceScope.PROJECT,
+    paramKey: 'id',
+    permissions: ['project:update'],
+  })
+  async patchProject(
+    @Param('id') id: string,
+    @Body() dto: UpdateProjectDto,
+  ): Promise<ProjectResponseDto> {
+    return this.updateProject(id, dto);
   }
 
   // ===========================================================================

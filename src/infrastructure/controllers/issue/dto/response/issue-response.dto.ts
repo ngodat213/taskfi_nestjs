@@ -1,5 +1,24 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { AttachmentDto } from '@/infrastructure/controllers/issue/dto/request/update-issue.dto';
+
+export class IssueUserDto {
+  @ApiProperty({ example: 'usr_123' })
+  id!: string;
+
+  @ApiPropertyOptional({ example: 'Nguyễn Văn A' })
+  name?: string;
+
+  @ApiPropertyOptional({ example: 'a@example.com' })
+  email?: string;
+
+  @ApiPropertyOptional({ example: 'https://res.cloudinary.com/.../avatar.png' })
+  avatarUrl?: string;
+
+  @ApiPropertyOptional({ example: 'Software Engineer' })
+  jobTitle?: string;
+}
+
 export class IssueResponseDto {
   @ApiProperty()
   id!: string;
@@ -17,8 +36,12 @@ export class IssueResponseDto {
   description?: string;
   @ApiProperty()
   reporterId!: string;
+  @ApiPropertyOptional({ type: IssueUserDto })
+  reporter?: IssueUserDto;
   @ApiPropertyOptional()
   assigneeId?: string;
+  @ApiPropertyOptional({ type: IssueUserDto })
+  assignee?: IssueUserDto;
   @ApiPropertyOptional()
   priority?: string;
   @ApiPropertyOptional()
@@ -37,8 +60,8 @@ export class IssueResponseDto {
   dueDate?: Date;
   @ApiPropertyOptional()
   links?: unknown[];
-  @ApiPropertyOptional()
-  attachments?: unknown[];
+  @ApiPropertyOptional({ type: [AttachmentDto] })
+  attachments?: AttachmentDto[];
   @ApiProperty()
   createdAt!: Date;
   @ApiProperty()

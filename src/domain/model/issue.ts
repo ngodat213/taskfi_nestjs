@@ -29,6 +29,22 @@ export interface IssueLink {
   type: IssueLinkType;
 }
 
+export interface IssueAttachment {
+  uploaderId: string;
+  fileUrl: string;
+  originalName?: string;
+  publicId?: string;
+  fileSize?: number;
+}
+
+export interface IssueUser {
+  id: string;
+  name?: string;
+  email?: string;
+  avatarUrl?: string;
+  jobTitle?: string;
+}
+
 export class Issue {
   id?: string;
   projectId!: string;
@@ -41,7 +57,9 @@ export class Issue {
   description?: string;
   status!: IssueStatus;
   reporterId!: string;
+  reporter?: IssueUser;
   assigneeId?: string;
+  assignee?: IssueUser;
   priority?: IssuePriority;
   storyPoints?: number;
   originalEstimateSeconds?: number;
@@ -50,7 +68,7 @@ export class Issue {
   customFields?: Map<string, unknown>;
   dueDate?: Date;
   links?: IssueLink[];
-  attachments?: unknown[];
+  attachments?: IssueAttachment[];
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date;

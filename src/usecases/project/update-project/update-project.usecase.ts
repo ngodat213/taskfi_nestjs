@@ -1,5 +1,5 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
-import { Project, ProjectType } from '@/domain/model/project';
+import { Project } from '@/domain/model/project';
 import { IProjectRepository } from '@/domain/repositories/projectRepository.interface';
 
 export class UpdateProjectUseCase {
@@ -33,7 +33,7 @@ export class UpdateProjectUseCase {
       projectType !== null &&
       projectType !== ''
     ) {
-      project.projectType = projectType as ProjectType;
+      project.projectType = projectType;
     }
     if (leadId !== undefined && leadId !== null && leadId !== '') {
       project.leadId = leadId;

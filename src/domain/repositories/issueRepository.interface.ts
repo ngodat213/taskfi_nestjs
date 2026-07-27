@@ -19,6 +19,7 @@ export interface IIssueRepository {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;
@@ -34,6 +35,7 @@ export interface IIssueRepository {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;

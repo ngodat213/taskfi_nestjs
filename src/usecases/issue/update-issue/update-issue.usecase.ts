@@ -30,6 +30,7 @@ export class UpdateIssueUseCase {
     id: string,
     updateData: UpdateIssueDto,
     userId: string,
+    projectId?: string,
   ): Promise<Issue> {
     const isStatusOrTypeUpdate =
       updateData.type !== undefined || updateData.status !== undefined;
@@ -48,7 +49,9 @@ export class UpdateIssueUseCase {
 
       if (updateData.type !== undefined) {
         const isValidType =
-          config.issueTypes?.some((t) => t.name === updateData.type) ?? false;
+          config.issueTypes?.some(
+            (t) => t.name.toLowerCase() === updateData.type?.toLowerCase(),
+          ) ?? false;
         if (!isValidType) {
           throw new BadRequestException('issue.error.TYPE_NOT_CONFIGURED');
         }
@@ -56,7 +59,9 @@ export class UpdateIssueUseCase {
 
       if (updateData.status !== undefined) {
         const isValidStatus =
-          config.statuses?.some((s) => s.name === updateData.status) ?? false;
+          config.statuses?.some(
+            (s) => s.name.toLowerCase() === updateData.status?.toLowerCase(),
+          ) ?? false;
         if (!isValidStatus) {
           throw new BadRequestException('issue.error.STATUS_NOT_CONFIGURED');
         }
@@ -68,25 +73,54 @@ export class UpdateIssueUseCase {
       }
     }
 
-    // Validate Hierarchy
+    if (projectId !== undefined && existingIssue.projectId !== projectId) {
+      throw new NotFoundException('issue.error.NOT_FOUND');
+    }
+
+    // Changing Type when Issue has Children constraint (UP-07)
+    if (
+      updateData.type !== undefined &&
+      updateData.type !== existingIssue.type
+    ) {
+      if (updateData.type.toLowerCase() === 'subtask') {
+        const children = await this.issueRepository.findChildrenByIssueId(id);
+        if (children.length > 0) {
+          throw new BadRequestException(
+            'issue.error.CANNOT_CHANGE_TYPE_HAS_CHILDREN',
+          );
+        }
+      }
+    }
+
+    // Validate Hierarchy and Parent
     const newType =
       updateData.type !== undefined ? updateData.type : existingIssue.type;
-    const newParentId =
-      updateData.parentId !== undefined
-        ? updateData.parentId
-        : existingIssue.parentId;
 
-    if (
-      newParentId !== null &&
-      newParentId !== undefined &&
-      newParentId !== ''
-    ) {
-      const parentIssue = await this.issueRepository.findById(newParentId);
-      if (!parentIssue) {
-        throw new BadRequestException('issue.error.PARENT_NOT_FOUND');
+    if (updateData.parentId !== undefined) {
+      if (updateData.parentId === id) {
+        throw new BadRequestException('issue.error.CANNOT_PARENT_SELF');
       }
-      if (!isValidParent(newType, parentIssue.type)) {
-        throw new BadRequestException('issue.error.INVALID_PARENT_TYPE');
+
+      if (updateData.parentId !== null && updateData.parentId !== '') {
+        const parentIssue = await this.issueRepository.findById(
+          updateData.parentId,
+        );
+        if (!parentIssue) {
+          throw new BadRequestException('issue.error.PARENT_NOT_FOUND');
+        }
+        if (parentIssue.projectId !== existingIssue.projectId) {
+          throw new BadRequestException(
+            'issue.error.PARENT_BELONGS_TO_ANOTHER_PROJECT',
+          );
+        }
+        if (parentIssue.parentId === id) {
+          throw new BadRequestException(
+            'issue.error.CIRCULAR_PARENT_DEPENDENCY',
+          );
+        }
+        if (!isValidParent(newType, parentIssue.type)) {
+          throw new BadRequestException('issue.error.INVALID_PARENT_TYPE');
+        }
       }
     }
 
@@ -119,86 +153,95 @@ export class UpdateIssueUseCase {
       throw new BadRequestException('issue.error.UPDATE_FAILED');
     }
 
-    const auditLogs: Promise<AuditLog>[] = [];
-    const existingIssueRecord = existingIssue as unknown as Record<
-      string,
-      unknown
-    >;
-    for (const [key, value] of Object.entries(updateData)) {
-      const existingValue = existingIssueRecord[key];
-      if (key !== 'updatedAt' && value !== existingValue) {
-        const log = new AuditLog();
-        log.issueId = id;
-        log.userId = userId;
-        log.fieldChanged = key;
+    // Offload Diff Audit Logs and Push Notifications to Async Background Worker
+    Promise.all([
+      (async (): Promise<void> => {
+        const existingIssueRecord = existingIssue as unknown as Record<
+          string,
+          unknown
+        >;
+        for (const [key, value] of Object.entries(updateData)) {
+          const existingValue = existingIssueRecord[key];
+          if (key !== 'updatedAt' && value !== existingValue) {
+            const log = new AuditLog();
+            log.issueId = id;
+            log.userId = userId;
+            log.fieldChanged = key;
 
-        if (existingValue !== undefined && existingValue !== null) {
-          log.oldValue =
-            typeof existingValue === 'object'
-              ? JSON.stringify(existingValue)
-              : `${existingValue as string}`;
-        } else {
-          log.oldValue = '';
+            if (existingValue !== undefined && existingValue !== null) {
+              log.oldValue =
+                typeof existingValue === 'object'
+                  ? JSON.stringify(existingValue)
+                  : `${existingValue as string}`;
+            } else {
+              log.oldValue = '';
+            }
+
+            if (value !== undefined && value !== null) {
+              log.newValue =
+                typeof value === 'object'
+                  ? JSON.stringify(value)
+                  : `${value as string}`;
+            } else {
+              log.newValue = '';
+            }
+
+            await this.auditLogRepository.insert(log);
+          }
+        }
+      })(),
+      (async (): Promise<void> => {
+        if (
+          updateData.assigneeId !== undefined &&
+          updateData.assigneeId !== null &&
+          updateData.assigneeId !== existingIssue?.assigneeId
+        ) {
+          const notification = new Notification();
+          notification.userId = updateData.assigneeId;
+          notification.type = 'ISSUE_ASSIGNED';
+          notification.title = 'Task Assigned';
+          notification.message = `You have been assigned to task: ${existingIssue?.summary ?? ''}`;
+          notification.referenceId = existingIssue?.id;
+          notification.isRead = false;
+          await this.notificationRepository.insert(notification);
         }
 
-        if (value !== undefined && value !== null) {
-          log.newValue =
-            typeof value === 'object'
-              ? JSON.stringify(value)
-              : `${value as string}`;
-        } else {
-          log.newValue = '';
+        if (
+          updateData.status !== undefined &&
+          updateData.status !== null &&
+          updateData.status !== existingIssue?.status
+        ) {
+          const usersToNotify = new Set<string>();
+          if (
+            existingIssue?.reporterId !== undefined &&
+            existingIssue.reporterId !== null &&
+            existingIssue.reporterId !== userId
+          ) {
+            usersToNotify.add(existingIssue.reporterId);
+          }
+          if (
+            existingIssue?.assigneeId !== undefined &&
+            existingIssue.assigneeId !== null &&
+            existingIssue.assigneeId !== userId
+          ) {
+            usersToNotify.add(existingIssue.assigneeId);
+          }
+
+          for (const targetUserId of usersToNotify) {
+            const notification = new Notification();
+            notification.userId = targetUserId;
+            notification.type = 'ISSUE_STATUS_UPDATED';
+            notification.title = 'Task Status Updated';
+            notification.message = `Task "${existingIssue?.summary ?? ''}" status changed to ${updateData.status}`;
+            notification.referenceId = existingIssue?.id;
+            notification.isRead = false;
+            await this.notificationRepository.insert(notification);
+          }
         }
-
-        auditLogs.push(this.auditLogRepository.insert(log));
-      }
-    }
-
-    // Handle Notifications concurrently
-    const notifications: Promise<Notification>[] = [];
-    if (
-      updateData.assigneeId !== null &&
-      updateData.assigneeId !== existingIssue.assigneeId
-    ) {
-      const notification = new Notification();
-      notification.userId = updateData.assigneeId as string;
-      notification.type = 'ISSUE_ASSIGNED';
-      notification.title = 'Task Assigned';
-      notification.message = `You have been assigned to task: ${existingIssue.summary}`;
-      notification.referenceId = existingIssue.id;
-      notification.isRead = false;
-      notifications.push(this.notificationRepository.insert(notification));
-    }
-
-    if (
-      updateData.status !== null &&
-      updateData.status !== existingIssue.status
-    ) {
-      const usersToNotify = new Set<string>();
-      if (
-        existingIssue.reporterId !== null &&
-        existingIssue.reporterId !== userId
-      ) {
-        usersToNotify.add(existingIssue.reporterId);
-      }
-      if (
-        existingIssue.assigneeId !== null &&
-        existingIssue.assigneeId !== userId
-      ) {
-        usersToNotify.add(existingIssue.assigneeId as string);
-      }
-
-      for (const targetUserId of usersToNotify) {
-        const notification = new Notification();
-        notification.userId = targetUserId;
-        notification.type = 'ISSUE_STATUS_UPDATED';
-        notification.title = 'Task Status Updated';
-        notification.message = `Task '${existingIssue.summary}' status changed to ${updateData.status}`;
-        notification.referenceId = existingIssue.id;
-        notification.isRead = false;
-        notifications.push(this.notificationRepository.insert(notification));
-      }
-    }
+      })(),
+    ]).catch((err: unknown) => {
+      console.error('[UpdateIssueUseCase Async Background Worker Error]:', err);
+    });
 
     return updated;
   }

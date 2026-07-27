@@ -1,6 +1,6 @@
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { Group } from '@/domain/model/group';
-import { Project, ProjectType } from '@/domain/model/project';
+import { Project } from '@/domain/model/project';
 import { Role } from '@/domain/model/role';
 import { Workspace } from '@/domain/model/workspace';
 import { WorkspaceMember } from '@/domain/model/workspaceMember';
@@ -130,7 +130,7 @@ describe('CreateProjectUseCase', () => {
     savedProject.id = 'proj1';
     savedProject.key = key;
     savedProject.name = name;
-    savedProject.projectType = projectType as ProjectType;
+    savedProject.projectType = projectType;
     projectRepoMock.insert.mockResolvedValue(savedProject);
 
     // Act

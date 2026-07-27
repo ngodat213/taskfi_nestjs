@@ -75,12 +75,21 @@ export class UploadController {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // xlsx
       'text/plain',
       'text/csv',
+      'text/markdown',
+      'text/x-markdown',
       'application/zip',
     ];
 
-    const isAllowed = allowedMimeTypes.some(
-      (type) => file.mimetype.startsWith(type) || file.mimetype === type,
-    );
+    const isAllowedExtension =
+      file.originalname !== undefined &&
+      file.originalname !== null &&
+      /\.(md|markdown)$/i.test(file.originalname);
+
+    const isAllowed =
+      isAllowedExtension ||
+      allowedMimeTypes.some(
+        (type) => file.mimetype.startsWith(type) || file.mimetype === type,
+      );
 
     if (!isAllowed) {
       throw new BadRequestException('media.error.INVALID_FILE_TYPE');
@@ -91,10 +100,11 @@ export class UploadController {
       return {
         url: response.url,
         publicId: response.publicId,
+        originalName: response.originalName,
         resourceType: response.resourceType,
-        format: response.format,
-        width: response.width,
-        height: response.height,
+        format: response.format ?? 'raw',
+        width: response.width ?? 0,
+        height: response.height ?? 0,
         bytes: response.bytes,
         duration: response.duration,
         folder: response.folder,
@@ -121,16 +131,13 @@ export class UploadController {
     isProtected: true,
   })
   @Delete('image')
-  async deleteImage(
-    @Query('publicId') publicId: string,
-    @Request() req: RequestWithUser,
-  ): Promise<void> {
+  async deleteImage(@Query('publicId') publicId: string): Promise<void> {
     if (!publicId) {
       throw new BadRequestException('media.error.PUBLIC_ID_REQUIRED');
     }
 
     try {
-      await this.deleteImageUseCase.execute(publicId, req.user.id);
+      await this.deleteImageUseCase.execute(publicId);
     } catch (error: unknown) {
       throw new BadRequestException(
         'Image deletion failed: ' +

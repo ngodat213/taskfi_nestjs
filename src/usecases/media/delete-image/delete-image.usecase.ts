@@ -9,7 +9,7 @@ export class DeleteImageUseCase {
     private readonly exceptionsService: IException,
   ) {}
 
-  async execute(publicId: string, userId: string): Promise<void> {
+  async execute(publicId: string): Promise<void> {
     if (!publicId) {
       this.exceptionsService.badRequestException({
         message: 'media.error.PUBLIC_ID_REQUIRED',
@@ -17,23 +17,12 @@ export class DeleteImageUseCase {
     }
 
     const media = await this.mediaRepository.findByPublicId(publicId);
-    if (!media) {
-      this.exceptionsService.notFoundException({
-        message: 'media.error.NOT_FOUND',
-      });
-      return;
-    }
-
-    if (media.uploadedBy !== userId) {
-      this.exceptionsService.forbiddenException({
-        message: 'media.error.FORBIDDEN_DELETE',
-      });
-      return;
-    }
 
     try {
       await this.uploadService.deleteImage(publicId);
-      await this.mediaRepository.deleteById(media.id);
+      if (media) {
+        await this.mediaRepository.deleteById(media.id);
+      }
     } catch (error: unknown) {
       this.exceptionsService.internalServerErrorException({
         message: 'media.error.DELETE_FAILED',

@@ -7,6 +7,14 @@
     "ASSIGNEE_NOT_IN_PROJECT": "Người được giao không thuộc dự án này",
     "INVALID_PARENT_TYPE": "Loại vấn đề cha không hợp lệ",
     "CANNOT_LINK_SELF": "Không thể tự liên kết công việc với chính nó",
-    "TARGET_NOT_FOUND": "Không tìm thấy công việc đích để liên kết"
+    "TARGET_NOT_FOUND": "Không tìm thấy công việc đích để liên kết",
+    "PARENT_NOT_FOUND": "Không tìm thấy công việc cha",
+    "PARENT_BELONGS_TO_ANOTHER_PROJECT": "Công việc cha phải thuộc cùng một dự án",
+    "ASSIGNEE_NOT_IN_WORKSPACE": "Người được giao không thuộc không gian làm việc này",
+    "INVALID_DUE_DATE": "Ngày hết hạn không được nhỏ hơn ngày bắt đầu",
+    "CIRCULAR_PARENT_DEPENDENCY": "Không thể gán phụ thuộc vòng lặp giữa các công việc",
+    "CANNOT_CHANGE_TYPE_HAS_CHILDREN": "Không thể thay đổi loại công việc sang Subtask khi đang có công việc con",
+    "CANNOT_PARENT_SELF": "Không thể đặt công việc làm cha của chính nó",
+    "CONCURRENT_UPDATE": "Dữ liệu đã bị thay đổi bởi người dùng khác. Vui lòng thử lại"
   }
 }

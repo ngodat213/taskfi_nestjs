@@ -16,11 +16,13 @@ export class GetIssuesUseCase {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;
       hasParent?: boolean;
       childType?: string;
+      parentType?: string;
     },
   ): Promise<{
     data: Issue[];

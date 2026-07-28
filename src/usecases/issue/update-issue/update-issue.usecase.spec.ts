@@ -85,6 +85,7 @@ describe('UpdateIssueUseCase', () => {
     const existingIssue = new Issue();
     existingIssue.id = issueId;
     existingIssue.projectId = projectId;
+    existingIssue.type = 'BUG';
 
     const project = new Project();
     project.id = projectId;
@@ -100,8 +101,8 @@ describe('UpdateIssueUseCase', () => {
 
     const config = new WorkspaceConfig();
     config.workspaceId = workspaceId;
-    config.issueTypes = [{ name: 'BUG', icon: 'bug' }];
-    config.statuses = [{ name: 'IN_PROGRESS', category: 'IN_PROGRESS' }];
+    config.issueTypes = [{ no: 1, name: 'BUG' }];
+    config.statuses = [{ no: 1, name: 'IN_PROGRESS', category: 'IN_PROGRESS' }];
 
     issueRepoMock.findById.mockResolvedValue(existingIssue);
     issueRepoMock.findIssueWithProjectAndConfig.mockResolvedValue({
@@ -112,7 +113,12 @@ describe('UpdateIssueUseCase', () => {
     projectRepoMock.findById.mockResolvedValue(project);
     issueRepoMock.update.mockResolvedValue(updatedIssue);
 
-    const result = await useCase.execute(issueId, updateData, 'user1');
+    const result = await useCase.execute(
+      issueId,
+      updateData,
+      'user1',
+      projectId,
+    );
 
     expect(result).toBeDefined();
     expect(result.summary).toBe('Updated Summary');
@@ -126,18 +132,106 @@ describe('UpdateIssueUseCase', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  it('should throw BadRequestException when issue repo update fails', async () => {
-    const issueId = 'issue1';
+  it('should throw NotFoundException when issue belongs to another project (URL Mismatch UP-11)', async () => {
     const existingIssue = new Issue();
-    existingIssue.id = issueId;
-
+    existingIssue.id = 'issue1';
+    existingIssue.projectId = 'proj-A';
     issueRepoMock.findById.mockResolvedValue(existingIssue);
-    issueRepoMock.update.mockResolvedValue(null);
 
     await expect(
-      useCase.execute(issueId, { summary: 'Test' }, 'user1'),
-    ).rejects.toThrow(BadRequestException);
+      useCase.execute('issue1', { summary: 'Test' }, 'user1', 'proj-B'),
+    ).rejects.toThrow(NotFoundException);
+  });
 
-    expect(issueRepoMock.update).toHaveBeenCalledTimes(1);
+  it('should throw BadRequestException when trying to parent self (UP-04)', async () => {
+    const existingIssue = new Issue();
+    existingIssue.id = 'issue1';
+    existingIssue.projectId = 'proj1';
+    existingIssue.type = 'STORY';
+    issueRepoMock.findById.mockResolvedValue(existingIssue);
+
+    await expect(
+      useCase.execute('issue1', { parentId: 'issue1' }, 'user1', 'proj1'),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('should throw BadRequestException on circular parent dependency (UP-06)', async () => {
+    const existingIssue = new Issue();
+    existingIssue.id = 'issueA';
+    existingIssue.projectId = 'proj1';
+    existingIssue.type = 'STORY';
+
+    const parentIssueB = new Issue();
+    parentIssueB.id = 'issueB';
+    parentIssueB.projectId = 'proj1';
+    parentIssueB.type = 'EPIC';
+    parentIssueB.parentId = 'issueA';
+
+    issueRepoMock.findById.mockImplementation((id: string) => {
+      if (id === 'issueA') {
+        return Promise.resolve(existingIssue);
+      }
+      if (id === 'issueB') {
+        return Promise.resolve(parentIssueB);
+      }
+      return Promise.resolve(null);
+    });
+
+    await expect(
+      useCase.execute('issueA', { parentId: 'issueB' }, 'user1', 'proj1'),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('should throw BadRequestException when changing type to SUBTASK while having children (UP-07)', async () => {
+    const existingIssue = new Issue();
+    existingIssue.id = 'issue1';
+    existingIssue.projectId = 'proj1';
+    existingIssue.type = 'STORY';
+
+    const config = new WorkspaceConfig();
+    config.issueTypes = [{ no: 1, name: 'SUBTASK' }];
+
+    issueRepoMock.findIssueWithProjectAndConfig.mockResolvedValue({
+      issue: existingIssue,
+      project: new Project(),
+      config,
+    });
+    issueRepoMock.findById.mockResolvedValue(existingIssue);
+    issueRepoMock.findChildrenByIssueId.mockResolvedValue([new Issue()]);
+
+    await expect(
+      useCase.execute('issue1', { type: 'SUBTASK' }, 'user1', 'proj1'),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('should throw BadRequestException when parent belongs to another project (UP-08)', async () => {
+    const existingIssue = new Issue();
+    existingIssue.id = 'issue1';
+    existingIssue.projectId = 'proj1';
+    existingIssue.type = 'STORY';
+
+    const parentIssue = new Issue();
+    parentIssue.id = 'parentOtherProj';
+    parentIssue.projectId = 'proj-OTHER';
+    parentIssue.type = 'EPIC';
+
+    issueRepoMock.findById.mockImplementation((id: string) => {
+      if (id === 'issue1') {
+        return Promise.resolve(existingIssue);
+      }
+      if (id === 'parentOtherProj') {
+        return Promise.resolve(parentIssue);
+      }
+      return Promise.resolve(null);
+    });
+
+    await expect(
+      useCase.execute(
+        'issue1',
+        { parentId: 'parentOtherProj' },
+        'user1',
+        'proj1',
+      ),
+    ).rejects.toThrow(BadRequestException);
   });
 });

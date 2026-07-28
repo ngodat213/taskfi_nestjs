@@ -19,11 +19,13 @@ export interface IIssueRepository {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;
       hasParent?: boolean;
       childType?: string;
+      parentType?: string;
     },
   ): Promise<{ data: Issue[]; total: number }>;
   findChildrenByIssueId(issueId: string): Promise<Issue[]>;
@@ -34,6 +36,7 @@ export interface IIssueRepository {
       teamId?: string;
       assigneeId?: string;
       reporterId?: string;
+      userId?: string;
       type?: string;
       status?: string;
       priority?: string;

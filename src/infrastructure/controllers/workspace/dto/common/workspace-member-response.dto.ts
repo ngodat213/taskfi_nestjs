@@ -20,7 +20,7 @@ export class WorkspaceMemberResponseDto {
   @ApiProperty({ example: 'New York, USA', required: false })
   location?: string;
   @ApiProperty({ example: 'https://example.com/avatar.png', required: false })
-  avatar_public_id?: string;
+  avatarUrl?: string;
   @ApiProperty({ example: 'Software Engineer', required: false })
   jobTitle?: string;
   @ApiProperty({ example: 'dept-123', required: false })

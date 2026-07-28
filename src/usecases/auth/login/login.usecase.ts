@@ -1,12 +1,8 @@
 import { IBcryptService } from '@/domain/config/bcrypt.interface';
 import { IEnvironmentConfigService } from '@/domain/config/environment-config.interface';
 import { IJwtService } from '@/domain/config/jwt.interface';
-import { permissionsToBitmask } from '@/domain/constants/permissions-mask';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
-import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
-import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 
 export class LoginUseCases {
   constructor(
@@ -15,9 +11,6 @@ export class LoginUseCases {
     private readonly jwtTokenService: IJwtService,
     private readonly configService: IEnvironmentConfigService,
     private readonly exceptionsService: IException,
-    private readonly workspaceMemberRepo: WorkspaceMemberRepository,
-    private readonly projectMemberRepo: ProjectMemberRepository,
-    private readonly roleRepo: RoleRepository,
   ) {}
 
   async execute(
@@ -47,8 +40,8 @@ export class LoginUseCases {
 
     if (
       user.status === 'suspended' ||
-      user.status === 'banned' ||
-      user.status === 'blocked'
+      user.status === 'blocked' ||
+      user.status === 'banned'
     ) {
       this.exceptionsService.forbiddenException({
         message: 'auth.error.USER_BLOCKED',
@@ -56,73 +49,43 @@ export class LoginUseCases {
       });
     }
 
-    const isPasswordMatch = await this.bcryptService.compare(
-      pass,
-      user.password_hash,
-    );
-    if (!isPasswordMatch) {
+    const match = await this.bcryptService.compare(pass, user.password_hash);
+
+    if (!match) {
       this.exceptionsService.unauthorizedException({
         message: 'auth.error.INVALID_CREDENTIALS',
         error: 'INVALID_CREDENTIALS',
       });
     }
 
-    await this.userRepository.update(user.id as string, {
-      last_login_at: new Date(),
-    });
-
-    const workspaceMemberships = await this.workspaceMemberRepo.findByUser(
-      user.id as string,
-    );
-    const projectMemberships = await this.projectMemberRepo.findByUser(
-      user.id as string,
-    );
-
-    const wp: Record<string, number> = {};
-    const pp: Record<string, number> = {};
-
-    for (const wm of workspaceMemberships) {
-      const role = await this.roleRepo.findById(wm.roleId);
-      if (role?.permissions) {
-        wp[wm.workspaceId] = permissionsToBitmask(role.permissions);
-      }
-    }
-
-    for (const pm of projectMemberships) {
-      const role = await this.roleRepo.findById(pm.roleId);
-      if (role?.permissions) {
-        pp[pm.projectId] = permissionsToBitmask(role.permissions);
-      }
-    }
+    const roles =
+      typeof user.global_role === 'string' && user.global_role.length > 0
+        ? [user.global_role]
+        : [];
 
     const payload = {
-      userId: user.id as string,
+      userId: user.id ?? '',
       email: user.email,
-      roles: [
-        user.global_role !== undefined &&
-        user.global_role !== null &&
-        user.global_role !== ''
-          ? user.global_role
-          : 'user',
-      ],
-      wp,
-      pp,
+      roles,
+      wp: {},
+      pp: {},
     };
 
-    const secret = this.configService.getJwtSecret() || 'secret';
-    const expiresIn = this.configService.getJwtExpirationTime() || '1h';
-
+    const secret = this.configService.getJwtSecret();
+    const expiresIn = this.configService.getJwtExpirationTime();
     const token = this.jwtTokenService.createToken(payload, secret, expiresIn);
 
-    const refreshSecret =
-      this.configService.getJwtRefreshSecret() || 'refresh_secret';
-    const refreshExpiresIn =
-      this.configService.getJwtRefreshExpirationTime() || '7d';
+    const refreshSecret = this.configService.getJwtRefreshSecret();
+    const refreshExpiresIn = this.configService.getJwtRefreshExpirationTime();
     const refreshToken = this.jwtTokenService.createToken(
       payload,
       refreshSecret,
       refreshExpiresIn,
     );
+
+    await this.userRepository.update(user.id ?? '', {
+      last_login_at: new Date(),
+    });
 
     return { token, refreshToken };
   }

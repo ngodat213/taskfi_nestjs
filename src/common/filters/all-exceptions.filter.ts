@@ -39,6 +39,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     let validationErrors: Record<string, string[]> | undefined;
+    let errorKey: string | undefined;
 
     const i18n = I18nContext.current();
 
@@ -50,10 +51,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
         const res = exceptionResponse as Record<string, unknown>;
         message = typeof res.message === 'string' ? res.message : message;
         errorCode = typeof res.error === 'string' ? res.error : errorCode;
+        errorKey = typeof res.errorKey === 'string' ? res.errorKey : undefined;
 
         if (Array.isArray(res.message) && status === HttpStatus.BAD_REQUEST) {
           message = 'Validation failed';
           errorCode = 'validation_error';
+          errorKey = 'validation_error';
           const errs: Record<string, string[]> = {};
 
           const errors = res.message as string[];
@@ -78,9 +81,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message = exception.message;
     }
 
-    // Attempt to translate the message if it looks like an i18n key
-    if (i18n && typeof message === 'string' && message.includes('.')) {
-      message = String(i18n.t(message));
+    // Attempt to translate the message if it looks like an i18n key and set errorKey
+    if (typeof message === 'string' && message.includes('.')) {
+      if (errorKey === undefined) {
+        errorKey = message;
+      }
+      if (i18n) {
+        message = String(i18n.t(message));
+      }
     }
 
     const errorResponse = new ApiResponseDto({
@@ -88,6 +96,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       statusCode: status,
       message,
       errorCode,
+      errorKey,
       validationErrors,
       details:
         process.env.NODE_ENV !== 'production'

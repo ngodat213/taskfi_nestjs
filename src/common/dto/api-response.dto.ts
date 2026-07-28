@@ -3,6 +3,7 @@ export class ApiResponseDto<T> {
   statusCode?: number;
   message?: string;
   errorCode?: string;
+  errorKey?: string;
   validationErrors?: Record<string, string[]>;
   data?: T;
   details?: unknown;

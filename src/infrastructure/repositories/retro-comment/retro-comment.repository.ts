@@ -18,11 +18,15 @@ export class RetroCommentRepositoryImpl implements IRetroCommentRepository {
   private toDomain(entity: HydratedDocument<RetroCommentEntity>): RetroComment {
     const comment = new RetroComment();
     comment.id = entity._id.toString();
-    comment.itemId = entity.item_id ? entity.item_id.toString() : '';
+    comment.itemId =
+      entity.item_id !== null && entity.item_id !== undefined
+        ? entity.item_id.toString()
+        : '';
     comment.content = entity.content;
 
     if (
-      entity.author_id &&
+      entity.author_id !== null &&
+      entity.author_id !== undefined &&
       typeof entity.author_id === 'object' &&
       '_id' in entity.author_id
     ) {

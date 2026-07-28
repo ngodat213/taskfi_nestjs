@@ -108,6 +108,11 @@ export class CreateIssueUseCase {
       if (!parentIssue) {
         throw new BadRequestException('issue.error.PARENT_NOT_FOUND');
       }
+      if (parentIssue.projectId !== projectId) {
+        throw new BadRequestException(
+          'issue.error.PARENT_BELONGS_TO_ANOTHER_PROJECT',
+        );
+      }
       if (!isValidParent(data.type, parentIssue.type)) {
         throw new BadRequestException('issue.error.INVALID_PARENT_TYPE');
       }
@@ -143,25 +148,36 @@ export class CreateIssueUseCase {
 
     const createdIssue = await this.issueRepository.create(issue);
 
-    const log = new AuditLog();
-    log.issueId = createdIssue.id!;
-    log.userId = userId;
-    log.fieldChanged = 'issue.created';
-    log.oldValue = '';
-    log.newValue = JSON.stringify(data);
-    await this.auditLogRepository.insert(log);
-
-    // Create Notification if assignee is set and not the creator
-    if (data.assigneeId !== null && data.assigneeId !== userId) {
-      const notification = new Notification();
-      notification.userId = data.assigneeId as string;
-      notification.type = 'ISSUE_ASSIGNED';
-      notification.title = 'New Task Assigned';
-      notification.message = `You have been assigned to task: ${createdIssue.summary}`;
-      notification.referenceId = createdIssue.id;
-      notification.isRead = false;
-      await this.notificationRepository.insert(notification);
-    }
+    // Offload Audit Log and Push Notification to Async Background Worker
+    Promise.all([
+      (async (): Promise<void> => {
+        const log = new AuditLog();
+        log.issueId = createdIssue.id!;
+        log.userId = userId;
+        log.fieldChanged = 'issue.created';
+        log.oldValue = '';
+        log.newValue = JSON.stringify(data);
+        await this.auditLogRepository.insert(log);
+      })(),
+      (async (): Promise<void> => {
+        if (
+          data.assigneeId !== null &&
+          data.assigneeId !== undefined &&
+          data.assigneeId !== userId
+        ) {
+          const notification = new Notification();
+          notification.userId = data.assigneeId;
+          notification.type = 'ISSUE_ASSIGNED';
+          notification.title = 'New Task Assigned';
+          notification.message = `You have been assigned to task: ${createdIssue.summary}`;
+          notification.referenceId = createdIssue.id;
+          notification.isRead = false;
+          await this.notificationRepository.insert(notification);
+        }
+      })(),
+    ]).catch((err: unknown) => {
+      console.error('[CreateIssueUseCase Async Background Worker Error]:', err);
+    });
 
     return createdIssue;
   }

@@ -4,6 +4,7 @@ import { IDepartmentRepository } from '@/domain/repositories/departmentRepositor
 import { IRoleRepository } from '@/domain/repositories/roleRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
 import { IWorkspaceMemberRepository } from '@/domain/repositories/workspaceMemberRepository.interface';
+import { parseMediaAsset } from '@/infrastructure/common/utils/media-asset.util';
 import { WorkspaceMemberResponseDto } from '@/infrastructure/controllers/workspace/dto/common/workspace-member-response.dto';
 
 export class GetWorkspaceMembersUseCase {
@@ -59,6 +60,8 @@ export class GetWorkspaceMembersUseCase {
       const role = roles.find((r) => r.id === member.roleId);
       const dept = departments.find((d) => d.id === member.departmentId);
 
+      const avatar = parseMediaAsset(user?.avatarPublicId, user?.id);
+
       return {
         id: member.id ?? '',
         workspaceId: member.workspaceId,
@@ -67,9 +70,10 @@ export class GetWorkspaceMembersUseCase {
         username: member.username ?? user?.username ?? 'Unknown',
         email: user?.email ?? 'Unknown',
         roleName: role?.name ?? 'Unknown',
+        avatarUrl: avatar?.fileUrl,
         phone: member.phone,
         location: member.location,
-        jobTitle: member.jobTitle,
+        jobTitle: member.jobTitle ?? user?.job_title,
         departmentId: member.departmentId,
         department: dept?.name,
         employmentTypeId: member.employmentTypeId,

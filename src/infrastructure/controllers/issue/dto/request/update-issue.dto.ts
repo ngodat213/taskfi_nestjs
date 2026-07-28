@@ -25,6 +25,16 @@ export class AttachmentDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @IsString()
+  originalName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  publicId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsNumber()
   fileSize?: number;
 }

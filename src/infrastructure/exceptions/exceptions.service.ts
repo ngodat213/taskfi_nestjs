@@ -31,41 +31,62 @@ export class ExceptionsService implements IException {
   badRequestException(data: IFormatExceptionMessage): never {
     throw new BadRequestException({
       ...data,
+      errorKey: data.message,
       message: this.translateMessage(data.message),
     });
   }
   internalServerErrorException(data?: IFormatExceptionMessage): never {
     throw new InternalServerErrorException(
       data
-        ? { ...data, message: this.translateMessage(data.message) }
+        ? {
+            ...data,
+            errorKey: data.message,
+            message: this.translateMessage(data.message),
+          }
         : undefined,
     );
   }
   forbiddenException(data?: IFormatExceptionMessage): never {
     throw new ForbiddenException(
       data
-        ? { ...data, message: this.translateMessage(data.message) }
+        ? {
+            ...data,
+            errorKey: data.message,
+            message: this.translateMessage(data.message),
+          }
         : undefined,
     );
   }
   unauthorizedException(data?: IFormatExceptionMessage): never {
     throw new UnauthorizedException(
       data
-        ? { ...data, message: this.translateMessage(data.message) }
+        ? {
+            ...data,
+            errorKey: data.message,
+            message: this.translateMessage(data.message),
+          }
         : undefined,
     );
   }
   notFoundException(data?: IFormatExceptionMessage): never {
     throw new NotFoundException(
       data
-        ? { ...data, message: this.translateMessage(data.message) }
+        ? {
+            ...data,
+            errorKey: data.message,
+            message: this.translateMessage(data.message),
+          }
         : undefined,
     );
   }
   conflictException(data?: IFormatExceptionMessage): never {
     throw new ConflictException(
       data
-        ? { ...data, message: this.translateMessage(data.message) }
+        ? {
+            ...data,
+            errorKey: data.message,
+            message: this.translateMessage(data.message),
+          }
         : undefined,
     );
   }

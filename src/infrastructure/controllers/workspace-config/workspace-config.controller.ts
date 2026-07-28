@@ -56,6 +56,8 @@ export class WorkspaceConfigController {
       workspaceId: config.workspaceId,
       statuses: config.statuses ?? [],
       issueTypes: config.issueTypes ?? [],
+      priorities: config.priorities ?? [],
+      linkTypes: config.linkTypes ?? [],
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
     };
@@ -89,6 +91,8 @@ export class WorkspaceConfigController {
       workspaceId: config.workspaceId,
       statuses: config.statuses ?? [],
       issueTypes: config.issueTypes ?? [],
+      priorities: config.priorities ?? [],
+      linkTypes: config.linkTypes ?? [],
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
     };

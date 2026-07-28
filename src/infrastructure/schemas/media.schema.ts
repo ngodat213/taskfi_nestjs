@@ -14,17 +14,20 @@ export class MediaAsset {
   @Prop({ required: true })
   url: string;
 
+  @Prop({ required: false })
+  originalName?: string;
+
   @Prop({ required: true })
   resourceType: string;
 
-  @Prop({ required: true })
-  format: string;
+  @Prop({ required: false, default: 'raw' })
+  format?: string;
 
-  @Prop({ required: true })
-  width: number;
+  @Prop({ required: false, default: 0 })
+  width?: number;
 
-  @Prop({ required: true })
-  height: number;
+  @Prop({ required: false, default: 0 })
+  height?: number;
 
   @Prop({ required: true })
   bytes: number;

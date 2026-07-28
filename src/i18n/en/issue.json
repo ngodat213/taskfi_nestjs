@@ -7,6 +7,14 @@
     "ASSIGNEE_NOT_IN_PROJECT": "Assignee is not a member of the project",
     "INVALID_PARENT_TYPE": "Invalid parent issue type",
     "CANNOT_LINK_SELF": "Cannot link an issue to itself",
-    "TARGET_NOT_FOUND": "Target issue to link was not found"
+    "TARGET_NOT_FOUND": "Target issue to link was not found",
+    "PARENT_NOT_FOUND": "Parent issue not found",
+    "PARENT_BELONGS_TO_ANOTHER_PROJECT": "Parent issue must belong to the same project",
+    "ASSIGNEE_NOT_IN_WORKSPACE": "Assignee is not a member of this workspace",
+    "INVALID_DUE_DATE": "Due date cannot be earlier than start date",
+    "CIRCULAR_PARENT_DEPENDENCY": "Circular parent dependency detected",
+    "CANNOT_CHANGE_TYPE_HAS_CHILDREN": "Cannot change issue type to Subtask when it has children",
+    "CANNOT_PARENT_SELF": "Cannot set issue as parent of itself",
+    "CONCURRENT_UPDATE": "Data was updated by another user. Please retry"
   }
 }

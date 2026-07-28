@@ -5,6 +5,7 @@ import {
   Get,
   HttpStatus,
   Inject,
+  Patch,
   Post,
   Put,
   Request,
@@ -273,7 +274,7 @@ export class AuthController implements IAuthController {
     @Request() req: RequestWithUser,
   ): Promise<UserResponseDto> {
     const user = await this.getCurrentUserUseCase.execute(req.user.id);
-    return user as UserResponseDto;
+    return UserResponseDto.fromDomain(user);
   }
 
   // ===========================================================================
@@ -298,7 +299,23 @@ export class AuthController implements IAuthController {
       dto.fullName,
       dto.avatarPublicId,
     );
-    return user as UserResponseDto;
+    return UserResponseDto.fromDomain(user);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @AuthEndpoint({
+    summary: 'Update current user profile via PATCH',
+    responseType: WrappedUserResponseDto,
+    responseDesc: 'Return updated user profile.',
+    notFoundType: NotFoundErrorResponseDto,
+    isProtected: true,
+  })
+  @Patch('me')
+  async patchProfile(
+    @Request() req: RequestWithUser,
+    @Body() dto: UpdateProfileDto,
+  ): Promise<UserResponseDto> {
+    return this.updateProfile(req, dto);
   }
 
   // ===========================================================================

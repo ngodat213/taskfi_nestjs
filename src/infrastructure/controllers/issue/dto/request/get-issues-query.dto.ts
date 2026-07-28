@@ -37,6 +37,12 @@ export class GetIssuesQueryDto {
   @IsOptional()
   @IsString()
   reporterId?: string;
+  @ApiPropertyOptional({
+    description: 'Filter by user ID (assignee or reporter)',
+  })
+  @IsOptional()
+  @IsString()
+  userId?: string;
   @ApiPropertyOptional({ description: 'Filter by issue type' })
   @IsOptional()
   @IsString()
@@ -62,4 +68,10 @@ export class GetIssuesQueryDto {
   @IsOptional()
   @IsString()
   childType?: string;
+  @ApiPropertyOptional({
+    description: 'Get only issues that can be children for this parent type',
+  })
+  @IsOptional()
+  @IsString()
+  parentType?: string;
 }

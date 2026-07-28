@@ -22,10 +22,11 @@ export class MediaRepository implements IMediaRepository {
     media.id = doc._id.toString();
     media.publicId = doc.publicId;
     media.url = doc.url;
+    media.originalName = doc.originalName;
     media.resourceType = doc.resourceType;
-    media.format = doc.format;
-    media.width = doc.width;
-    media.height = doc.height;
+    media.format = doc.format ?? 'raw';
+    media.width = doc.width ?? 0;
+    media.height = doc.height ?? 0;
     media.bytes = doc.bytes;
     media.duration = doc.duration;
     media.folder = doc.folder;
@@ -40,6 +41,7 @@ export class MediaRepository implements IMediaRepository {
     const createdMedia = new this.mediaModel({
       publicId: media.publicId,
       url: media.url,
+      originalName: media.originalName,
       resourceType: media.resourceType,
       format: media.format,
       width: media.width,

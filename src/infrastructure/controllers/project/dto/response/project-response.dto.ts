@@ -1,6 +1,26 @@
 import { IsString } from 'class-validator';
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class ProjectLogoDto {
+  @ApiPropertyOptional({ example: 'user-123' })
+  uploaderId?: string;
+
+  @ApiProperty({
+    example:
+      'https://res.cloudinary.com/demo/image/upload/v1/taskfi_uploads/logo.png',
+  })
+  fileUrl!: string;
+
+  @ApiPropertyOptional({ example: 'logo.png' })
+  originalName?: string;
+
+  @ApiProperty({ example: 'taskfi_uploads/logo' })
+  publicId!: string;
+
+  @ApiPropertyOptional({ example: 212474 })
+  fileSize?: number;
+}
 
 export class ProjectResponseDto {
   @ApiProperty({ example: 'proj-123' })
@@ -20,8 +40,8 @@ export class ProjectResponseDto {
   projectType?: string;
   @ApiProperty({ example: 'This is a description', required: false })
   description?: string;
-  @ApiProperty({ example: 'https://example.com/logo.png', required: false })
-  logoPublicId?: string;
+  @ApiPropertyOptional({ type: ProjectLogoDto })
+  logo?: ProjectLogoDto;
   @ApiProperty({ example: 'user-123', required: false })
   leadId?: string;
   @ApiProperty()

@@ -22,6 +22,12 @@ class Attachment {
   file_url!: string;
 
   @Prop()
+  original_name?: string;
+
+  @Prop()
+  public_id?: string;
+
+  @Prop()
   file_size?: number;
 }
 
@@ -103,3 +109,8 @@ export class IssueEntity {
 }
 
 export const IssueSchema = SchemaFactory.createForClass(IssueEntity);
+
+IssueSchema.index({ project_id: 1, deletedAt: 1, createdAt: -1 });
+IssueSchema.index({ parent_id: 1, deletedAt: 1 });
+IssueSchema.index({ assignee_id: 1, project_id: 1, deletedAt: 1 });
+IssueSchema.index({ reporter_id: 1, project_id: 1, deletedAt: 1 });

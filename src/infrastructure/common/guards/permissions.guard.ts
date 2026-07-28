@@ -6,22 +6,31 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { hasPermission } from '@/domain/constants/permissions-mask';
+import {
+  hasPermission,
+  permissionsToBitmask,
+} from '@/domain/constants/permissions-mask';
 import {
   PERMISSIONS_KEY,
   PermissionRequirement,
   ResourceScope,
 } from '@/infrastructure/common/decorators/permissions.decorator';
 import { RequestWithUser } from '@/infrastructure/common/interfaces/request-with-user.interface';
-import { IssueRepositoryImpl } from '@/infrastructure/repositories/issue/issue.repository';
-import { ProjectRepository } from '@/infrastructure/repositories/project/project.repository';
+import { IssueSqlRepositoryImpl } from '@/infrastructure/repositories/issue/issue-sql.repository';
+import { ProjectMemberSqlRepository } from '@/infrastructure/repositories/project-member/project-member-sql.repository';
+import { ProjectSqlRepository } from '@/infrastructure/repositories/project/project-sql.repository';
+import { RoleSqlRepository } from '@/infrastructure/repositories/role/role-sql.repository';
+import { WorkspaceMemberSqlRepository } from '@/infrastructure/repositories/workspace-member/workspace-member-sql.repository';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
     private reflector: Reflector,
-    private projectRepository: ProjectRepository,
-    private issueRepository: IssueRepositoryImpl,
+    private projectRepository: ProjectSqlRepository,
+    private issueRepository: IssueSqlRepositoryImpl,
+    private workspaceMemberRepository: WorkspaceMemberSqlRepository,
+    private projectMemberRepository: ProjectMemberSqlRepository,
+    private roleRepository: RoleSqlRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -53,27 +62,61 @@ export class PermissionsGuard implements CanActivate {
     const wp = user.wp || {};
     const pp = user.pp || {};
 
-    let userMask = 0;
+    let workspaceId = '';
+    let projectId = '';
 
     if (scope === ResourceScope.WORKSPACE) {
-      userMask = wp[resourceId] || 0;
+      workspaceId = resourceId;
     } else if (scope === ResourceScope.PROJECT) {
-      const project = await this.projectRepository.findById(resourceId);
+      projectId = resourceId;
+      const project = await this.projectRepository.findById(projectId);
       if (!project) {
         throw new ForbiddenException('Project not found');
       }
-      userMask = (wp[project.workspaceId] || 0) | (pp[resourceId] || 0);
+      workspaceId = project.workspaceId;
     } else if (scope === ResourceScope.ISSUE) {
       const issue = await this.issueRepository.findById(resourceId);
       if (!issue) {
         throw new ForbiddenException('Issue not found');
       }
-      const project = await this.projectRepository.findById(issue.projectId);
+      projectId = issue.projectId;
+      const project = await this.projectRepository.findById(projectId);
       if (!project) {
         throw new ForbiddenException('Project not found');
       }
-      userMask = (wp[project.workspaceId] || 0) | (pp[issue.projectId] || 0);
+      workspaceId = project.workspaceId;
     }
+
+    // 1. Workspace bitmask calculation
+    let workspaceMask = Number(wp[workspaceId] || 0);
+    if (workspaceMask === 0 && workspaceId) {
+      const wsMember =
+        await this.workspaceMemberRepository.findByWorkspaceAndUser(
+          workspaceId,
+          user.id,
+        );
+      if (wsMember && wsMember.roleId) {
+        const role = await this.roleRepository.findById(wsMember.roleId);
+        if (role) {
+          workspaceMask = permissionsToBitmask(role.permissions || []);
+        }
+      }
+    }
+
+    // 2. Project bitmask calculation (if scoped to project or issue)
+    let projectMask = Number(pp[projectId] || 0);
+    if (projectMask === 0 && projectId) {
+      const pmMembers = await this.projectMemberRepository.findByUser(user.id);
+      const pm = pmMembers.find((m) => m.projectId === projectId);
+      if (pm && pm.roleId) {
+        const role = await this.roleRepository.findById(pm.roleId);
+        if (role) {
+          projectMask = permissionsToBitmask(role.permissions || []);
+        }
+      }
+    }
+
+    const userMask = workspaceMask | projectMask;
 
     if (!hasPermission(userMask, requiredPermissions)) {
       throw new ForbiddenException(

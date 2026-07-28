@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IssueTypeConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/issue-type-config.dto';
+import { LinkTypeConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/link-type-config.dto';
+import { PriorityConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/priority-config.dto';
 import { StatusConfigDto } from '@/infrastructure/controllers/workspace-config/dto/request/status-config.dto';
 
 export class WorkspaceConfigResponseDto {
@@ -18,6 +20,18 @@ export class WorkspaceConfigResponseDto {
     type: [IssueTypeConfigDto],
   })
   issueTypes!: IssueTypeConfigDto[];
+
+  @ApiProperty({
+    description: 'List of custom priorities configured for the workspace',
+    type: [PriorityConfigDto],
+  })
+  priorities!: PriorityConfigDto[];
+
+  @ApiProperty({
+    description: 'List of custom link types configured for the workspace',
+    type: [LinkTypeConfigDto],
+  })
+  linkTypes!: LinkTypeConfigDto[];
 
   @ApiProperty({
     description: 'The creation date of the configuration',

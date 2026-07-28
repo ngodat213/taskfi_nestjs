@@ -22,6 +22,7 @@ export class GetIssuesUseCase {
       priority?: string;
       hasParent?: boolean;
       childType?: string;
+      parentType?: string;
     },
   ): Promise<{
     data: Issue[];

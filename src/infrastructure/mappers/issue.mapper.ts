@@ -1,355 +1,453 @@
-import { Model, Types } from 'mongoose';
+import { AutoMap, classes } from '@automapper/classes';
+import {
+  createMap,
+  createMapper,
+  forMember,
+  mapWithArguments,
+} from '@automapper/core';
+import { Prisma } from '@prisma/client';
 
-import { Issue, IssueLinkType, IssueUser } from '@/domain/model/issue';
+import {
+  Issue,
+  IssueAttachment,
+  IssueLink,
+  IssueUser,
+} from '@/domain/model/issue';
+import { Project } from '@/domain/model/project';
+import { WorkspaceConfig } from '@/domain/model/workspace-config';
 import { parseMediaAsset } from '@/infrastructure/common/utils/media-asset.util';
-import { IssueEntity } from '@/infrastructure/schemas/issue.schema';
-import { ProjectEntity } from '@/infrastructure/schemas/project.schema';
-import { WorkspaceMemberEntity } from '@/infrastructure/schemas/workspace-member.schema';
+
+export type RawIssueWithRelations = Prisma.IssueGetPayload<{
+  include: {
+    reporter: true;
+    assignee: true;
+  };
+}>;
+
+export type RawIssueWithProject = Prisma.IssueGetPayload<{
+  include: {
+    reporter: true;
+    assignee: true;
+    project: true;
+  };
+}>;
+
+export class RawIssueEntity {
+  @AutoMap() id!: string;
+  @AutoMap() projectId!: string;
+  @AutoMap() teamId?: string | null;
+  @AutoMap() issueKey!: string;
+  @AutoMap() type!: string;
+  @AutoMap() parentId?: string | null;
+  @AutoMap() sprintId?: string | null;
+  @AutoMap() summary!: string;
+  @AutoMap() description?: string | null;
+  @AutoMap() status!: string;
+  @AutoMap() reporterId!: string;
+  @AutoMap() assigneeId?: string | null;
+  @AutoMap() priority?: string | null;
+  @AutoMap() storyPoints?: number | null;
+  @AutoMap() originalEstimateSeconds?: number | null;
+  @AutoMap() remainingEstimateSeconds?: number | null;
+  @AutoMap() timeSpentSeconds?: number | null;
+  @AutoMap() dueDate?: Date | null;
+  @AutoMap() createdAt!: Date;
+  @AutoMap() updatedAt!: Date;
+  @AutoMap() deletedAt?: Date | null;
+}
+
+export const issueMapper = createMapper({
+  strategyInitializer: classes(),
+});
+
+createMap(
+  issueMapper,
+  RawIssueEntity,
+  Issue,
+  forMember(
+    (d) => d.reporter,
+    mapWithArguments((s: RawIssueWithRelations, extraArgs) =>
+      IssueMapper.mapUser(
+        s.reporter,
+        extraArgs.memberMap as Map<string, string> | undefined,
+      ),
+    ),
+  ),
+  forMember(
+    (d) => d.assignee,
+    mapWithArguments((s: RawIssueWithRelations, extraArgs) =>
+      IssueMapper.mapUser(
+        s.assignee,
+        extraArgs.memberMap as Map<string, string> | undefined,
+      ),
+    ),
+  ),
+);
+
+export interface IssueQueryFilters {
+  search?: string;
+  teamId?: string;
+  assigneeId?: string;
+  reporterId?: string;
+  userId?: string;
+  type?: string;
+  status?: string;
+  priority?: string;
+  hasParent?: boolean;
+  childType?: string;
+  parentType?: string;
+}
 
 export class IssueMapper {
-  static async getMemberMapForIssues(
-    projectModel: Model<ProjectEntity>,
-    workspaceMemberModel: Model<WorkspaceMemberEntity>,
-    projectId: string | Types.ObjectId,
-    userDocOrIds: unknown[],
-  ): Promise<Map<string, string>> {
-    const memberMap = new Map<string, string>();
-    if (projectId === null || projectId === undefined || projectId === '') {
-      return memberMap;
+  static toPrismaWhereInput(
+    projectId: string,
+    filters?: IssueQueryFilters,
+    workspaceConfig?: WorkspaceConfig | null,
+  ): Prisma.IssueWhereInput {
+    const where: Prisma.IssueWhereInput = { projectId, deletedAt: null };
+    if (!filters) {
+      return where;
     }
-    try {
-      const projIdObj = Types.ObjectId.isValid(projectId.toString())
-        ? new Types.ObjectId(projectId.toString())
-        : projectId;
-      const project = await projectModel
-        .findById(projIdObj)
-        .select('workspace_id')
-        .lean()
-        .exec();
-      if (
-        project === null ||
-        project === undefined ||
-        project.workspace_id === null ||
-        project.workspace_id === undefined
-      ) {
-        return memberMap;
-      }
 
-      const userIds = new Set<string>();
-      for (const u of userDocOrIds) {
-        if (u === null || u === undefined) {
-          continue;
-        }
-        if (typeof u === 'string') {
-          userIds.add(u);
-        } else if (
-          typeof u === 'object' &&
-          '_id' in u &&
-          u._id !== null &&
-          u._id !== undefined
-        ) {
-          userIds.add((u._id as Types.ObjectId | string).toString());
-        } else if (
-          typeof u === 'object' &&
-          'toString' in u &&
-          typeof (u as { toString: () => string }).toString === 'function'
-        ) {
-          const str = (u as { toString(): string }).toString();
-          if (str !== '[object Object]') {
-            userIds.add(str);
-          }
-        }
-      }
-
-      if (userIds.size === 0) {
-        return memberMap;
-      }
-
-      const wsId = project.workspace_id;
-      const wsIdObj = Types.ObjectId.isValid(wsId.toString())
-        ? new Types.ObjectId(wsId.toString())
-        : wsId;
-
-      const userObjectIds = Array.from(userIds)
-        .filter((id) => Types.ObjectId.isValid(id))
-        .map((id) => new Types.ObjectId(id));
-      const userStrings = Array.from(userIds);
-
-      const members = await workspaceMemberModel
-        .find({
-          workspace_id: { $in: [wsId, wsIdObj, wsId.toString()] },
-          user_id: { $in: [...userObjectIds, ...userStrings] },
-        })
-        .select('user_id username')
-        .lean()
-        .exec();
-
-      for (const m of members) {
-        if (
-          m.user_id !== null &&
-          m.user_id !== undefined &&
-          typeof m.username === 'string' &&
-          m.username.length > 0
-        ) {
-          memberMap.set(m.user_id.toString(), m.username);
-        }
-      }
-    } catch {
-      // Fail silently and return empty map if error
+    const trimmedSearch = filters.search?.trim();
+    if (trimmedSearch !== undefined && trimmedSearch.length > 0) {
+      where.OR = [
+        { summary: { contains: trimmedSearch } },
+        { issueKey: { contains: trimmedSearch } },
+      ];
     }
-    return memberMap;
+
+    const trimmedUserId = filters.userId?.trim();
+    if (trimmedUserId !== undefined && trimmedUserId.length > 0) {
+      where.OR = [{ assigneeId: trimmedUserId }, { reporterId: trimmedUserId }];
+    }
+
+    const stringFields = [
+      'teamId',
+      'assigneeId',
+      'reporterId',
+      'type',
+      'status',
+      'priority',
+    ] as const;
+
+    for (const field of stringFields) {
+      const val = filters[field]?.trim();
+      if (val !== undefined && val.length > 0) {
+        (where as Record<string, unknown>)[field] = val;
+      }
+    }
+
+    const configuredTypes = workspaceConfig?.issueTypes ?? [];
+
+    const buildCaseVariants = (typeList: string[]): string[] => {
+      const set = new Set<string>();
+      for (const t of typeList) {
+        set.add(t);
+        set.add(t.toUpperCase());
+        set.add(t.toLowerCase());
+        set.add(t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+      }
+      return Array.from(set);
+    };
+
+    const getParentsForType = (typeName: string): string[] => {
+      const typeConfig = configuredTypes.find(
+        (t) => t.name.toUpperCase() === typeName.toUpperCase(),
+      );
+
+      return typeConfig?.allowedParentTypes ?? [];
+    };
+
+    const getChildrenForType = (parentTypeName: string): string[] => {
+      const children: string[] = [];
+      const parentUpper = parentTypeName.toUpperCase();
+
+      for (const t of configuredTypes) {
+        const parents = getParentsForType(t.name);
+        if (parents.some((p) => p.toUpperCase() === parentUpper)) {
+          children.push(t.name);
+        }
+      }
+
+      return children;
+    };
+
+    const trimmedChildType = filters.childType?.trim();
+    if (trimmedChildType !== undefined && trimmedChildType.length > 0) {
+      const allowedParents = getParentsForType(trimmedChildType);
+      if (allowedParents.length === 0) {
+        where.type = 'NONE';
+      } else {
+        where.type = { in: buildCaseVariants(allowedParents) };
+      }
+    }
+
+    const trimmedParentType = filters.parentType?.trim();
+    if (trimmedParentType !== undefined && trimmedParentType.length > 0) {
+      const allowedChildren = getChildrenForType(trimmedParentType);
+      if (allowedChildren.length === 0) {
+        where.type = 'NONE';
+      } else {
+        where.type = { in: buildCaseVariants(allowedChildren) };
+      }
+    }
+
+    if (filters.hasParent === true) {
+      where.parentId = { not: null };
+    } else if (filters.hasParent === false) {
+      where.parentId = null;
+    }
+
+    return where;
+  }
+
+  static toPrismaCreateInput(issue: Issue): Prisma.IssueUncheckedCreateInput {
+    return {
+      projectId: issue.projectId,
+      teamId: issue.teamId,
+      issueKey: issue.issueKey,
+      type: issue.type,
+      parentId: issue.parentId,
+      sprintId: issue.sprintId,
+      summary: issue.summary,
+      description: issue.description,
+      status: issue.status,
+      reporterId: issue.reporterId,
+      assigneeId: issue.assigneeId,
+      priority: issue.priority,
+      storyPoints: issue.storyPoints,
+      originalEstimateSeconds: issue.originalEstimateSeconds,
+      remainingEstimateSeconds: issue.remainingEstimateSeconds,
+      timeSpentSeconds: issue.timeSpentSeconds,
+      customFields: issue.customFields
+        ? (Object.fromEntries(
+            issue.customFields.entries(),
+          ) as Prisma.InputJsonValue)
+        : undefined,
+      dueDate: issue.dueDate,
+    };
+  }
+
+  static toPrismaUpdateInput(
+    updateData: Partial<Issue>,
+  ): Prisma.IssueUncheckedUpdateInput {
+    const data: Prisma.IssueUncheckedUpdateInput = {};
+
+    const directFields: (keyof Issue)[] = [
+      'summary',
+      'description',
+      'status',
+      'type',
+      'priority',
+      'storyPoints',
+      'originalEstimateSeconds',
+      'remainingEstimateSeconds',
+      'timeSpentSeconds',
+      'dueDate',
+    ];
+
+    for (const field of directFields) {
+      const val = updateData[field];
+      if (val !== undefined) {
+        (data as Record<string, unknown>)[field] = val;
+      }
+    }
+
+    if (updateData.assigneeId !== undefined) {
+      data.assigneeId = updateData.assigneeId || null;
+    }
+    if (updateData.teamId !== undefined) {
+      data.teamId = updateData.teamId || null;
+    }
+    if (updateData.parentId !== undefined) {
+      data.parentId =
+        typeof updateData.parentId === 'string' &&
+        updateData.parentId.length > 0
+          ? updateData.parentId
+          : null;
+    }
+    if (updateData.sprintId !== undefined) {
+      data.sprintId =
+        typeof updateData.sprintId === 'string' &&
+        updateData.sprintId.length > 0
+          ? updateData.sprintId
+          : null;
+    }
+
+    if (
+      updateData.customFields !== undefined &&
+      updateData.customFields !== null
+    ) {
+      data.customFields = Object.fromEntries(
+        updateData.customFields.entries(),
+      ) as Prisma.InputJsonValue;
+    }
+
+    return data;
   }
 
   static mapUser(
-    userDoc: unknown,
+    user:
+      | {
+          id: string;
+          email?: string | null;
+          fullName?: string | null;
+          displayName?: string | null;
+          avatarPublicId?: string | null;
+        }
+      | null
+      | undefined,
     memberMap?: Map<string, string>,
   ): IssueUser | undefined {
-    if (
-      userDoc === null ||
-      userDoc === undefined ||
-      typeof userDoc !== 'object'
-    ) {
+    if (user === null || user === undefined) {
       return undefined;
     }
-    const doc = userDoc as {
-      _id?: Types.ObjectId | string;
-      email?: string;
-      username?: string;
-      full_name?: string;
-      display_name?: string;
-      avatar_public_id?: string;
-      job_title?: string;
-    };
-    if (doc._id === undefined || doc._id === null) {
-      return undefined;
-    }
-    const id = doc._id.toString();
-    const memberName = memberMap?.get(id);
+    const memberName = memberMap?.get(user.id);
     let name = '';
     if (typeof memberName === 'string' && memberName.length > 0) {
       name = memberName;
-    } else if (typeof doc.username === 'string' && doc.username.length > 0) {
-      name = doc.username;
     } else if (
-      typeof doc.display_name === 'string' &&
-      doc.display_name.length > 0
+      typeof user.displayName === 'string' &&
+      user.displayName.length > 0
     ) {
-      name = doc.display_name;
-    } else if (typeof doc.full_name === 'string' && doc.full_name.length > 0) {
-      name = doc.full_name;
-    } else if (typeof doc.email === 'string') {
-      name = doc.email;
+      name = user.displayName;
+    } else if (typeof user.fullName === 'string' && user.fullName.length > 0) {
+      name = user.fullName;
+    } else if (typeof user.email === 'string') {
+      name = user.email;
     }
 
-    const rawAvatar = doc.avatar_public_id;
-    const avatar = parseMediaAsset(rawAvatar, id);
+    const rawAvatar = user.avatarPublicId ?? undefined;
+    const avatar = parseMediaAsset(rawAvatar, user.id);
 
     return {
-      id,
+      id: user.id,
       name,
-      email: doc.email,
+      email: user.email ?? undefined,
       avatarUrl: avatar?.fileUrl,
-      jobTitle: doc.job_title,
+    };
+  }
+
+  static mapAttachment(raw: unknown): IssueAttachment | null {
+    if (raw === null || raw === undefined || typeof raw !== 'object') {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+
+    let uploaderId = '';
+    if (typeof record.uploaderId === 'string') {
+      uploaderId = record.uploaderId;
+    } else if (typeof record.uploader_id === 'string') {
+      uploaderId = record.uploader_id;
+    }
+
+    let rawPublicId = '';
+    if (typeof record.publicId === 'string') {
+      rawPublicId = record.publicId;
+    } else if (typeof record.file_url === 'string') {
+      rawPublicId = record.file_url;
+    } else if (typeof record.fileUrl === 'string') {
+      rawPublicId = record.fileUrl;
+    }
+
+    let originalName: string | undefined;
+    if (typeof record.originalName === 'string') {
+      originalName = record.originalName;
+    } else if (typeof record.original_name === 'string') {
+      originalName = record.original_name;
+    }
+
+    let fileSize: number | undefined;
+    if (typeof record.fileSize === 'number') {
+      fileSize = record.fileSize;
+    } else if (typeof record.file_size === 'number') {
+      fileSize = record.file_size;
+    }
+
+    const asset = parseMediaAsset(rawPublicId, uploaderId);
+    if (!asset) {
+      return null;
+    }
+
+    return {
+      uploaderId,
+      fileUrl: asset.fileUrl,
+      publicId: asset.publicId,
+      originalName,
+      fileSize,
     };
   }
 
   static toDomain(
-    entity: IssueEntity & { _id: Types.ObjectId },
+    raw: RawIssueWithRelations,
     memberMap?: Map<string, string>,
   ): Issue {
-    const rawReporter = entity.reporter_id as unknown as
-      { _id?: Types.ObjectId } | Types.ObjectId | string | undefined;
-    const rawAssignee = entity.assignee_id as unknown as
-      { _id?: Types.ObjectId } | Types.ObjectId | string | undefined;
+    const issue = issueMapper.map(
+      raw as unknown as RawIssueEntity,
+      RawIssueEntity,
+      Issue,
+      { extraArgs: () => ({ memberMap }) },
+    );
 
-    let reporterId = '';
-    if (rawReporter !== undefined && rawReporter !== null) {
-      if (
-        typeof rawReporter === 'object' &&
-        '_id' in rawReporter &&
-        rawReporter._id
-      ) {
-        reporterId = rawReporter._id.toString();
-      } else if (
-        typeof rawReporter === 'string' ||
-        rawReporter instanceof Types.ObjectId
-      ) {
-        reporterId = rawReporter.toString();
-      }
+    if (raw.customFields !== null && typeof raw.customFields === 'object') {
+      issue.customFields = new Map(
+        Object.entries(raw.customFields as Record<string, unknown>),
+      );
+    }
+    issue.parentId = raw.parentId ?? null;
+    issue.sprintId = raw.sprintId ?? undefined;
+    issue.teamId = raw.teamId ?? undefined;
+    issue.links = (raw.links as unknown as IssueLink[]) ?? [];
+
+    const attachmentsRaw = (raw.attachments as unknown as unknown[]) ?? [];
+    issue.attachments = attachmentsRaw
+      .map((att) => this.mapAttachment(att))
+      .filter((att): att is IssueAttachment => att !== null);
+
+    return issue;
+  }
+
+  static toDomainWithDetails(
+    raw: RawIssueWithProject,
+    config?: WorkspaceConfig | null,
+    memberMap?: Map<string, string>,
+  ): {
+    issue: Issue;
+    project: Project;
+    config: WorkspaceConfig;
+  } {
+    const issue = this.toDomain(raw, memberMap);
+
+    let leadId: string | undefined;
+    if (typeof raw.project.leadId === 'string') {
+      leadId = raw.project.leadId;
     }
 
-    let assigneeId: string | undefined = undefined;
-    if (rawAssignee !== undefined && rawAssignee !== null) {
-      if (
-        typeof rawAssignee === 'object' &&
-        '_id' in rawAssignee &&
-        rawAssignee._id
-      ) {
-        assigneeId = rawAssignee._id.toString();
-      } else if (
-        typeof rawAssignee === 'string' ||
-        rawAssignee instanceof Types.ObjectId
-      ) {
-        assigneeId = rawAssignee.toString();
-      }
+    let configWorkspaceId = raw.project.workspaceId;
+    if (config?.workspaceId !== undefined && config.workspaceId.length > 0) {
+      configWorkspaceId = config.workspaceId;
     }
 
     return {
-      id: entity._id.toString(),
-      projectId: entity.project_id.toString(),
-      teamId: entity.team_id?.toString(),
-      issueKey: entity.issue_key,
-      type: entity.type,
-      parentId: entity.parent_id?.toString(),
-      sprintId: entity.sprint_id?.toString(),
-      summary: entity.summary,
-      description: entity.description,
-      status: entity.status,
-      reporterId,
-      reporter: this.mapUser(entity.reporter_id, memberMap),
-      assigneeId,
-      assignee: this.mapUser(entity.assignee_id, memberMap),
-      priority: entity.priority,
-      storyPoints: entity.story_points,
-      originalEstimateSeconds: entity.original_estimate_seconds,
-      remainingEstimateSeconds: entity.remaining_estimate_seconds,
-      timeSpentSeconds: entity.time_spent_seconds,
-      customFields: entity.custom_fields,
-      dueDate: entity.due_date,
-      links: entity.links?.map((link) => ({
-        targetIssueId: link.target_issue_id?.toString(),
-        type: link.type as IssueLinkType,
-      })),
-      attachments: entity.attachments?.map((att) => ({
-        uploaderId: att.uploader_id?.toString(),
-        fileUrl: att.file_url,
-        originalName: att.original_name,
-        publicId: att.public_id,
-        fileSize: att.file_size,
-      })),
-      createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt,
-      deletedAt: entity.deletedAt,
+      issue,
+      project: {
+        id: raw.project.id,
+        workspaceId: raw.project.workspaceId,
+        groupId: raw.project.groupId ?? '',
+        name: raw.project.name,
+        key: raw.project.key,
+        leadId,
+        createdAt: raw.project.createdAt,
+        updatedAt: raw.project.updatedAt,
+      },
+      config: {
+        workspaceId: configWorkspaceId,
+        issueTypes: config?.issueTypes ?? [],
+        statuses: config?.statuses ?? [],
+        createdAt: config?.createdAt ?? new Date(),
+        updatedAt: config?.updatedAt ?? new Date(),
+      },
     };
-  }
-
-  static toPersistence(issue: Issue): Partial<IssueEntity> {
-    return {
-      project_id: new Types.ObjectId(issue.projectId),
-      team_id:
-        issue.teamId !== undefined &&
-        issue.teamId !== null &&
-        issue.teamId !== ''
-          ? new Types.ObjectId(issue.teamId)
-          : undefined,
-      issue_key: issue.issueKey,
-      type: issue.type,
-      parent_id:
-        issue.parentId !== undefined &&
-        issue.parentId !== null &&
-        issue.parentId !== ''
-          ? new Types.ObjectId(issue.parentId)
-          : undefined,
-      sprint_id:
-        issue.sprintId !== undefined &&
-        issue.sprintId !== null &&
-        issue.sprintId !== ''
-          ? new Types.ObjectId(issue.sprintId)
-          : undefined,
-      summary: issue.summary,
-      description: issue.description,
-      status: issue.status,
-      reporter_id: new Types.ObjectId(issue.reporterId),
-      assignee_id:
-        issue.assigneeId !== undefined &&
-        issue.assigneeId !== null &&
-        issue.assigneeId !== ''
-          ? new Types.ObjectId(issue.assigneeId)
-          : undefined,
-      priority: issue.priority,
-      story_points: issue.storyPoints,
-      original_estimate_seconds: issue.originalEstimateSeconds,
-      remaining_estimate_seconds: issue.remainingEstimateSeconds,
-      time_spent_seconds: issue.timeSpentSeconds,
-      custom_fields: issue.customFields,
-      due_date: issue.dueDate,
-      attachments: issue.attachments?.map((a) => ({
-        uploader_id: new Types.ObjectId(a.uploaderId),
-        file_url: a.fileUrl,
-        original_name: a.originalName,
-        public_id: a.publicId,
-        file_size: a.fileSize,
-      })),
-    };
-  }
-
-  static toUpdatePayload(issue: Partial<Issue>): Record<string, unknown> {
-    const setFields: Record<string, unknown> = {};
-
-    if (issue.type !== undefined) {
-      setFields.type = issue.type;
-    }
-    if (issue.summary !== undefined) {
-      setFields.summary = issue.summary;
-    }
-    if (issue.description !== undefined) {
-      setFields.description = issue.description;
-    }
-    if (issue.status !== undefined) {
-      setFields.status = issue.status;
-    }
-    if (issue.assigneeId !== undefined) {
-      setFields.assignee_id =
-        issue.assigneeId !== null && issue.assigneeId !== ''
-          ? new Types.ObjectId(issue.assigneeId)
-          : null;
-    }
-    if (issue.priority !== undefined) {
-      setFields.priority = issue.priority;
-    }
-    if (issue.parentId !== undefined) {
-      setFields.parent_id =
-        issue.parentId !== null && issue.parentId !== ''
-          ? new Types.ObjectId(issue.parentId)
-          : null;
-    }
-    if (issue.sprintId !== undefined) {
-      setFields.sprint_id =
-        issue.sprintId !== null && issue.sprintId !== ''
-          ? new Types.ObjectId(issue.sprintId)
-          : null;
-    }
-    if (issue.teamId !== undefined) {
-      setFields.team_id =
-        issue.teamId !== null && issue.teamId !== ''
-          ? new Types.ObjectId(issue.teamId)
-          : null;
-    }
-    if (issue.storyPoints !== undefined) {
-      setFields.story_points = issue.storyPoints;
-    }
-    if (issue.originalEstimateSeconds !== undefined) {
-      setFields.original_estimate_seconds = issue.originalEstimateSeconds;
-    }
-    if (issue.remainingEstimateSeconds !== undefined) {
-      setFields.remaining_estimate_seconds = issue.remainingEstimateSeconds;
-    }
-    if (issue.timeSpentSeconds !== undefined) {
-      setFields.time_spent_seconds = issue.timeSpentSeconds;
-    }
-    if (issue.dueDate !== undefined) {
-      setFields.due_date = issue.dueDate;
-    }
-    if (issue.attachments !== undefined) {
-      setFields.attachments = issue.attachments.map((a) => ({
-        uploader_id: new Types.ObjectId(a.uploaderId),
-        file_url: a.fileUrl,
-        original_name: a.originalName,
-        public_id: a.publicId,
-        file_size: a.fileSize,
-      }));
-    }
-
-    return setFields;
   }
 }

@@ -37,8 +37,8 @@ export class SignupUseCases {
       newUser.email = data.email;
       newUser.password_hash = password_hash;
       newUser.full_name = data.full_name;
-      newUser.is_email_verified = false; // Initially unverified
-      newUser.status = 'pending'; // Initially pending
+      newUser.is_email_verified = false;
+      newUser.status = 'pending';
       newUser.global_role = 'user';
       savedUser = await this.userRepository.insert(newUser);
     }
@@ -48,7 +48,6 @@ export class SignupUseCases {
       ? '000000'
       : Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
     await this.otpRepository.insert(savedUser.email, otp, 'signup');
-    // console.log(`[Mock Email] Signup OTP for ${savedUser.email} is ${otp}`);
 
     return {
       status: 'success',

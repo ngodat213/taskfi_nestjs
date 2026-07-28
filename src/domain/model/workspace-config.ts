@@ -16,6 +16,7 @@ export class IssueTypeConfig {
   icon?: string;
   isSubtask?: boolean;
   isDefault?: boolean;
+  allowedParentTypes?: string[];
 }
 
 export class PriorityConfig {

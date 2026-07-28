@@ -102,7 +102,7 @@ export class IssueController {
       assigneeId: issue.assigneeId,
       assignee: issue.assignee,
       priority: issue.priority,
-      parentId: issue.parentId,
+      parentId: issue.parentId ?? null,
       sprintId: issue.sprintId,
       storyPoints: issue.storyPoints,
       originalEstimateSeconds: issue.originalEstimateSeconds,
@@ -176,6 +176,7 @@ export class IssueController {
       priority: query.priority,
       hasParent: query.hasParent,
       childType: query.childType,
+      parentType: query.parentType,
     };
 
     const paginatedIssues = await this.getIssuesUseCase.execute(
@@ -218,6 +219,56 @@ export class IssueController {
     };
 
     return this.getIssueStatsUseCase.execute(projectId, filters);
+  }
+
+  // ===========================================================================
+  // [GET] /projects/:projectId/issues/parent-options
+  // Retrieves a list of issues eligible to be parents for a specific task type.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Get parent issue options for a specific task type',
+    responseType: [IssueResponseDto],
+    responseDesc: 'Eligible parent issues retrieved successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Get('projects/:projectId/issues/parent-options')
+  async getParentOptions(
+    @Param('projectId') projectId: string,
+    @Query('type') type: string,
+    @Query('search') search?: string,
+  ): Promise<IssueResponseDto[]> {
+    const paginated = await this.getIssuesUseCase.execute(projectId, 1, 50, {
+      childType: type,
+      hasParent: false,
+      search,
+    });
+    return paginated.data.map((i) => this.mapIssueToDto(i));
+  }
+
+  // ===========================================================================
+  // [GET] /projects/:projectId/issues/child-options
+  // Retrieves a list of unassigned issues eligible to be attached as children.
+  // ===========================================================================
+  @AuthEndpoint({
+    summary: 'Get child issue options eligible to be attached to a parent',
+    responseType: [IssueResponseDto],
+    responseDesc: 'Eligible child issues retrieved successfully',
+    badRequestType: FcmErrorResponseDto,
+    isProtected: true,
+  })
+  @Get('projects/:projectId/issues/child-options')
+  async getChildOptions(
+    @Param('projectId') projectId: string,
+    @Query('parentType') parentType?: string,
+    @Query('search') search?: string,
+  ): Promise<IssueResponseDto[]> {
+    const paginated = await this.getIssuesUseCase.execute(projectId, 1, 50, {
+      hasParent: false,
+      parentType,
+      search,
+    });
+    return paginated.data.map((i) => this.mapIssueToDto(i));
   }
 
   // ===========================================================================

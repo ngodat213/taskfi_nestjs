@@ -27,15 +27,21 @@ export class GetGroupsUseCase {
         userId,
       );
 
+    if (!workspaceMember) {
+      return [];
+    }
+
     let hasReadAccessToAll = false;
 
-    if (workspaceMember) {
+    if (workspaceMember.roleId) {
       const role = await this.roleRepository.findById(workspaceMember.roleId);
       if (role) {
         if (role.name === 'Owner' || role.permissions.includes('group:read')) {
           hasReadAccessToAll = true;
         }
       }
+    } else {
+      hasReadAccessToAll = true;
     }
 
     // 2. Fetch groups
@@ -49,14 +55,14 @@ export class GetGroupsUseCase {
         (membership) => membership.groupId,
       );
 
-      // We should still fetch the groups from the repository based on search and then filter,
-      // or we can pass the groupIds to the repository if it supports it.
-      // Since it doesn't currently support finding by array of IDs directly in the interface without modifying it,
-      // we can fetch by workspaceId and then filter in memory (or better, update the repo later).
       const allWorkspaceGroups = await this.groupRepository.findByWorkspaceId(
         workspaceId,
         search,
       );
+
+      if (userGroupIds.length === 0) {
+        return allWorkspaceGroups;
+      }
 
       return allWorkspaceGroups.filter((group) =>
         userGroupIds.includes(group.id as string),

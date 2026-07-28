@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsBoolean,
   IsInt,
   IsNotEmpty,
@@ -69,4 +70,15 @@ export class IssueTypeConfigDto {
   @IsBoolean()
   @IsOptional()
   isDefault?: boolean;
+
+  @ApiProperty({
+    description: 'List of issue type names allowed to be parents for this type',
+    example: ['Epic'],
+    required: false,
+    type: [String],
+  })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  allowedParentTypes?: string[];
 }

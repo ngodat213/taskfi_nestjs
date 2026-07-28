@@ -68,4 +68,10 @@ export class GetIssuesQueryDto {
   @IsOptional()
   @IsString()
   childType?: string;
+  @ApiPropertyOptional({
+    description: 'Get only issues that can be children for this parent type',
+  })
+  @IsOptional()
+  @IsString()
+  parentType?: string;
 }

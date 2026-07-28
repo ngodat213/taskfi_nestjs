@@ -159,6 +159,7 @@ export class CreateWorkspaceUseCase {
               no: 1,
               name: 'Epic',
               icon: 'lightning',
+              allowedParentTypes: [],
               isDefault: false,
             },
             {
@@ -167,6 +168,7 @@ export class CreateWorkspaceUseCase {
               no: 2,
               name: 'Story',
               icon: 'bookmark',
+              allowedParentTypes: ['Epic'],
               isDefault: true,
             },
             {
@@ -175,6 +177,7 @@ export class CreateWorkspaceUseCase {
               no: 3,
               name: 'Task',
               icon: 'check-square',
+              allowedParentTypes: ['Epic'],
               isDefault: false,
             },
             {
@@ -183,6 +186,7 @@ export class CreateWorkspaceUseCase {
               no: 4,
               name: 'Bug',
               icon: 'bug',
+              allowedParentTypes: ['Epic'],
               isDefault: false,
             },
             {
@@ -191,6 +195,7 @@ export class CreateWorkspaceUseCase {
               no: 5,
               name: 'Subtask',
               icon: 'arrow-down-right',
+              allowedParentTypes: ['Story', 'Task', 'Bug'],
               isSubtask: true,
               isDefault: false,
             },

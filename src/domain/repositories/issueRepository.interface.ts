@@ -25,6 +25,7 @@ export interface IIssueRepository {
       priority?: string;
       hasParent?: boolean;
       childType?: string;
+      parentType?: string;
     },
   ): Promise<{ data: Issue[]; total: number }>;
   findChildrenByIssueId(issueId: string): Promise<Issue[]>;

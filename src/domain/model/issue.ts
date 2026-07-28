@@ -1,3 +1,5 @@
+import { AutoMap } from '@automapper/classes';
+
 export type IssueType =
   'EPIC' | 'STORY' | 'TASK' | 'BUG' | 'SUBTASK' | (string & {});
 
@@ -46,30 +48,30 @@ export interface IssueUser {
 }
 
 export class Issue {
-  id?: string;
-  projectId!: string;
-  teamId?: string;
-  issueKey!: string;
-  type!: IssueType;
-  parentId?: string | null;
-  sprintId?: string;
-  summary!: string;
-  description?: string;
-  status!: IssueStatus;
-  reporterId!: string;
+  @AutoMap() id?: string;
+  @AutoMap() projectId!: string;
+  @AutoMap() teamId?: string;
+  @AutoMap() issueKey!: string;
+  @AutoMap() type!: IssueType;
+  @AutoMap() parentId?: string | null;
+  @AutoMap() sprintId?: string;
+  @AutoMap() summary!: string;
+  @AutoMap() description?: string;
+  @AutoMap() status!: IssueStatus;
+  @AutoMap() reporterId!: string;
   reporter?: IssueUser;
-  assigneeId?: string;
+  @AutoMap() assigneeId?: string;
   assignee?: IssueUser;
-  priority?: IssuePriority;
-  storyPoints?: number;
-  originalEstimateSeconds?: number;
-  remainingEstimateSeconds?: number;
-  timeSpentSeconds?: number;
+  @AutoMap() priority?: IssuePriority;
+  @AutoMap() storyPoints?: number;
+  @AutoMap() originalEstimateSeconds?: number;
+  @AutoMap() remainingEstimateSeconds?: number;
+  @AutoMap() timeSpentSeconds?: number;
   customFields?: Map<string, unknown>;
-  dueDate?: Date;
+  @AutoMap() dueDate?: Date;
   links?: IssueLink[];
   attachments?: IssueAttachment[];
-  createdAt?: Date;
-  updatedAt?: Date;
-  deletedAt?: Date;
+  @AutoMap() createdAt?: Date;
+  @AutoMap() updatedAt?: Date;
+  @AutoMap() deletedAt?: Date;
 }

@@ -4,9 +4,6 @@ import { IJwtService } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { User } from '@/domain/model/user';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
-import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
-import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 import { LoginUseCases } from '@/usecases/auth/login/login.usecase';
 
 describe('LoginUseCases', () => {
@@ -16,9 +13,6 @@ describe('LoginUseCases', () => {
   let jwtTokenServiceMock: jest.Mocked<IJwtService>;
   let configServiceMock: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsServiceMock: jest.Mocked<IException>;
-  let workspaceMemberRepoMock: jest.Mocked<WorkspaceMemberRepository>;
-  let projectMemberRepoMock: jest.Mocked<ProjectMemberRepository>;
-  let roleRepoMock: jest.Mocked<RoleRepository>;
 
   beforeEach(() => {
     userRepositoryMock = {
@@ -63,27 +57,12 @@ describe('LoginUseCases', () => {
         }),
     } as unknown as jest.Mocked<IException>;
 
-    workspaceMemberRepoMock = {
-      findByUser: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<WorkspaceMemberRepository>;
-
-    projectMemberRepoMock = {
-      findByUser: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<ProjectMemberRepository>;
-
-    roleRepoMock = {
-      findById: jest.fn().mockResolvedValue(null),
-    } as unknown as jest.Mocked<RoleRepository>;
-
     loginUseCases = new LoginUseCases(
       userRepositoryMock,
       bcryptServiceMock,
       jwtTokenServiceMock,
       configServiceMock,
       exceptionsServiceMock,
-      workspaceMemberRepoMock,
-      projectMemberRepoMock,
-      roleRepoMock,
     );
   });
 

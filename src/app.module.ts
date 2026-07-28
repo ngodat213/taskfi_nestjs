@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import {
   AcceptLanguageResolver,
   HeaderResolver,
@@ -8,10 +9,10 @@ import * as path from 'path';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 
 import { JwtStrategyModule } from '@/infrastructure/common/strategies/jwt-strategy.module';
+import { EnvironmentConfigModule } from '@/infrastructure/config/environment-config/environment-config.module';
 import { AuthController } from '@/infrastructure/controllers/auth/auth.controller';
 import { GroupController } from '@/infrastructure/controllers/group/group.controller';
 import { IssueController } from '@/infrastructure/controllers/issue/issue.controller';
@@ -27,15 +28,24 @@ import { MediaCronService } from '@/infrastructure/cron/media-cron.service';
 import { ExceptionsModule } from '@/infrastructure/exceptions/exceptions.module';
 import { LoggerModule } from '@/infrastructure/logger/logger.module';
 import { RepositoriesModule } from '@/infrastructure/repositories/repositories.module';
-import { CloudinaryModule } from '@/infrastructure/services/cloudinary/cloudinary.module';
+import { PrismaModule } from '@/infrastructure/services/prisma/prisma.module';
 import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-proxy.module';
+
+const getI18nPath = (): string => {
+  const p1 = path.join(__dirname, 'i18n');
+  if (fs.existsSync(p1)) return p1;
+  const p2 = path.join(__dirname, '../i18n');
+  if (fs.existsSync(p2)) return p2;
+  return path.join(process.cwd(), 'src/i18n');
+};
 
 @Module({
   imports: [
     LoggerModule,
     ExceptionsModule,
+    EnvironmentConfigModule,
     RepositoriesModule,
-    CloudinaryModule,
+    PrismaModule,
     UsecasesProxyModule.register(),
     ScheduleModule.forRoot(),
 
@@ -47,17 +57,10 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
-        path: path.join(__dirname, 'i18n/'),
+        path: getI18nPath(),
         watch: true,
       },
       resolvers: [AcceptLanguageResolver, new HeaderResolver(['x-lang'])],
-    }),
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGO_URI'),
-      }),
-      inject: [ConfigService],
     }),
     JwtModule.registerAsync({
       global: true,
@@ -78,12 +81,12 @@ import { UsecasesProxyModule } from '@/infrastructure/usecases-proxy/usecases-pr
   controllers: [
     AuthController,
     WorkspaceController,
-    WorkspaceConfigController,
-    GroupController,
     ProjectController,
     TeamController,
-    UploadController,
     IssueController,
+    UploadController,
+    WorkspaceConfigController,
+    GroupController,
     NotificationController,
     SystemConfigController,
     RetroController,

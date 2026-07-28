@@ -1,0 +1,459 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String   @id @default(uuid())
+  teamId           String?  @map("team_id")
+  username         String?  @unique
+  email            String   @unique
+  passwordHash     String?  @map("password_hash")
+  isEmailVerified  Boolean  @default(false) @map("is_email_verified")
+  ssoProvider      String?  @map("sso_provider")
+  ssoId            String?  @map("sso_id")
+  fullName         String?  @map("full_name")
+  displayName      String?  @map("display_name")
+  avatarPublicId   String?  @map("avatar_public_id")
+  jobTitle         String?  @map("job_title")
+  department       String?
+  timezone         String?
+  locale           String?
+  mfaEnabled       Boolean  @default(false) @map("mfa_enabled")
+  mfaSecret        String?  @map("mfa_secret")
+  status           String   @default("active")
+  preferences      Json?
+  globalRole       String   @default("user") @map("global_role")
+  fcmTokens        Json?    @map("fcm_tokens")
+  lastLoginAt      DateTime? @map("last_login_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  memberships      WorkspaceMember[]
+  reportedIssues   Issue[]  @relation("ReporterRelation")
+  assignedIssues   Issue[]  @relation("AssigneeRelation")
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String?  @unique
+  ownerId     String   @map("owner_id")
+  description String?
+  logoUrl     String?  @map("logo_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  members     WorkspaceMember[]
+  projects    Project[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id               String   @id @default(uuid())
+  workspaceId      String   @map("workspace_id")
+  userId           String   @map("user_id")
+  roleId           String?  @map("role_id")
+  username         String?
+  jobTitle         String?  @map("job_title")
+  phone            String?
+  location         String?
+  departmentId     String?  @map("department_id")
+  employmentTypeId String?  @map("employment_type_id")
+  skills           String?
+  personalNote     String?  @map("personal_note")
+  status           String   @default("pending")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId, deletedAt])
+  @@index([userId, deletedAt])
+  @@map("workspace_members")
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  workspaceId  String   @map("workspace_id")
+  groupId      String?  @map("group_id")
+  key          String   @unique
+  name         String
+  projectType  String?  @map("project_type")
+  description  String?
+  logoPublicId String?  @map("logo_public_id")
+  leadId       String?  @map("lead_id")
+  teamIds      Json?    @map("team_ids")
+  issueCount   Int      @default(0) @map("issue_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  issues    Issue[]
+
+  @@index([workspaceId, deletedAt])
+  @@map("projects")
+}
+
+model Issue {
+  id                       String   @id @default(uuid())
+  projectId                String   @map("project_id")
+  teamId                   String?  @map("team_id")
+  issueKey                 String   @unique @map("issue_key")
+  type                     String
+  parentId                 String?  @map("parent_id")
+  sprintId                 String?  @map("sprint_id")
+  summary                  String
+  description              String?  @db.Text
+  status                   String
+  reporterId               String   @map("reporter_id")
+  assigneeId               String?  @map("assignee_id")
+  priority                 String?
+  storyPoints              Float?   @map("story_points")
+  originalEstimateSeconds  Int?     @map("original_estimate_seconds")
+  remainingEstimateSeconds Int?     @map("remaining_estimate_seconds")
+  timeSpentSeconds         Int?     @default(0) @map("time_spent_seconds")
+  customFields             Json?    @map("custom_fields")
+  dueDate                  DateTime? @map("due_date")
+  links                    Json?
+  attachments              Json?
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  deletedAt                DateTime? @map("deleted_at")
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reporter User    @relation("ReporterRelation", fields: [reporterId], references: [id])
+  assignee User?   @relation("AssigneeRelation", fields: [assigneeId], references: [id])
+
+  parent   Issue?  @relation("IssueParentChild", fields: [parentId], references: [id], onDelete: SetNull)
+  children Issue[] @relation("IssueParentChild")
+
+  @@index([projectId, deletedAt, createdAt])
+  @@index([parentId, deletedAt])
+  @@index([assigneeId, projectId, deletedAt])
+  @@index([reporterId, projectId, deletedAt])
+  @@index([sprintId, deletedAt])
+  @@map("issues")
+}
+
+model WorkspaceConfig {
+  id          String   @id @default(uuid())
+  workspaceId String   @unique @map("workspace_id")
+  issueTypes  Json?    @map("issue_types")
+  statuses    Json?
+  priorities  Json?
+  linkTypes   Json?    @map("link_types")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("workspace_configs")
+}
+
+model Team {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  description String?
+  leaderId    String?  @map("leader_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([workspaceId, deletedAt])
+  @@map("teams")
+}
+
+model Group {
+  id           String   @id @default(uuid())
+  workspaceId  String   @map("workspace_id")
+  name         String
+  description  String?
+  logoPublicId String?  @map("logo_public_id")
+  leaderId     String?  @map("leader_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  @@index([workspaceId, deletedAt])
+  @@map("groups")
+}
+
+model GroupMember {
+  id        String   @id @default(uuid())
+  groupId   String   @map("group_id")
+  userId    String   @map("user_id")
+  roleId    String?  @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@unique([groupId, userId])
+  @@index([userId, deletedAt])
+  @@map("group_members")
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid())
+  projectId String   @map("project_id")
+  userId    String   @map("user_id")
+  roleId    String?  @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@unique([projectId, userId])
+  @@index([userId, deletedAt])
+  @@map("project_members")
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([workspaceId, deletedAt])
+  @@map("departments")
+}
+
+model EmploymentType {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  code        String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@unique([workspaceId, name])
+  @@map("employment_types")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  scope       String   @default("workspace")
+  description String?
+  permissions Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@unique([workspaceId, name])
+  @@map("roles")
+}
+
+model Sprint {
+  id        String   @id @default(uuid())
+  boardId   String   @map("board_id")
+  name      String
+  goal      String?
+  startDate DateTime? @map("start_date")
+  endDate   DateTime? @map("end_date")
+  status    String   @default("future")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([boardId, status])
+  @@map("sprints")
+}
+
+model Board {
+  id          String   @id @default(uuid())
+  projectId   String   @map("project_id")
+  name        String
+  type        String?
+  filterQuery String?  @map("filter_query")
+  columns     Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([projectId])
+  @@map("boards")
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  issueId   String   @map("issue_id")
+  userId    String   @map("user_id")
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([issueId, createdAt])
+  @@map("comments")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  issueId      String   @map("issue_id")
+  userId       String   @map("user_id")
+  fieldChanged String   @map("field_changed")
+  oldValue     String?  @map("old_value") @db.Text
+  newValue     String?  @map("new_value") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([issueId, createdAt])
+  @@map("audit_logs")
+}
+
+model Media {
+  id           String   @id @default(uuid())
+  uploaderId   String   @map("uploader_id")
+  publicId     String   @unique @map("public_id")
+  url          String   @map("file_url")
+  originalName String?  @map("original_name")
+  resourceType String   @map("resource_type")
+  format       String?  @default("raw")
+  width        Int?     @default(0)
+  height       Int?     @default(0)
+  bytes        Int      @default(0)
+  duration     Float?
+  folder       String?
+  status       String   @default("PENDING")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("media_assets")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  type        String
+  title       String
+  message     String   @db.Text
+  referenceId String?  @map("reference_id")
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model Otp {
+  id          String   @id @default(uuid())
+  email       String
+  otp         String
+  type        String
+  resendCount Int?     @default(1) @map("resend_count")
+  lastSentAt  DateTime? @map("last_sent_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([email, type])
+  @@map("otps")
+}
+
+model RetroSession {
+  id                   String   @id @default(uuid())
+  projectId            String   @map("project_id")
+  sprintId             String?  @map("sprint_id")
+  sprintName           String   @map("sprint_name")
+  title                String?
+  date                 DateTime @default(now())
+  sentimentScore       Float    @default(5.0) @map("sentiment_score")
+  totalPointsCompleted Int      @default(0) @map("total_points_completed")
+  totalPointsPlanned   Int      @default(0) @map("total_points_planned")
+  status               String   @default("IN_PROGRESS")
+  createdById          String   @map("created_by_id")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@index([projectId, createdAt])
+  @@map("retro_sessions")
+}
+
+model RetroItem {
+  id          String   @id @default(uuid())
+  sessionId   String   @map("session_id")
+  category    String
+  title       String
+  description String?
+  tags        Json?
+  votesCount  Int      @default(0) @map("votes_count")
+  completed   Boolean? @default(false)
+  assigneeId  String?  @map("assignee_id")
+  dueDate     DateTime? @map("due_date")
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([sessionId])
+  @@map("retro_items")
+}
+
+model RetroComment {
+  id          String   @id @default(uuid())
+  itemId      String   @map("item_id")
+  body        String   @db.Text
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([itemId])
+  @@map("retro_comments")
+}
+
+model RetroVote {
+  id        String   @id @default(uuid())
+  itemId    String   @map("item_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([itemId, userId])
+  @@map("retro_votes")
+}
+
+model SystemConfig {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       Json
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("system_configs")
+}
+
+model TokenBlacklist {
+  id        String   @id @default(uuid())
+  token     String   @unique @db.VarChar(500)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("token_blacklists")
+}
+
+model Worklog {
+  id               String   @id @default(uuid())
+  issueId          String   @map("issue_id")
+  userId           String   @map("user_id")
+  timeSpentSeconds Int      @map("time_spent_seconds")
+  comment          String?
+  startedAt        DateTime? @map("started_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([issueId, createdAt])
+  @@map("worklogs")
+}

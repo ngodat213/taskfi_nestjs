@@ -161,30 +161,38 @@ export class UpdateIssueUseCase {
           unknown
         >;
         for (const [key, value] of Object.entries(updateData)) {
+          if (value === undefined || key === 'updatedAt') {
+            continue;
+          }
           const existingValue = existingIssueRecord[key];
-          if (key !== 'updatedAt' && value !== existingValue) {
+
+          const formatValue = (val: unknown): string => {
+            if (val === undefined || val === null) {
+              return '';
+            }
+            if (typeof val === 'string') {
+              return val;
+            }
+            if (
+              typeof val === 'number' ||
+              typeof val === 'boolean' ||
+              typeof val === 'bigint'
+            ) {
+              return String(val);
+            }
+            return JSON.stringify(val);
+          };
+
+          const strVal = formatValue(value);
+          const strExisting = formatValue(existingValue);
+
+          if (strVal !== strExisting) {
             const log = new AuditLog();
             log.issueId = id;
             log.userId = userId;
             log.fieldChanged = key;
-
-            if (existingValue !== undefined && existingValue !== null) {
-              log.oldValue =
-                typeof existingValue === 'object'
-                  ? JSON.stringify(existingValue)
-                  : `${existingValue as string}`;
-            } else {
-              log.oldValue = '';
-            }
-
-            if (value !== undefined && value !== null) {
-              log.newValue =
-                typeof value === 'object'
-                  ? JSON.stringify(value)
-                  : `${value as string}`;
-            } else {
-              log.newValue = '';
-            }
+            log.oldValue = strExisting;
+            log.newValue = strVal;
 
             await this.auditLogRepository.insert(log);
           }

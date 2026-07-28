@@ -3,9 +3,6 @@ import { IJwtService, IJwtServicePayload } from '@/domain/config/jwt.interface';
 import { IException } from '@/domain/exceptions/exceptions.interface';
 import { ITokenBlacklistRepository } from '@/domain/repositories/tokenBlacklistRepository.interface';
 import { IUserRepository } from '@/domain/repositories/userRepository.interface';
-import { ProjectMemberRepository } from '@/infrastructure/repositories/project-member/project-member.repository';
-import { RoleRepository } from '@/infrastructure/repositories/role/role.repository';
-import { WorkspaceMemberRepository } from '@/infrastructure/repositories/workspace-member/workspace-member.repository';
 import { RefreshTokenUseCases } from '@/usecases/auth/refresh-token/refresh-token.usecase';
 
 describe('RefreshTokenUseCases', () => {
@@ -15,9 +12,6 @@ describe('RefreshTokenUseCases', () => {
   let jwtTokenService: jest.Mocked<IJwtService>;
   let configService: jest.Mocked<IEnvironmentConfigService>;
   let exceptionsService: jest.Mocked<IException>;
-  let workspaceMemberRepoMock: jest.Mocked<WorkspaceMemberRepository>;
-  let projectMemberRepoMock: jest.Mocked<ProjectMemberRepository>;
-  let roleRepoMock: jest.Mocked<RoleRepository>;
 
   beforeEach(() => {
     userRepo = {
@@ -63,27 +57,12 @@ describe('RefreshTokenUseCases', () => {
         }),
     } as unknown as jest.Mocked<IException>;
 
-    workspaceMemberRepoMock = {
-      findByUser: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<WorkspaceMemberRepository>;
-
-    projectMemberRepoMock = {
-      findByUser: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<ProjectMemberRepository>;
-
-    roleRepoMock = {
-      findById: jest.fn().mockResolvedValue(null),
-    } as unknown as jest.Mocked<RoleRepository>;
-
     useCase = new RefreshTokenUseCases(
       userRepo,
       blacklistRepo,
       jwtTokenService,
       configService,
       exceptionsService,
-      workspaceMemberRepoMock,
-      projectMemberRepoMock,
-      roleRepoMock,
     );
   });
 
